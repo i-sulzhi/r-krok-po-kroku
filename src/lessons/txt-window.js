@@ -31,8 +31,9 @@ tekst <- data.frame(
            TRUE, FALSE, FALSE, FALSE)
 )`;
 
-// Scenes 1-2 draw the window: words with okno TRUE in a green frame, "krs" in bold.
-const RING = { flag: 'okno', column: 'slowo', word: 'krs' };
+// Scenes 1-2 draw the windows: the first "krs" and its window in green, the second in
+// blue; "politycy" stands in both, so it carries both frames.
+const RING = { flag: 'okno', column: 'slowo', word: 'krs', span: 2 };
 
 const MARK = 'w <- tekst$slowo == "w"\nokno <- tekst$okno';
 const CELLS = `kratki <- data.frame(
@@ -76,7 +77,7 @@ export const txtWindow = {
       show: { ring: RING },
     },
     {
-      say: 'Zielona ramka to **okno**: dwa słowa przed „krs” i dwa po nim. Tam `okno` ma TRUE.',
+      say: 'Każde „krs” ma swoje **okno**, dwa słowa przed i dwa po. „politycy” są w obu oknach.',
       code: 'tekst',
       pick: 'tekst',
       show: { ring: RING },

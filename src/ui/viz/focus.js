@@ -762,10 +762,12 @@ function index(entry, ctx) {
 }
 
 /**
- * Scene show.ring = {flag, column, word}: the rows of a table whose logical column
- * `flag` is TRUE get a green frame (rv-ring), and the rows whose `column` equals `word`
- * are drawn as the centre (rv-core). Exercise 54 uses it for the window around "krs".
- * Read from the table itself, so the frame always matches the data.
+ * Scene show.ring = {flag, column, word, span}: the rows whose `column` equals `word` are
+ * the centres (rv-core), and each centre has its own window, the rows at most `span`
+ * away whose logical column `flag` is TRUE. The first two windows get two colours
+ * (rv-ring-a green, rv-ring-b blue); a row in both gets both (rv-ring-ab), so the
+ * overlap is seen. Exercise 54 uses it for the windows around "krs". Read from the
+ * table itself, so the frames always match the data.
  */
 function ringClass(df, spec) {
   if (!spec || !isDataFrame(df)) return null;
@@ -773,7 +775,17 @@ function ringClass(df, spec) {
   const flag = df.values[names.indexOf(spec.flag)];
   const words = df.values[names.indexOf(spec.column)];
   if (!flag || !words) return null;
-  return (r) => (flag.values[r] === true ? 'rv-ring' : String(words.values[r]) === spec.word ? 'rv-core' : null);
+  const span = spec.span ?? 2;
+  const cores = words.values.map((w, i) => (String(w) === spec.word ? i : -1)).filter((i) => i >= 0);
+  const tag = ['a', 'b'];
+  return (r) => {
+    const at = cores.indexOf(r);
+    if (at >= 0) return `rv-core rv-core-${tag[Math.min(at, 1)]}`;
+    if (flag.values[r] !== true) return null;
+    const own = cores.map((c, k) => (Math.abs(c - r) <= span ? tag[Math.min(k, 1)] : null)).filter(Boolean);
+    const key = [...new Set(own)].join('');
+    return key ? `rv-ring rv-ring-${key}` : 'rv-ring rv-ring-a';
+  };
 }
 
 function dollar(entry, ctx) {

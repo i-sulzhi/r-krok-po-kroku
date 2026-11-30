@@ -196,11 +196,27 @@ code { font-family: var(--mono); }
 }
 .rv-cell.rv-poison { box-shadow: 0 0 0 2px var(--err); }
 .rv-cell.rv-counted { box-shadow: 0 0 0 2px var(--ok); }
-/* show.ring: the words in a window get a green frame, the word at its centre is bold. */
-.rv-cell.rv-ring { box-shadow: 0 0 0 2px var(--ok); background: var(--ok-bg); }
-.rv-cell.rv-core { font-weight: 700; box-shadow: 0 0 0 2px var(--ink); }
-.rv-table td.rv-ring { box-shadow: inset 0 0 0 2px var(--ok); background: var(--ok-bg); }
-.rv-table td.rv-core { font-weight: 700; box-shadow: inset 0 0 0 2px var(--ink); }
+/* show.ring: each centre word (bold) has its own window colour, green (a) and blue (b);
+   a word in both windows carries both frames and a two-colour background. */
+.rv-cell, .rv-table td { --win-a: var(--ok); --win-b: var(--tk-fn); }
+.rv-cell.rv-ring-a { box-shadow: 0 0 0 2px var(--win-a); background: color-mix(in srgb, var(--win-a) 14%, var(--bg-panel)); }
+.rv-cell.rv-ring-b { box-shadow: 0 0 0 2px var(--win-b); background: color-mix(in srgb, var(--win-b) 14%, var(--bg-panel)); }
+.rv-cell.rv-ring-ab {
+  box-shadow: 0 0 0 2px var(--win-a), 0 0 0 4px var(--win-b);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--win-a) 22%, var(--bg-panel)) 50%, color-mix(in srgb, var(--win-b) 22%, var(--bg-panel)) 50%);
+}
+.rv-cell.rv-core { font-weight: 700; }
+.rv-cell.rv-core-a { box-shadow: 0 0 0 3px var(--win-a); }
+.rv-cell.rv-core-b { box-shadow: 0 0 0 3px var(--win-b); }
+.rv-table td.rv-ring-a { box-shadow: inset 0 0 0 2px var(--win-a); background: color-mix(in srgb, var(--win-a) 14%, var(--bg-panel)); }
+.rv-table td.rv-ring-b { box-shadow: inset 0 0 0 2px var(--win-b); background: color-mix(in srgb, var(--win-b) 14%, var(--bg-panel)); }
+.rv-table td.rv-ring-ab {
+  box-shadow: inset 0 0 0 2px var(--win-a), inset 0 0 0 4px var(--win-b);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--win-a) 22%, var(--bg-panel)) 50%, color-mix(in srgb, var(--win-b) 22%, var(--bg-panel)) 50%);
+}
+.rv-table td.rv-core { font-weight: 700; }
+.rv-table td.rv-core-a { box-shadow: inset 0 0 0 3px var(--win-a); }
+.rv-table td.rv-core-b { box-shadow: inset 0 0 0 3px var(--win-b); }
 .rv-cell-empty { color: var(--ink-faint); font-style: italic; min-width: 70px; }
 .rv-compact .rv-cell { min-width: 34px; padding: 3px 6px 2px; font-size: 13px; }
 
