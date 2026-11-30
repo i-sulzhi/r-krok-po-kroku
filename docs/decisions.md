@@ -4579,3 +4579,25 @@ and ten lemmas of plWordNet-emo with their real polarity (D159).
 
 Checks: all suites (lessons 1410/1410, pictures 0 problems, bundle 0 problems, 447 steps
 walked, i18n 1295 keys); browser walk of the diagram and the join captions, no console errors.
+
+## D161 — Exercise 57 "Forma czy lemat": join by the lemma, and check the lemmatiser
+
+The second exercise of lecture 8. The lexicon lists base forms, the text has inflected forms.
+
+- **Scenes:** the sentence of exercise 56 joined by the word as written finds none of its
+  13 words; the rows whose form differs from the lemma, named in the caption (`show.changes`,
+  "„pamiętamy” → „pamiętać” …"); joined by the lemma it finds 4; the whole sitting day,
+  3.6% of the words by form against 11.5% by lemma (counts 1 455 and 4 683 of 40 899 from
+  WSL, D159); and the price: udpipe's real mistakes "klimatyczne" → "klimatyczć", "zwykli"
+  → "zwyc", "wydźwięku" → "wydźwięka", so "klimatyczny", which is in the lexicon, is lost.
+- **Task:** how many words of a second real sentence ("Wysoka Izba zostaje postawiona w
+  sytuacji zupełnego skandalu.") the lexicon scores by lemma: 3 ("wysoki" +, "postawić" +,
+  "skandal" −), by form none. A count or the joined table itself is accepted. Messages for
+  the join by form (0), `left_join()` (8 rows), the sum of scores (1) and a typed number.
+  "wysoki" being positive prepares exercise 58 (forms of address).
+- **Data:** lemmas are udpipe's, polarities plWordNet-emo's by the rule of D159
+  (wysoki 9 positive of 19 annotations, postawić 7 positive and 1 negative of 40,
+  klimatyczny 2 of 2).
+
+Checks: all suites (lessons 1426/1426, bundle 454 steps, 0 problems); captions read for
+every scene; browser check of the form/lemma table.
