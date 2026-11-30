@@ -20,6 +20,7 @@ import { withKeep, valuesEqual } from '../src/lessons/schema.js';
 import { RSession } from '../src/core/session.js';
 import { surveyData, PICTURE_KINDS } from '../src/ui/viz/survey.js';
 import { windowData, WINDOW_STEPS } from '../src/ui/viz/window.js';
+import { ratioData, RATIO_STEPS } from '../src/ui/viz/ratio.js';
 import { verbStages } from '../src/ui/viz/before-after.js';
 import { numbersMatch } from './numbers.mjs';
 
@@ -385,6 +386,20 @@ for (const lesson of LESSONS) {
           };
           for (const [k, v] of Object.entries(want)) if (d[k] !== v) return `scene ${i + 1}: the window picture draws ${k} = ${d[k]}, R gives ${v}`;
           if (Math.abs(d.e11 - (want.r1 * want.c1) / want.n) > 1e-9) return `scene ${i + 1}: E11 differs from R1 * C1 / N`;
+          continue;
+        }
+        // Observed against expected (D158): the ratios drawn must be R's.
+        if (p.kind === 'ratio') {
+          if (!RATIO_STEPS.includes(p.step)) return `scene ${i + 1}: unknown ratio step ${p.step}`;
+          let d;
+          try { d = ratioData(lesson.setup, p); } catch (e) { return `scene ${i + 1}: ${e.message}`; }
+          const r = live(lesson, `${p.table}$O11 / (${p.table}$R1 * C1 / N)`);
+          if (!r.ok) return `scene ${i + 1}: the ratio picture needs O11, R1, C1 and N`;
+          const want = r.value.values.map(Number);
+          const bad = d.rows.findIndex((row, k) => Math.abs(row.ratio - want[k]) > 1e-9);
+          if (bad >= 0) return `scene ${i + 1}: the ratio picture draws ${d.rows[bad].ratio} for ${d.rows[bad].word}, R gives ${want[bad]}`;
+          const top = live(lesson, `${p.table}$slowo[which.max(${p.table}$O11 / (${p.table}$R1 * C1 / N))]`);
+          if (String(top.value.values[0]) !== d.top.word) return `scene ${i + 1}: the ratio picture's winner is ${d.top.word}, R says ${top.value.values[0]}`;
           continue;
         }
         if (!PICTURE_KINDS.includes(p.kind)) return `scene ${i + 1}: unknown picture kind ${p.kind}`;

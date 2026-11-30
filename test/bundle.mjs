@@ -104,11 +104,12 @@ else {
           if (seen.size !== count) failures.push(`${id} step ${k + 1}: ${count} stages but ${seen.size} different captions`);
           continue;
         }
-        if (app.lessonView.steps()[k].scene?.picture?.kind === 'window') {
-          // A collocation's window (D157): the diagram and its caption, no code box.
+        if (['window', 'ratio'].includes(app.lessonView.steps()[k].scene?.picture?.kind)) {
+          // A collocation's window (D157) and observed against expected (D158): the
+          // diagram and its caption, no code box.
           if (app.lessonView.live) failures.push(`${id} step ${k + 1}: a picture scene has a code box`);
           if (!byClass(app.stageHost, 'st-caption')[0]?.textContent) failures.push(`${id} step ${k + 1}: the window picture has no caption`);
-          if (!byClass(app.stageHost, 'wn-tok').length) failures.push(`${id} step ${k + 1}: the window picture is not on the stage`);
+          if (!byClass(app.stageHost, 'wn-tok').length && !byClass(app.stageHost, 'rt-row').length) failures.push(`${id} step ${k + 1}: the picture is not on the stage`);
           const text = `${app.stageHost.textContent} ${app.left.textContent}`;
           const raw = text.match(RAW);
           if (raw) failures.push(`${id} step ${k + 1}: "${raw[0]}" in the window picture`);

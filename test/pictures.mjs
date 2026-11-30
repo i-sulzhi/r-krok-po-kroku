@@ -11,6 +11,7 @@
 
 import { renderMlIntro } from '../src/ui/viz/ml-intro.js';
 import { renderWindow, windowData } from '../src/ui/viz/window.js';
+import { renderRatio, ratioData } from '../src/ui/viz/ratio.js';
 import { installDom } from './dom-shim.mjs';
 installDom();
 
@@ -163,6 +164,29 @@ for (const l of LESSONS) {
           const inCell = (key) => byClass(cells.find((c) => c.dataset?.cell === key) || {}, 'wn-tok').length;
           if (inCell('11') !== d.o11) failures.push(`${where}: cell O11 holds ${inCell('11')} words, the data says ${d.o11}`);
           if (inCell('11') + inCell('21') !== d.c1) failures.push(`${where}: the window column holds ${inCell('11') + inCell('21')} words, C1 is ${d.c1}`);
+        }
+        v.play();
+      } catch (e) {
+        failures.push(`${where}: threw ${e.message}`);
+      }
+      return;
+    }
+    // Observed against expected (D158): one row per neighbour, in the step's order.
+    if (scene.picture.kind === 'ratio') {
+      try {
+        surveys++;
+        const v = renderRatio(scene.picture, l.setup);
+        const d = ratioData(l.setup, scene.picture);
+        const text = captionOf(v);
+        if (!text) failures.push(`${where}: no caption`);
+        if (RAW_KEY.test(text) || /\{[a-z0-9|]+\}|undefined|NaN|Infinity/.test(text)) failures.push(`${where}: caption shows "${text}"`);
+        const rows = byClass(v.stage, 'rt-row');
+        if (rows.length !== d.rows.length) failures.push(`${where}: ${rows.length} rows drawn, the table has ${d.rows.length}`);
+        const want = (scene.picture.step === 'expected' ? d.byO : d.byRatio).map((r) => r.word);
+        const got = rows.map((r) => r.dataset?.word);
+        if (got.join() !== want.join()) failures.push(`${where}: rows in order ${got.join(', ')}, expected ${want.join(', ')}`);
+        if (scene.picture.step === 'threshold' && byClass(v.stage, 'rt-dim').length !== d.rows.length - d.kept.length) {
+          failures.push(`${where}: ${byClass(v.stage, 'rt-dim').length} rows dimmed, ${d.rows.length - d.kept.length} are under the threshold`);
         }
         v.play();
       } catch (e) {

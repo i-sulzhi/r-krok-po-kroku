@@ -4498,3 +4498,38 @@ The table itself was never drawn as a table.
 Checks: all suites (lessons 1393/1393, pictures 0 problems, bundle 0 problems, i18n
 1269 keys); browser walk of scenes 1-7 on desktop and at 375 px, light and dark, no
 console errors, no horizontal scroll.
+
+## D158 — Exercise 55 compares O11 with E11 as bars; captions for sort(), str_split(), unlist()
+
+A walk of lecture 7 for the noise D157 removed from exercise 54 (the stage explaining
+the scaffolding) found it again in exercise 55 and two caption defects.
+
+- **Exercise 55, scenes 2-5, are one picture in four steps** (`picture: { kind: 'ratio',
+  step }`, `src/ui/viz/ratio.js`). The stage said "a part of the object changes" while the
+  scenes were about observed against expected. Each neighbour of "krs" is a row with two
+  bars on one scale, O11 solid and E11 hollow: `expected` (rows by O11; "w" has both bars
+  almost equal, 45 against 34.8), `ratio` (the rows fly into the order of O11 / E11, FLIP;
+  "powołana" 34.3, "neo" 33.3, "w" 1.3), `top` ("powołana" lit: 3 uses in the whole text,
+  all at "krs"), `threshold` (a line at O11 = 10, the three rare words dimmed, "neo" lit).
+  Scene 6 computes the ratios in R with two lines; scene 1 now creates `N` and `C1` on
+  screen. The lessons test compares every drawn ratio and the winner with R (mutation:
+  E11 halved fails); the picture sweep checks the row order of each step and the dimmed
+  rows.
+- **`sort()`** was drawn as a per-cell function because its result has the input's length
+  ("sort() działa na każdej komórce osobno", exercise 52). It now has its own caption and
+  picture: "sort() ustawia wartości od największej. Na początku stoi „na”: 3."
+- **`str_split()` and `unlist()`** had the generic "takes arguments and returns a
+  result" in the very scenes about them (exercise 51). Now: "str_split() tnie 4 teksty na
+  kawałki, razem 41 kawałków. Wynik to lista, po jednym wektorze na tekst." and "unlist()
+  skleja 4 elementy listy w jeden wektor: 41 komórek."
+- **Exercise 51, scenes 5-7, name the changed words** (scene `show.changes = {from, to}`):
+  "Zmienione słowa: „pis-u” → „pisu”, … Bez zmian: „pis-u”." instead of "rows with TRUE:
+  11 of 41", which described the filter that hides unchanged rows.
+- **Skill:** "draw the idea, not the scaffolding" and "columns of one table" added to
+  `interactive-lecture` (PC copy; Mac issue i-sulzhi/claude-config#21).
+
+Left for later: captions about the new column in the growing tables of exercises 47-48
+("R wziął «tab» z pamięci" says nothing).
+
+Checks: all suites (lessons 1393/1393, pictures 0 problems, bundle 0 problems, i18n
+1285 keys); browser walk of exercise 55 on desktop and at 375 px, dark, no console errors.

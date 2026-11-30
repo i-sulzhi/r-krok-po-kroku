@@ -15,6 +15,9 @@
  * "powołana" (3 of 3, 34.3): a rare word gets a huge ratio from three cases. Requiring
  * at least 10 cases in the windows leaves "neo". The lecture adds G² for the second trap.
  *
+ * Scenes 2-5 are a picture, not code (D158): writing E11 and the ratio into the table
+ * made the stage explain the assignment instead of the comparison.
+ *
  * Numbers computed in WSL R 4.5.2 with tidytext 0.4.2 on the lab 4 table, nine rows of
  * the 588 neighbours (scratchpad ex54.R).
  */
@@ -36,10 +39,12 @@ const RATIO = 'E11 <- sasiedzi$R1 * C1 / N\nrazy <- sasiedzi$O11 / E11';
 const SOLUTION = `${RATIO}
 czeste <- sasiedzi$O11 >= 10
 sasiedzi$slowo[czeste][which.max(razy[czeste])]`;
-// Scenes 2-5 write E11 and the ratio into the table, next to O11 and R1. The ratio is
-// computed from the unrounded E11, so "neo" gets 33.3 and not 33.
-const ADD_E = 'E11 <- sasiedzi$R1 * C1 / N\nsasiedzi$E11 <- round(E11, 1)';
-const ADD_RAZY = 'sasiedzi$razy <- round(sasiedzi$O11 / E11, 1)';
+// Scenes 2-5 are one picture in four steps (D158): O11 against E11 as bars, then the
+// rows by the ratio, the winner, and the threshold. The ratio comes from the unrounded
+// E11, so "neo" gets 33.3 and not 33. Scene 6 computes the same ratios in R.
+const PICTURE = { kind: 'ratio', table: 'sasiedzi', min: 10 };
+const IN_R = `${RATIO}
+round(razy, 1)`;
 
 /** The last line is only a quoted word: the answer was typed, not computed. */
 const typedWord = (code) => {
@@ -68,42 +73,30 @@ export const txtPairs = {
   scenes: [
     {
       say: 'Cały dzień Sejmu, okno pięciu słów. Najczęściej przy „krs” stoi **w**, aż 45 razy.',
-      code: 'sasiedzi',
+      code: 'N <- 40508\nC1 <- 1182\nsasiedzi',
       pick: 'sasiedzi',
     },
     {
-      say: 'Tu N = 40 508, a C1 = 1 182. `E11` liczymy tym samym wzorem: R1 * C1 / N.',
-      code: `N <- 40508
-C1 <- 1182
-${ADD_E}
-sasiedzi`,
-      pick: 'sasiedzi$E11 <- round(E11, 1)',
-      tap: 'sasiedzi$R1 * C1 / N',
+      say: 'Tu N = 40 508, a C1 = 1 182. Pusta belka to **E11** = R1 * C1 / N, czyli przypadek.',
+      picture: { ...PICTURE, step: 'expected' },
     },
     {
       say: 'Częste „w” (45 razy) ma `razy = O11 / E11` tylko **1.3**, prawie jak przypadek.',
-      code: `${ADD_E}
-${ADD_RAZY}
-sasiedzi`,
-      pick: ADD_RAZY,
-      tap: 'sasiedzi$O11 / E11',
+      picture: { ...PICTURE, step: 'ratio' },
     },
     {
       say: 'Wygrywa „powołana”, **34.3**, przed „neo” z 33.3. Ale to tylko 3 przypadki na 3.',
-      code: `${ADD_E}
-${ADD_RAZY}
-sasiedzi[which.max(sasiedzi$razy), ]`,
-      pick: 'sasiedzi[which.max(sasiedzi$razy), ]',
-      tap: 'which.max(sasiedzi$razy)',
+      picture: { ...PICTURE, step: 'top' },
     },
     {
       say: 'Trzy przypadki to za mało. Zostawiamy więc tylko pary, które padły co najmniej **10** razy.',
-      code: `${ADD_E}
-${ADD_RAZY}
-czeste <- sasiedzi$O11 >= 10
-sasiedzi[czeste, ]`,
-      pick: 'sasiedzi[czeste, ]',
-      tap: 'sasiedzi$O11 >= 10',
+      picture: { ...PICTURE, step: 'threshold' },
+    },
+    {
+      say: 'W R to dwie linie, jak w poprzednim ćwiczeniu: `E11`, a potem iloraz `razy`.',
+      code: IN_R,
+      pick: 'round(razy, 1)',
+      tap: 'sasiedzi$O11 / E11',
     },
   ],
 

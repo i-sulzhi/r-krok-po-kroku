@@ -60,6 +60,7 @@ const DYNAMIC = [
   'ba.cap.',    // viz/before-after.js: ba.cap.${stage kind}
   'ba.step.',   // viz/before-after.js: ba.step.${stage kind}
   'wn.cap.',    // viz/window.js: wn.cap.${step} (pictures.mjs checks every step's caption)
+  'rt.cap.',    // viz/ratio.js: rt.cap.${step}
 ];
 const dynamic = (k) => DYNAMIC.some((p) => k.startsWith(p));
 
