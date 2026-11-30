@@ -639,6 +639,9 @@ export const plUI = {
   'ml.cap.flex': 'Stopień {k}. Na uczących {learn|minuta|minuty|minut}, na nowych {test}. Na razie giętkość nie szkodzi.',
   'ml.cap.flexOver': 'Stopień {k}. Na uczących już tylko {learn|minuta|minuty|minut}, ale na nowych {test}. Krzywa goni pojedyncze osoby. To przeuczenie.',
   'ml.cap.terms': 'Te słowa wrócą w ćwiczeniach i w RStudio.',
+  'lx.known': 'W słowniku: {k}',
+  'lx.unknown': 'Poza słownikiem, NA: {m}',
+  'lx.cap.join': 'Tylko {k} z {n|słowa|słów|słów} ma ocenę w słowniku. Pozostałe {m} nie dostaje żadnej, czyli NA.',
   'rt.expected': 'E11, przypadek',
   'rt.cap.expected': 'Przy „{word}” obie belki są prawie równe: stoi {o|raz|razy|razy}, a przypadek dałby {e}.',
   'rt.cap.ratio': 'Wiersze ułożone po ilorazie. „{first}” ma {r}, a częste „{freq}” tylko {rf}.',
@@ -704,6 +707,7 @@ export const plUI = {
   'lecture.5': 'Wykład 5. Modele liniowe',
   'lecture.6': 'Wykład 6. Prognoza i caret',
   'lecture.7': 'Wykład 7. Tekst z internetu',
+  'lecture.8': 'Wykład 8. Wydźwięk tekstu',
 
   // --- curriculum modules ---
   'module.1': 'Jak myśli R',
@@ -719,6 +723,7 @@ export const plUI = {
   'module.11': 'Modele liniowe',
   'module.12': 'Prognoza dla nowych ludzi',
   'module.13': 'Od tekstu do słów',
+  'module.14': 'Wydźwięk',
 
   // --- the glossary panel ("Ściąga"): pieces of R found in the code on screen ---
   'gl.title': 'Ściąga',
@@ -800,6 +805,7 @@ export const plUI = {
   'gl.fn.inner_join': 'łączy dwie tabele i zostawia tylko wiersze, które mają parę.',
   'gl.fn.full_join': 'łączy dwie tabele i zostawia wszystkie wiersze z obu.',
   'gl.fn.anti_join': 'zostawia wiersze z lewej tabeli, które nie mają pary w prawej.',
+  'gl.fn.semi_join': 'zostawia wiersze z lewej tabeli, które mają parę w prawej, bez kolumn z prawej.',
   'gl.fn.pivot_longer': 'składa kilka kolumn w dwie: nazwę kolumny i jej wartość.',
   'gl.fn.pivot_wider': 'rozkłada jedną kolumnę na kilka: jej wartości stają się nazwami kolumn.',
   'gl.fn.round': 'zaokrągla liczby, np. do jednego miejsca po przecinku.',

@@ -12,6 +12,7 @@
 import { renderMlIntro } from '../src/ui/viz/ml-intro.js';
 import { renderWindow, windowData } from '../src/ui/viz/window.js';
 import { renderRatio, ratioData } from '../src/ui/viz/ratio.js';
+import { renderLexicon, lexiconData } from '../src/ui/viz/lexicon.js';
 import { installDom } from './dom-shim.mjs';
 installDom();
 
@@ -165,6 +166,25 @@ for (const l of LESSONS) {
           if (inCell('11') !== d.o11) failures.push(`${where}: cell O11 holds ${inCell('11')} words, the data says ${d.o11}`);
           if (inCell('11') + inCell('21') !== d.c1) failures.push(`${where}: the window column holds ${inCell('11') + inCell('21')} words, C1 is ${d.c1}`);
         }
+        v.play();
+      } catch (e) {
+        failures.push(`${where}: threw ${e.message}`);
+      }
+      return;
+    }
+    // A lexicon as a join (D160): every word drawn once, in the right bin.
+    if (scene.picture.kind === 'lexicon') {
+      try {
+        surveys++;
+        const v = renderLexicon(scene.picture, l.setup);
+        const d = lexiconData(l.setup, scene.picture);
+        const text = captionOf(v);
+        if (!text) failures.push(`${where}: no caption`);
+        if (RAW_KEY.test(text) || /\{[a-z0-9|]+\}|undefined|NaN|Infinity/.test(text)) failures.push(`${where}: caption shows "${text}"`);
+        const toks = byClass(v.stage, 'lx-tok');
+        if (toks.length !== d.n) failures.push(`${where}: ${toks.length} words drawn, the table has ${d.n}`);
+        const none = byClass(v.stage, 'lx-none').length;
+        if (none !== d.n - d.k) failures.push(`${where}: ${none} words drawn as NA, ${d.n - d.k} are not in the lexicon`);
         v.play();
       } catch (e) {
         failures.push(`${where}: threw ${e.message}`);

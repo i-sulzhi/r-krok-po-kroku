@@ -1250,7 +1250,10 @@ export function joinCaption(d) {
   }
   const parts = [];
   // Name the keys without a partner, three at most (D73).
-  const named = (keys) => (keys.length > 3 ? `${keys.slice(0, 3).join(', ')}…` : keys.join(', ')).replace(/\u0000NA/g, 'NA');
+  // "ale, wszyscy, państwo i jeszcze 6": an ellipsis before the caption's full stop read "…."
+  const named = (keys) => (keys.length > 3
+    ? `${keys.slice(0, 3).join(', ')} ${t('fx.index.changesMore', { n: keys.length - 3 })}`
+    : keys.join(', ')).replace(/\u0000NA/g, 'NA');
   if (d.multiplied) parts.push(t('fx.join.multiplied', { rows: d.rowsX, out: d.rowsOut }));
   if (d.unmatchedX.length) {
     parts.push(d.keptX ? t('fx.join.na', { keys: named(d.keysX || []) })

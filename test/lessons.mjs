@@ -21,6 +21,7 @@ import { RSession } from '../src/core/session.js';
 import { surveyData, PICTURE_KINDS } from '../src/ui/viz/survey.js';
 import { windowData, WINDOW_STEPS } from '../src/ui/viz/window.js';
 import { ratioData, RATIO_STEPS } from '../src/ui/viz/ratio.js';
+import { lexiconData, LEXICON_STEPS } from '../src/ui/viz/lexicon.js';
 import { verbStages } from '../src/ui/viz/before-after.js';
 import { numbersMatch } from './numbers.mjs';
 
@@ -193,6 +194,9 @@ const FACTS = {
   'txt-window': [['N = **1.2**', 'round(sum(tekst$slowo == "w") * sum(tekst$okno) / nrow(tekst), 1)', 1.2],
     ['wiersza 1 i kolumny 1', '1', 1], ['suma wiersza 1', '1', 1], ['kolumny 1 (', '1', 1],
     ['dałby „neo” 0.58', 'round(sum(tekst$slowo == "neo") * sum(tekst$okno) / nrow(tekst), 2)', 0.58]],
+  'sent-join': [['**4** słowa', 'sum(slowa$lemat %in% slownik$lemat)', 4], ['słowa z 13', 'nrow(slowa)', 13],
+    ['to **0**', 'sum(inner_join(slowa, slownik, by = "lemat")$wydzwiek)', 0],
+    ['tylko 4 słowa', 'sum(slowa$lemat %in% slownik$lemat)', 4]],
   'txt-pairs': [['„w” (45 razy)', 'max(sasiedzi$O11)', 45], ['N = 40 508', 'N', 40508], ['C1 = 1 182', 'C1', 1182],
     ['aż 45 razy', 'max(sasiedzi$O11)', 45],
     ['tylko **1.3**', 'round(45 / (1193 * C1 / N), 1)', 1.3], ['z 33.3', 'round(33 / (34 * C1 / N), 1)', 33.3],
@@ -386,6 +390,17 @@ for (const lesson of LESSONS) {
           };
           for (const [k, v] of Object.entries(want)) if (d[k] !== v) return `scene ${i + 1}: the window picture draws ${k} = ${d[k]}, R gives ${v}`;
           if (Math.abs(d.e11 - (want.r1 * want.c1) / want.n) > 1e-9) return `scene ${i + 1}: E11 differs from R1 * C1 / N`;
+          continue;
+        }
+        // A lexicon as a join (D160): the known words drawn must be those R's join keeps.
+        if (p.kind === 'lexicon') {
+          if (!LEXICON_STEPS.includes(p.step)) return `scene ${i + 1}: unknown lexicon step ${p.step}`;
+          let d;
+          try { d = lexiconData(lesson.setup, p); } catch (e) { return `scene ${i + 1}: ${e.message}`; }
+          const r = live(lesson, `nrow(inner_join(${p.words}, ${p.lexicon}, by = "${p.by}"))`);
+          if (!r.ok || Number(r.value.values[0]) !== d.k) return `scene ${i + 1}: the lexicon picture knows ${d.k} words, inner_join keeps ${r.ok ? r.value.values[0] : 'an error'}`;
+          const tot = live(lesson, `sum(inner_join(${p.words}, ${p.lexicon}, by = "${p.by}")$${p.score})`);
+          if (Number(tot.value.values[0]) !== d.total) return `scene ${i + 1}: the lexicon picture sums to ${d.total}, R to ${tot.value.values[0]}`;
           continue;
         }
         // Observed against expected (D158): the ratios drawn must be R's.
@@ -1122,12 +1137,12 @@ for (const lesson of LESSONS.filter((l) => l.play?.python)) {
 
 // D33, D34, D45, D91, D110: lecture 1 is everything before dplyr, lecture 2 the verbs, lecture 3
 // the quick analyses, lecture 4 the plots, lecture 5 the linear models, lecture 6 prediction,
-// lecture 7 text from the web.
+// lecture 7 text from the web, lecture 8 sentiment.
 check('the contents list splits into lectures, in walking order', () => {
   const lectures = lessonsByLecture();
   const ids = (modules) => modules.flatMap(([, lessons]) => lessons.map((l) => l.id));
-  if (lectures.map(([n]) => n).join() !== '1,2,3,4,5,6,7') return `lectures: ${lectures.map(([n]) => n).join()}`;
-  const [first, second, third, fourth, fifth, sixth, seventh] = lectures.map(([, modules]) => ids(modules));
+  if (lectures.map(([n]) => n).join() !== '1,2,3,4,5,6,7,8') return `lectures: ${lectures.map(([n]) => n).join()}`;
+  const [first, second, third, fourth, fifth, sixth, seventh, eighth] = lectures.map(([, modules]) => ids(modules));
   if (first.length !== 10 || second[0] !== 'filtering') return `lecture 1 has ${first.length}, lecture 2 starts with ${second[0]}`;
   if (second.length !== 7 || third[0] !== 'recoding') return `lecture 2 has ${second.length}, lecture 3 starts with ${third[0]}`;
   if (LESSONS.some((l) => (l.module === 7) !== (l.lecture === 2))) return 'a dplyr exercise outside lecture 2, or the reverse';
@@ -1141,7 +1156,10 @@ check('the contents list splits into lectures, in walking order', () => {
   // Lecture 7 holds stringr (module 8) and, since D147, text cleaning (module 13).
   if (LESSONS.some((l) => (l.module === 8 || l.module === 13) !== (l.lecture === 7))) return 'a text exercise outside lecture 7, or the reverse';
   if (seventh[seventh.length - 1] !== 'txt-pairs') return `lecture 7 ends with ${seventh[seventh.length - 1]}`;
-  const flat = [...first, ...second, ...third, ...fourth, ...fifth, ...sixth, ...seventh].join();
+  // Lecture 8 is sentiment (module 14, D159).
+  if (eighth[0] !== 'sent-join') return `lecture 8 starts with ${eighth[0]}`;
+  if (LESSONS.some((l) => (l.module === 14) !== (l.lecture === 8))) return 'a sentiment exercise outside lecture 8, or the reverse';
+  const flat = [...first, ...second, ...third, ...fourth, ...fifth, ...sixth, ...seventh, ...eighth].join();
   return flat === LESSONS.map((l) => l.id).join() ? null : `menu order differs from walking order: ${flat}`;
 });
 

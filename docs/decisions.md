@@ -4533,3 +4533,49 @@ Left for later: captions about the new column in the growing tables of exercises
 
 Checks: all suites (lessons 1393/1393, pictures 0 problems, bundle 0 problems, i18n
 1285 keys); browser walk of exercise 55 on desktop and at 375 px, dark, no console errors.
+
+## D159 — Session 8: dictionary sentiment with plWordNet-emo and lemmas
+
+The author accepted the plan in `docs/lecture-8-sentiment-design.md` as recommended.
+
+- **Lexicon: plWordNet-emo** (Słowosieć 4.0 emotive annotation, CLARIN-PL 11321/553,
+  CC BY 4.0), reduced to one polarity per lemma: positive when positive annotations are at
+  least twice the negative ones, negative the other way round (16 829 lemmas). The
+  translated NRC list of syuzhet appears only as a warning: it counts "nie" as negative and
+  "że" as positive.
+- **Lemmas:** the lab 5 table ships with a `lemat` column made by udpipe (model
+  `polish-pdb-ud-2.5`); udpipe is shown live on one speech. Matching by lemma counts 11.5% of
+  the words, by form 3.6%.
+- **Trainer:** four exercises 56-59 in a new module 14 (a join, form or lemma, the words
+  behind a score, a translated list); 56 opens with a diagram of the join.
+- **Session and lab:** the 90-minute layout of the plan, lab 5 as homework (`.Rmd` and
+  `.html`).
+
+Measured on 2026-11-30 in WSL R 4.5.2 (udpipe 0.8.16, syuzhet 1.0.7). A compiler
+(`build-essential`) was installed in WSL to build udpipe.
+
+## D160 — Exercise 56 "Słownik to złączenie": a lexicon is a join
+
+The first exercise of lecture 8 (module 14, "Wydźwięk"), on one sentence from the coal
+mining debate of 2023-12-20 (Jakub Rutnicki): "Ale wszyscy pamiętamy, szanowni państwo,
+wasze haniebne działania przy użyciu gazu i pałek." Thirteen words with udpipe's lemmas,
+and ten lemmas of plWordNet-emo with their real polarity (D159).
+
+- **One idea:** a dictionary score is a join of words to a list; the words not on the list
+  vanish. The list knows 4 words of 13 ("pamiętać" +, "szanowny" +, "haniebny" −,
+  "pałka" −), and the four scores sum to 0, as if the hostile sentence were neutral.
+- **Scenes:** the words, the lexicon, a code-free diagram of the join (new picture kind
+  `lexicon`, `src/ui/viz/lexicon.js`: the chips fly from the sentence into "W słowniku" with
+  their +1 or −1 and "Poza słownikiem, NA"), `inner_join()` (13 rows become 4, no message),
+  the sum 0, `left_join()` (NA where the list says nothing).
+- **Task:** the share of words the lexicon scored, 4 of 13, as a fraction or a percentage.
+  Messages for the count, the share without a score, the share on `inner_join()` (always
+  1), the sum of scores, and a typed number.
+- **Engine and captions:** `semi_join()` got its glossary line; the join captions now end
+  a long key list with "i jeszcze 6" instead of "…", which read "…." before the full stop.
+- **Tests:** the lessons test compares the picture's known words and their sum with R's
+  `inner_join()`; the picture sweep checks every word is drawn once and the NA bin; the
+  contents test knows lecture 8 and module 14; the bundle's last lesson is `sent-join`.
+
+Checks: all suites (lessons 1410/1410, pictures 0 problems, bundle 0 problems, 447 steps
+walked, i18n 1295 keys); browser walk of the diagram and the join captions, no console errors.

@@ -1,0 +1,149 @@
+/**
+ * Lesson: a lexicon is a join -- module 14, lecture 8 (D159, D160).
+ *
+ * The first sentiment exercise. One idea: a dictionary score is a join of the words to a
+ * list, and the words that are not on the list vanish. In this sentence from the coal
+ * mining debate the list knows four words of thirteen; `inner_join()` drops the other nine
+ * without a message, and the four scores add up to 0, as if the sentence were neutral.
+ *
+ * The sentence is verbatim from the Sejm transcript of 2023-12-20 (Jakub Rutnicki, the
+ * coal mining bill). Lemmas are udpipe's (model polish-pdb-ud-2.5); the scores are
+ * plWordNet-emo's (CC BY 4.0), one polarity per lemma by the twice-as-many rule (D159):
+ * pamiętać 5 positive annotations of 13, szanowny 2 of 2, haniebny 6 negative of 6, pałka
+ * 4 of 4, dobry 26 of 30, uczciwy 13 of 14, zły 22 of 22, wstyd 4 of 4, chaos 2 of 2,
+ * skandal 2 of 2. Scratchpad sent4.R and q.R, ~/sent8 in WSL.
+ */
+
+import { typedIn } from './schema.js';
+import { isAtomic, rLength } from '../core/rvalue.js';
+
+const SETUP = `# Zdanie z debaty o górnictwie, Sejm, 20 grudnia 2023.
+# Słowo w wierszu, a lemat to jego forma słownikowa
+slowa <- data.frame(
+  slowo = c("ale", "wszyscy", "pamiętamy",
+            "szanowni", "państwo", "wasze",
+            "haniebne", "działania", "przy",
+            "użyciu", "gazu", "i", "pałek"),
+  lemat = c("ale", "wszyscy", "pamiętać",
+            "szanowny", "państwo", "wasz",
+            "haniebny", "działanie", "przy",
+            "użyć", "gaz", "i", "pałka"))
+# Wycinek słownika wydźwięku plWordNet (CC BY 4.0)
+slownik <- data.frame(
+  lemat = c("dobry", "uczciwy", "pamiętać",
+            "szanowny", "zły", "wstyd", "chaos",
+            "skandal", "haniebny", "pałka"),
+  wydzwiek = c(1, 1, 1, 1, -1, -1, -1, -1, -1, -1))`;
+
+const PICTURE = { kind: 'lexicon', step: 'join', words: 'slowa', lexicon: 'slownik', by: 'lemat', score: 'wydzwiek', form: 'slowo' };
+const INNER = 'inner_join(slowa, slownik, by = "lemat")';
+const LEFT = 'left_join(slowa, slownik, by = "lemat")';
+const SOLUTION = `wszystkie <- ${LEFT}
+mean(!is.na(wszystkie$wydzwiek))`;
+
+const SHARE = 4 / 13;
+const near = (x, y, tol) => Number.isFinite(x) && Math.abs(x - y) <= tol;
+const number = (value) => (value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN);
+
+/** The share of words with a score, 4 of 13, as a fraction or a percentage. */
+function check({ value, code }) {
+  if (typedIn(code)) return { ok: false, reason: 'typed' };
+  const x = number(value);
+  return near(x, SHARE, 0.005) || near(x, 100 * SHARE, 0.5) ? { ok: true } : { ok: false, reason: 'wrong-value' };
+}
+check.compare = {};
+
+export const sentJoin = {
+  id: 'sent-join',
+  module: 14,
+  lecture: 8,
+  requires: ['txt-pairs'],
+  title: 'Słownik to złączenie',
+  setup: SETUP,
+
+  scenes: [
+    {
+      say: 'Zdanie z debaty o górnictwie, słowo w wierszu. Czy jest pozytywne, czy negatywne?',
+      code: 'slowa',
+      pick: 'slowa',
+    },
+    {
+      say: '**Słownik wydźwięku** daje słowu ocenę, plus albo minus. To wycinek z plWordNet.',
+      code: 'slownik',
+      pick: 'slownik',
+    },
+    {
+      say: 'Każde słowo szukamy w słowniku po lemacie. Ocenę dostają tylko **4** słowa z 13.',
+      picture: PICTURE,
+    },
+    {
+      say: '`inner_join()` zostawia tylko słowa ze słownika. Dziewięć słów znika, a R milczy.',
+      code: `oceny <- ${INNER}\noceny`,
+      pick: INNER,
+    },
+    {
+      say: 'Suma ocen to **0**, jakby zdanie było neutralne. A mówi o „haniebnych działaniach”.',
+      code: `oceny <- ${INNER}\nsum(oceny$wydzwiek)`,
+      pick: 'sum(oceny$wydzwiek)',
+    },
+    {
+      say: '`left_join()` zostawia wszystkie słowa. NA znaczy, że słownik nic o tym słowie nie wie.',
+      code: `wszystkie <- ${LEFT}\nwszystkie`,
+      pick: LEFT,
+    },
+  ],
+
+  play: {
+    say: 'Twoja kolej. Sprawdź, których słów słownik nie zna i ile ich jest.',
+    keep: `wszystkie <- ${LEFT}`,
+    code: 'sum(is.na(wszystkie$wydzwiek))',
+    chips: [
+      'anti_join(slowa, slownik, by = "lemat")',
+      'semi_join(slowa, slownik, by = "lemat")',
+      'wszystkie$slowo[is.na(wszystkie$wydzwiek)]',
+      'nrow(slownik)',
+    ],
+  },
+
+  task: {
+    prompt: 'Jaką część słów zdania ocenił słownik? Policz ją z tabeli `left_join()`, jako ułamek albo procent.',
+    starter: `wszystkie <- ${LEFT}\n`,
+    check,
+    solution: SOLUTION,
+    hints: [
+      'W tabeli z `left_join()` słowo bez oceny ma NA w kolumnie `wydzwiek`.',
+      '`mean(!is.na(wszystkie$wydzwiek))` daje część słów, które mają ocenę.',
+    ],
+    messages: {
+      typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `left_join()`.',
+      count: 'To liczba słów, a pytanie jest o część. Podziel ją przez liczbę wszystkich słów albo użyj `mean()`.',
+      missing: 'To część słów **bez** oceny. Odwróć warunek przez `!is.na()`.',
+      inner: 'Wyszło 1, bo `inner_join()` zostawił tylko słowa z oceną. Policz na tabeli z `left_join()`.',
+      sum: 'To suma ocen. Pytanie jest o to, ile słów w ogóle ma ocenę.',
+      general: 'Jeszcze nie to. Policz w tabeli z `left_join()`, jaka część słów nie ma NA.',
+    },
+    success: 'Dobrze. Słownik ocenił tylko 4 słowa z 13.',
+    note: 'Zanim policzysz wydźwięk, sprawdź, ile słów słownik zna. W całym dniu Sejmu to jedno słowo na dziewięć.',
+
+    nearMisses: [
+      { name: 'the number of words', expect: 'count', code: `wszystkie <- ${LEFT}\nsum(!is.na(wszystkie$wydzwiek))` },
+      { name: 'the share without a score', expect: 'missing', code: `wszystkie <- ${LEFT}\nmean(is.na(wszystkie$wydzwiek))` },
+      { name: 'the share on inner_join', expect: 'inner', code: `oceny <- ${INNER}\nmean(!is.na(oceny$wydzwiek))` },
+      { name: 'the sum of scores', expect: 'sum', code: `wszystkie <- ${LEFT}\nsum(wszystkie$wydzwiek, na.rm = TRUE)` },
+      { name: 'a number typed in', expect: 'typed', code: '4 / 13' },
+    ],
+
+    diagnose({ value, code, result }) {
+      if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      const x = number(value);
+      if (!Number.isFinite(x)) return 'general';
+      if (x === 4 || x === 9) return 'count';
+      if (near(x, 1 - SHARE, 0.005) || near(x, 100 * (1 - SHARE), 0.5)) return 'missing';
+      if (x === 1 || x === 100) return 'inner';
+      if (x === 0) return 'sum';
+      return 'general';
+    },
+  },
+};
+
+export default sentJoin;

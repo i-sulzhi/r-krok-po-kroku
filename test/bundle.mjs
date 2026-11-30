@@ -18,8 +18,8 @@ import { join } from 'node:path';
 import { installDom } from './dom-shim.mjs';
 
 // The exercises grow lecture by lecture; the checks below follow the count.
-const LESSON_COUNT = 55;
-const LAST_LESSON = 'txt-pairs';
+const LESSON_COUNT = 56;
+const LAST_LESSON = 'sent-join';
 const ALL_DONE = `${LESSON_COUNT} z ${LESSON_COUNT}`;
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -104,12 +104,12 @@ else {
           if (seen.size !== count) failures.push(`${id} step ${k + 1}: ${count} stages but ${seen.size} different captions`);
           continue;
         }
-        if (['window', 'ratio'].includes(app.lessonView.steps()[k].scene?.picture?.kind)) {
+        if (['window', 'ratio', 'lexicon'].includes(app.lessonView.steps()[k].scene?.picture?.kind)) {
           // A collocation's window (D157) and observed against expected (D158): the
           // diagram and its caption, no code box.
           if (app.lessonView.live) failures.push(`${id} step ${k + 1}: a picture scene has a code box`);
           if (!byClass(app.stageHost, 'st-caption')[0]?.textContent) failures.push(`${id} step ${k + 1}: the window picture has no caption`);
-          if (!byClass(app.stageHost, 'wn-tok').length && !byClass(app.stageHost, 'rt-row').length) failures.push(`${id} step ${k + 1}: the picture is not on the stage`);
+          if (!byClass(app.stageHost, 'wn-tok').length && !byClass(app.stageHost, 'rt-row').length && !byClass(app.stageHost, 'lx-tok').length) failures.push(`${id} step ${k + 1}: the picture is not on the stage`);
           const text = `${app.stageHost.textContent} ${app.left.textContent}`;
           const raw = text.match(RAW);
           if (raw) failures.push(`${id} step ${k + 1}: "${raw[0]}" in the window picture`);

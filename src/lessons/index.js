@@ -61,6 +61,7 @@ import { txtStop } from './txt-stop.js';
 import { txtForms } from './txt-forms.js';
 import { txtWindow } from './txt-window.js';
 import { txtPairs } from './txt-pairs.js';
+import { sentJoin } from './sent-join.js';
 
 export const LESSONS = [
   vectors,
@@ -118,6 +119,7 @@ export const LESSONS = [
   txtForms,
   txtWindow,
   txtPairs,
+  sentJoin,
 ];
 
 /**
