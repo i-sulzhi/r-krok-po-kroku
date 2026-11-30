@@ -388,8 +388,22 @@ for (const lesson of LESSONS) {
       // A pointer the picture cannot honour would point at nothing.
       if (scene.show) {
         const v = scene.pick ? r.evalLog.findByText(scene.code, scene.pick)?.value : r.value;
-        const unknown = Object.keys(scene.show).filter((k) => !['absent', 'lit', 'sheet', 'excel', 'rows'].includes(k));
+        const unknown = Object.keys(scene.show).filter((k) => !['absent', 'lit', 'sheet', 'excel', 'rows', 'ring'].includes(k));
         if (unknown.length) return `scene ${i + 1}: unknown show keys ${unknown.join(', ')}`;
+        // show.ring frames rows of a table by a logical column: the table, the column
+        // and the centre word must exist, or the scene silently draws no frame.
+        if (scene.show.ring) {
+          const { flag, column, word } = scene.show.ring;
+          // The framed table: the picked value itself, or the table before `$`.
+          const isDf = (x) => x?.attributes?.class?.values.includes('data.frame');
+          const table = isDf(v) ? v : r.evalLog.entries.map((e) => e.value).find(isDf);
+          const names = (table?.attributes?.names?.values || []).map(String);
+          if (!names.includes(flag) || !names.includes(column)) return `scene ${i + 1}: show.ring needs columns ${flag} and ${column}`;
+          const col = table.values[names.indexOf(column)].values.map(String);
+          if (!col.includes(word)) return `scene ${i + 1}: show.ring word ${word} is not in ${column}`;
+          const flags = table.values[names.indexOf(flag)].values;
+          if (!flags.some((x) => x === true)) return `scene ${i + 1}: show.ring frames nothing`;
+        }
         if (scene.show.absent) {
           const names = (v?.attributes?.names?.values || []).map(String);
           if (!v?.attributes?.class?.values.includes('table')) return `scene ${i + 1}: show.absent needs a table`;

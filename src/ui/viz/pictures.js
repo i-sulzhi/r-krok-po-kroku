@@ -317,22 +317,24 @@ export function renderRowMask(df, colName, mask, maskLabel) {
 }
 
 /** df$col: the table with one column lit, then that column as a plain vector. */
-export function renderDollar(source, result, name, { sheet = false } = {}) {
+export function renderDollar(source, result, name, { sheet = false, rowClass = null } = {}) {
   const names = (getNames(source)?.values || []).map(String);
   const at = names.indexOf(name);
   // As a spreadsheet: the column leaves the sheet and lies down, each cell keeping
   // its sheet address underneath, so "D2 is [1]" is seen rather than told.
+  // rowClass(r): a class for row r, kept by the cell the row becomes (scene show.ring).
   const lying = sheet && at >= 0 && isAtomic(result)
     ? el('div.pic-lay-down', renderVector(result, { foot: (i) => `${sheetColumn(at)}${i + 2}` }))
-    : renderValue(result);
+    : rowClass && isAtomic(result) ? renderVector(result, { cellClass: rowClass }) : renderValue(result);
   return el('div.pic-dollar',
     isDataFrame(source)
       ? renderDataFrame(source, {
         highlightCols: at >= 0 ? [at] : null,
         dimCols: names.map((_, i) => i).filter((i) => i !== at),
-        maxRows: 10,
+        maxRows: rowClass ? 14 : 10,
         showBadge: false,
         sheet,
+        cellClass: rowClass ? (r) => rowClass(r) : null,
       })
       : renderValue(source),
     arrow(`$${name}`),

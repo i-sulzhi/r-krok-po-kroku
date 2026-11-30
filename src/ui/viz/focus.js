@@ -591,6 +591,13 @@ function ident(entry, ctx) {
       caption: t('fx.sheet', { rows: v.values.length ? rLength(v.values[0]) : 0, cols: v.values.length }),
     };
   }
+  const ring = ringClass(entry.value, ctx.show?.ring);
+  if (ring) {
+    return {
+      pic: el('div.pic-plain', renderDataFrame(entry.value, { label: name, cellClass: (r) => ring(r) })),
+      caption: t('fx.ident', { name }),
+    };
+  }
   return { pic: renderPlain(entry.value, name), caption: t('fx.ident', { name }) };
 }
 
@@ -754,6 +761,21 @@ function index(entry, ctx) {
   }
 }
 
+/**
+ * Scene show.ring = {flag, column, word}: the rows of a table whose logical column
+ * `flag` is TRUE get a green frame (rv-ring), and the rows whose `column` equals `word`
+ * are drawn as the centre (rv-core). Exercise 54 uses it for the window around "krs".
+ * Read from the table itself, so the frame always matches the data.
+ */
+function ringClass(df, spec) {
+  if (!spec || !isDataFrame(df)) return null;
+  const names = (getNames(df)?.values || []).map(String);
+  const flag = df.values[names.indexOf(spec.flag)];
+  const words = df.values[names.indexOf(spec.column)];
+  if (!flag || !words) return null;
+  return (r) => (flag.values[r] === true ? 'rv-ring' : String(words.values[r]) === spec.word ? 'rv-core' : null);
+}
+
 function dollar(entry, ctx) {
   const source = childFor(entry, entry.node.object);
   const ev = ownEvents(ctx.trace, entry).find((e) => e.type === EV.INDEX);
@@ -768,7 +790,7 @@ function dollar(entry, ctx) {
     return { pic: renderDollar(source.value, entry.value, full, { sheet }), caption: t('fx.dollar.sheet', { letter }) };
   }
   return {
-    pic: renderDollar(source?.value, entry.value, full),
+    pic: renderDollar(source?.value, entry.value, full, { rowClass: ringClass(source?.value, ctx.show?.ring) }),
     caption: ev?.data.partial ? t('fx.dollar.partial', { name, full }) : t('fx.dollar', { name }),
     tone: ev?.data.partial ? 'trap' : null,
   };

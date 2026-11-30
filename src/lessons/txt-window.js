@@ -31,6 +31,9 @@ tekst <- data.frame(
            TRUE, FALSE, FALSE, FALSE)
 )`;
 
+// Scenes 1-2 draw the window: words with okno TRUE in a green frame, "krs" in bold.
+const RING = { flag: 'okno', column: 'slowo', word: 'krs' };
+
 const MARK = 'w <- tekst$slowo == "w"\nokno <- tekst$okno';
 const CELLS = `kratki <- data.frame(
   slowo = c("w", "inne"),
@@ -67,14 +70,16 @@ export const txtWindow = {
 
   scenes: [
     {
-      say: '**Kolokacja** to słowa stojące razem częściej, niż dałby przypadek. Szukamy ich przy „krs”.',
+      say: '**Kolokacja** to słowa stojące razem częściej, niż dałby przypadek. Szukamy ich obok „krs”.',
       code: 'tekst$slowo',
       pick: 'tekst$slowo',
+      show: { ring: RING },
     },
     {
-      say: '**Okno** to dwa słowa przed „krs” i dwa po nim. Zaznacza je kolumna `okno`.',
+      say: 'Zielona ramka to **okno**: dwa słowa przed „krs” i dwa po nim. Tam `okno` ma TRUE.',
       code: 'tekst',
       pick: 'tekst',
+      show: { ring: RING },
     },
     {
       say: 'Każde słowo trafia do jednej z czterech kratek: „w” albo inne, w oknie albo poza nim.',
