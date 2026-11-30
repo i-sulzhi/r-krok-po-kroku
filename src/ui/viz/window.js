@@ -80,8 +80,12 @@ export function renderWindow(picture, setup) {
   // column says it, and the colours would be noise.
   const ringed = at <= 1;
 
+  // The centre word keeps a dark frame on every step: in the table it lies "outside
+  // the window", and without the frame that read as a contradiction.
+  const isCore = (x) => x.ring.startsWith('core');
   const chip = (x) => el('span', {
-    class: ['wn-tok', ringed && x.ring ? `wn-${x.ring}` : '', at >= 1 && x.isWord ? 'wn-word' : ''].filter(Boolean).join(' '),
+    class: ['wn-tok', ringed && x.ring ? `wn-${x.ring}` : '', !ringed && isCore(x) ? 'wn-core' : '',
+      at >= 1 && x.isWord ? 'wn-word' : ''].filter(Boolean).join(' '),
   }, x.text);
 
   const chips = d.items.map(chip);
@@ -105,7 +109,7 @@ export function renderWindow(picture, setup) {
       d.items.map((x, i) => (x.cell === key ? chips[i] : null)));
     const margin = (text, kind = '') => el('div', { class: `wn-margin${margins && kind ? ` wn-m-${kind}` : ''}` }, at >= 3 ? text : '');
     pic = el('div.wn-grid',
-      el('div.wn-head', ''), el('div.wn-head', t('wn.inWindow')), el('div.wn-head', t('wn.outside')), el('div.wn-head', ''),
+      el('div.wn-head', ''), el('div.wn-head', t('wn.inWindow', { center: d.center })), el('div.wn-head', t('wn.outside')), el('div.wn-head', ''),
       el('div.wn-row', `„${d.word}”`), cell('11'), cell('12'), margin(`R1 = ${d.r1}`, 'row'),
       el('div.wn-row', t('wn.other')), cell('21'), cell('22'), margin(''),
       el('div.wn-head', ''), margin(`C1 = ${d.c1}`, 'col'), margin(''), margin(`N = ${d.n}`));
@@ -114,7 +118,7 @@ export function renderWindow(picture, setup) {
         el('span', `E11 = R1 · C1 / N = ${d.r1} · ${d.c1} / ${d.n} = `, el('b', round1(d.e11))),
         el('span', 'O11 = ', el('b', String(d.o11)))));
     }
-    const vals = { word: d.word, n: d.n, o11: d.o11, r1: d.r1, c1: d.c1, e11: round1(d.e11) };
+    const vals = { word: d.word, center: d.center, n: d.n, o11: d.o11, r1: d.r1, c1: d.c1, e11: round1(d.e11) };
     caption = t(`wn.cap.${step}`, vals);
   }
 

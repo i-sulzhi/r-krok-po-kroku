@@ -1942,7 +1942,8 @@ button.gl-anat:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--
 .wn-a { box-shadow: 0 0 0 2px var(--win-a); background: color-mix(in srgb, var(--win-a) 14%, var(--bg-panel)); }
 .wn-b { box-shadow: 0 0 0 2px var(--win-b); background: color-mix(in srgb, var(--win-b) 14%, var(--bg-panel)); }
 .wn-ab { box-shadow: 0 0 0 2px var(--win-a), 0 0 0 4px var(--win-b); background: color-mix(in srgb, var(--win-a) 14%, var(--bg-panel)); }
-.wn-core-a, .wn-core-b { font-weight: 700; }
+.wn-core-a, .wn-core-b, .wn-core { font-weight: 700; }
+.wn-tok.wn-core { box-shadow: 0 0 0 2px var(--ink); }
 .wn-core-a { box-shadow: 0 0 0 3px var(--win-a); }
 .wn-core-b { box-shadow: 0 0 0 3px var(--win-b); }
 .wn-tok.wn-word { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
