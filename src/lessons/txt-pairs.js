@@ -95,8 +95,8 @@ export const txtPairs = {
     {
       say: 'W R to dwie linie, jak w poprzednim ćwiczeniu: `E11`, a potem iloraz `razy`.',
       code: IN_R,
-      pick: 'round(razy, 1)',
-      tap: 'sasiedzi$O11 / E11',
+      pick: 'sasiedzi$O11 / E11',
+      tap: 'sasiedzi$R1 * C1 / N',
     },
   ],
 
