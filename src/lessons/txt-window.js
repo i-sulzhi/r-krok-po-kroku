@@ -41,6 +41,12 @@ const CELLS = `kratki <- data.frame(
   w_oknie = c(sum(w & okno), sum(!w & okno)),
   poza = c(sum(w & !okno), sum(!w & !okno)))`;
 const BASE = `${MARK}\n${CELLS}`;
+// Scene 3: before the 2x2 table, every word gets its two answers side by side; the
+// pair of answers is its cell. Scene 4 only counts these rows: sum(w & okno) is the
+// rows where both answers are TRUE.
+const PARA = `para <- data.frame(slowo = tekst$slowo,
+  jest_w = w, okno = okno)
+para`;
 const SUMS = `R1 <- kratki$w_oknie[1] + kratki$poza[1]
 C1 <- sum(kratki$w_oknie)
 N <- nrow(tekst)`;
@@ -83,7 +89,14 @@ export const txtWindow = {
       show: { ring: RING },
     },
     {
-      say: 'Każde słowo trafia do jednej z czterech kratek: „w” albo inne, w oknie albo poza nim.',
+      say: 'Czy „w” to kolokacja „krs”? `jest_w` mówi, czy słowo to „w”, a `okno`, czy stoi przy „krs”.',
+      code: `${MARK}\n${PARA}`,
+      pick: 'para',
+      tap: 'jest_w = w',
+      show: { ring: RING },
+    },
+    {
+      say: 'Para odpowiedzi to **kratka**. `sum(w & okno)` liczy wiersze, w których obie są TRUE.',
       code: `${BASE}\nkratki`,
       pick: 'kratki',
       tap: 'sum(w & okno)',
@@ -99,15 +112,10 @@ export const txtWindow = {
       pick: 'c(R1 = R1, C1 = C1, N = N)',
     },
     {
-      say: 'E od *expected*: przypadek dałby „w” w oknach R1 * C1 / N = **1.2** raza. To **E11**.',
-      code: `${BASE}\n${SUMS}\nround(R1 * C1 / N, 1)`,
-      pick: 'round(R1 * C1 / N, 1)',
+      say: 'E11 (*expected*) = R1 * C1 / N = **1.2**. „w” stoi w oknie raz, więc to nie kolokacja.',
+      code: `${BASE}\n${SUMS}\nE11 <- round(R1 * C1 / N, 1)\nc(O11 = kratki$w_oknie[1], E11 = E11)`,
+      pick: 'c(O11 = kratki$w_oknie[1], E11 = E11)',
       tap: 'R1 * C1 / N',
-    },
-    {
-      say: '„w” stoi w oknie raz, a przypadek daje 1.2. Para „krs” i „w” to więc nie kolokacja.',
-      code: `${BASE}\n${SUMS}\nc(O11 = kratki$w_oknie[1], E11 = R1 * C1 / N)`,
-      pick: 'c(O11 = kratki$w_oknie[1], E11 = R1 * C1 / N)',
     },
   ],
 
