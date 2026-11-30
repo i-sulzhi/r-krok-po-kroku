@@ -99,18 +99,21 @@ export const txtTokens = {
       code: `${BASE}\n${TAB}\n${CHANGED}`,
       pick: CHANGED,
       tap: PUNCT_RHS,
+      show: { changes: { from: 'slowo', to: 'punct' } },
     },
     {
       say: 'Kolumna `czyste` zdejmuje znaki tylko z **brzegów**. Kropki znikają, a „pis-u” zostaje całe.',
       code: `${BASE}\n${TAB}\n${EDGE}\ntab$czyste <- czyste\n${CHANGED}`,
       pick: CHANGED,
       tap: EDGE_RHS,
+      show: { changes: { from: 'slowo', to: 'czyste' } },
     },
     {
       say: 'Z trzech myślników zostały **puste słowa** „”. Wyrzucamy te wiersze i zostają same słowa.',
       code: `${BASE}\n${TAB}\n${EDGE}\ntab$czyste <- czyste\ntab <- tab[tab$czyste != "", ]\n${CHANGED}`,
       pick: CHANGED,
       tap: 'tab[tab$czyste != "", ]',
+      show: { changes: { from: 'slowo', to: 'czyste' } },
     },
   ],
 

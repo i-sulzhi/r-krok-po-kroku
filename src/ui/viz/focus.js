@@ -702,6 +702,27 @@ function binary(entry, ctx) {
 
 const short = (s, max = 22) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 
+/**
+ * "„ma.” → „ma”, … Bez zmian: „pis-u”." for a table of words before (`from`) and after
+ * (`to`) a cleaning step: up to three changes, then the words the step left whole.
+ */
+function changeCaption(df, { from, to }) {
+  if (!isDataFrame(df)) return null;
+  const names = (getNames(df)?.values || []).map(String);
+  const a = df.values[names.indexOf(from)];
+  const b = df.values[names.indexOf(to)];
+  if (!a || !b) return null;
+  const q = (s) => `„${s}”`;
+  const changed = [];
+  const same = [];
+  a.values.forEach((x, i) => (String(x) === String(b.values[i]) ? same : changed).push([String(x), String(b.values[i])]));
+  const shown = changed.slice(0, 3).map(([x, y]) => `${q(x)} → ${q(y)}`).join(', ');
+  const pairs = changed.length > 3 ? `${shown} ${t('fx.index.changesMore', { n: changed.length - 3 })}` : shown;
+  const kept = [...new Set(same.map(([x]) => x))].slice(0, 3).map(q).join(', ');
+  if (!changed.length) return kept ? t('fx.index.changesNone', { kept }) : null;
+  return kept ? t('fx.index.changesKept', { pairs, kept }) : t('fx.index.changes', { pairs });
+}
+
 function index(entry, ctx) {
   const { node } = entry;
   const source = childFor(entry, node.object);
@@ -721,15 +742,18 @@ function index(entry, ctx) {
     const keptRows = rowEv ? (rowEv.data.positions || []).filter((p) => typeof p === 'number') : null;
     const colNames = cols && cols.value && isAtomic(cols.value) && cols.value.type === 'character' ? cols.value.values.map(String) : null;
     const total = source?.value && isDataFrame(source.value) && source.value.values.length ? rLength(source.value.values[0]) : 0;
+    // A scene comparing a word before and after a cleaning step (show.changes = {from,
+    // to}, exercise 51): the caption names what changed, not how the rows were picked.
+    const changes = ctx.show?.changes && !drop ? changeCaption(entry.value, ctx.show.changes) : null;
     return {
       pic: renderPickRows(source.value, entry.value, {
         keptRows,
         rowMask: rows && rows.value && isAtomic(rows.value) && rows.value.type === 'logical' ? rows.value.values : null,
         cols: colNames,
       }),
-      caption: drop ? t('fx.index.drop')
+      caption: changes || (drop ? t('fx.index.drop')
         : keptRows ? t(rows?.value?.type === 'logical' ? 'fx.index.rows' : 'fx.index.rowsAt', { kept: keptRows.length, total })
-          : t('fx.index.cols'),
+          : t('fx.index.cols')),
       tone: drop ? 'trap' : null,
     };
   }
@@ -1073,6 +1097,37 @@ function call(entry, ctx) {
     // All of a vector, without replacement: a shuffle (the folds of exercise 45).
     const shuffle = !single && !replace && rLength(v) === n;
     return { pic: renderMachine(fname, args, v), caption: t(replace ? 'fx.sample.replace' : shuffle ? 'fx.sample.shuffle' : 'fx.sample', { k: rLength(v), n }) };
+  }
+
+  // sort() reorders; the same length in and out made it look like a per-cell function.
+  if (fname === 'sort' && input && v && isAtomic(v) && rLength(v)) {
+    const down = named(entry, 'decreasing')?.value?.values?.[0] === true;
+    const names = getNames(v)?.values;
+    const top = names && names[0] != null && names[0] !== '' ? String(names[0]) : null;
+    const first = typeof v.values[0] === 'number' ? fmt(v.values[0]) : String(v.values[0]);
+    return {
+      pic: el('div.pic-map', renderValue(input), arrow('sort()'), renderValue(v)),
+      caption: top
+        ? t(down ? 'fx.sort.downNamed' : 'fx.sort.upNamed', { top, n: first })
+        : t(down ? 'fx.sort.down' : 'fx.sort.up', { n: first }),
+    };
+  }
+
+  // str_split() (exercise 51): each text cut into pieces, a list with one vector per text.
+  if (fname === 'str_split' && input && isAtomic(input) && v && v.kind === 'list') {
+    const pieces = v.values.reduce((s, x) => s + (x && isAtomic(x) ? rLength(x) : 0), 0);
+    return {
+      pic: el('div.pic-map', renderValue(input), arrow('str_split()'), renderValue(v)),
+      caption: t('fx.strSplit', { n: rLength(input), k: pieces }),
+    };
+  }
+
+  // unlist(): the pieces of a list glued into one vector.
+  if (fname === 'unlist' && input && input.kind === 'list' && v && isAtomic(v)) {
+    return {
+      pic: el('div.pic-map', renderValue(input), arrow('unlist()'), renderValue(v)),
+      caption: t('fx.unlist', { n: input.values.length, k: rLength(v) }),
+    };
   }
 
   // sapply() (exercise 45): the same code once per value, the results collected.
