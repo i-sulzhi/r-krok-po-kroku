@@ -10,8 +10,10 @@
  * expected by chance, R1 * C1 / N. Exercise 55 then uses the same names on the full
  * transcript.
  *
- * The trainer has no two-way table(), so the 2x2 table is a data.frame of four sums,
- * one per cell; each sum shows which words go into its cell.
+ * Scenes 2-6 are a diagram, not code (D157): the 2x2 table built as a data.frame of
+ * four sums made the stage explain c() and data.frame() instead of the table. The
+ * diagram reads the words and flags from `tekst` through the engine; scene 7 then
+ * computes the same E11 in R with three sums.
  *
  * The window flags are typed in the setup; computed in R from the positions of "krs"
  * they come out the same (scratchpad toy54.R): N 12, C1 7, R1 2, O11 1, E11 1.17 for
@@ -31,25 +33,18 @@ tekst <- data.frame(
            TRUE, FALSE, FALSE, FALSE)
 )`;
 
-// Scenes 1-2 draw the windows: the first "krs" and its window in green, the second in
-// blue; "politycy" stands in both, so it carries both frames.
+// Scene 1 frames the windows on the table: the first "krs" and its window in green,
+// the second in blue; "politycy" stands in both, so it carries both frames.
 const RING = { flag: 'okno', column: 'slowo', word: 'krs', span: 2 };
-
-const MARK = 'w <- tekst$slowo == "w"\nokno <- tekst$okno';
-const CELLS = `kratki <- data.frame(
-  slowo = c("w", "inne"),
-  w_oknie = c(sum(w & okno), sum(!w & okno)),
-  poza = c(sum(w & !okno), sum(!w & !okno)))`;
-const BASE = `${MARK}\n${CELLS}`;
-// Scene 3: before the 2x2 table, every word gets its two answers side by side; the
-// pair of answers is its cell. Scene 4 only counts these rows: sum(w & okno) is the
-// rows where both answers are TRUE.
-const PARA = `para <- data.frame(slowo = tekst$slowo,
-  jest_w = w, okno = okno)
-para`;
-const SUMS = `R1 <- kratki$w_oknie[1] + kratki$poza[1]
-C1 <- sum(kratki$w_oknie)
-N <- nrow(tekst)`;
+// Scenes 2-6 are one diagram in five steps (D157): the same chips go from the line of
+// words into the four cells, then O11, the margins and E11 are written on the table.
+const PICTURE = { kind: 'window', table: 'tekst', words: 'slowo', flag: 'okno', center: 'krs', word: 'w' };
+// Scene 7: the same numbers in R. sum() counts TRUE, so R1, C1 and N are three sums.
+const IN_R = `w <- tekst$slowo == "w"
+R1 <- sum(w)
+C1 <- sum(tekst$okno)
+N <- nrow(tekst)
+R1 * C1 / N`;
 const SOLUTION = `w <- tekst$slowo == "neo"
 okno <- tekst$okno
 R1 <- sum(w)
@@ -78,51 +73,43 @@ export const txtWindow = {
   scenes: [
     {
       say: '**Kolokacja** to słowa stojące razem częściej, niż dałby przypadek. Szukamy ich obok „krs”.',
-      code: 'tekst$slowo',
-      pick: 'tekst$slowo',
-      show: { ring: RING },
-    },
-    {
-      say: 'Każde „krs” ma swoje **okno**, dwa słowa przed i dwa po. „politycy” są w obu oknach.',
       code: 'tekst',
       pick: 'tekst',
       show: { ring: RING },
     },
     {
-      say: 'Czy „w” to kolokacja „krs”? `jest_w` mówi, czy słowo to „w”, a `okno`, czy stoi przy „krs”.',
-      code: `${MARK}\n${PARA}`,
-      pick: 'para',
-      tap: 'jest_w = w',
-      show: { ring: RING },
+      say: 'Każde „krs” ma swoje **okno**, dwa słowa przed i dwa po. „politycy” są w obu oknach.',
+      picture: { ...PICTURE, step: 'windows' },
     },
     {
-      say: 'Para odpowiedzi to **kratka**. `sum(w & okno)` liczy wiersze, w których obie są TRUE.',
-      code: `${BASE}\nkratki`,
-      pick: 'kratki',
-      tap: 'sum(w & okno)',
+      say: 'Pytamy o „w”. Każde słowo trafia do **kratki**: „w” albo inne, w oknie albo poza nim.',
+      picture: { ...PICTURE, step: 'cells' },
     },
     {
       say: 'Kratka „w” w oknie to **O11**: O od *observed*, 11 od wiersza 1 i kolumny 1.',
-      code: `${BASE}\nkratki$w_oknie[1]`,
-      pick: 'kratki$w_oknie[1]',
+      picture: { ...PICTURE, step: 'o11' },
     },
     {
       say: '**R1** to suma wiersza 1 (*row*), **C1** suma kolumny 1 (*column*), a N to wszystkie słowa.',
-      code: `${BASE}\n${SUMS}\nc(R1 = R1, C1 = C1, N = N)`,
-      pick: 'c(R1 = R1, C1 = C1, N = N)',
+      picture: { ...PICTURE, step: 'margins' },
     },
     {
       say: 'E11 (*expected*) = R1 * C1 / N = **1.2**. „w” stoi w oknie raz, więc to nie kolokacja.',
-      code: `${BASE}\n${SUMS}\nE11 <- round(R1 * C1 / N, 1)\nc(O11 = kratki$w_oknie[1], E11 = E11)`,
-      pick: 'c(O11 = kratki$w_oknie[1], E11 = E11)',
-      tap: 'R1 * C1 / N',
+      picture: { ...PICTURE, step: 'e11' },
+    },
+    {
+      say: 'W R tabeli nie trzeba budować. `sum()` liczy TRUE, więc R1, C1 i N to trzy sumy.',
+      code: IN_R,
+      pick: 'R1 * C1 / N',
+      tap: 'sum(w)',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Wpisz inne słowo zamiast „w” i patrz, jak zmieniają się kratki.',
+    say: 'Twoja kolej. Wpisz inne słowo zamiast „neo” i patrz, ile razy stoi w oknie.',
     keep: '',
-    code: `w <- tekst$slowo == "neo"\nokno <- tekst$okno\n${CELLS}\nkratki`,
+    code: `w <- tekst$slowo == "neo"
+sum(w & tekst$okno)`,
     chips: [
       'sum(tekst$okno)',
       'tekst$slowo[tekst$okno]',

@@ -59,6 +59,7 @@ const DYNAMIC = [
   'sv.cap.',    // viz/survey.js: sv.cap.${kind}Person / Level / Empty
   'ba.cap.',    // viz/before-after.js: ba.cap.${stage kind}
   'ba.step.',   // viz/before-after.js: ba.step.${stage kind}
+  'wn.cap.',    // viz/window.js: wn.cap.${step} (pictures.mjs checks every step's caption)
 ];
 const dynamic = (k) => DYNAMIC.some((p) => k.startsWith(p));
 

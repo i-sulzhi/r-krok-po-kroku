@@ -19,6 +19,7 @@ import { LESSONS, lessonsByLecture } from '../src/lessons/index.js';
 import { withKeep, valuesEqual } from '../src/lessons/schema.js';
 import { RSession } from '../src/core/session.js';
 import { surveyData, PICTURE_KINDS } from '../src/ui/viz/survey.js';
+import { windowData, WINDOW_STEPS } from '../src/ui/viz/window.js';
 import { verbStages } from '../src/ui/viz/before-after.js';
 import { numbersMatch } from './numbers.mjs';
 
@@ -365,6 +366,25 @@ for (const lesson of LESSONS) {
           if (!['predict', 'split', 'error', 'flex', 'terms'].includes(p.step)) return `scene ${i + 1}: unknown ml step ${p.step}`;
           if (p.step === 'terms' && !(p.terms || []).every((x) => x.name && x.say)) return `scene ${i + 1}: a term needs a name and a sentence`;
           if (!live(lesson, 'nrow(ess)').ok) return `scene ${i + 1}: the ml picture needs \`ess\` in the setup`;
+          continue;
+        }
+        // A collocation's window and its 2x2 table (D157): every number the diagram draws
+        // must be what R computes on the same table.
+        if (p.kind === 'window') {
+          if (!WINDOW_STEPS.includes(p.step)) return `scene ${i + 1}: unknown window step ${p.step}`;
+          let d;
+          try { d = windowData(lesson.setup, p); } catch (e) { return `scene ${i + 1}: ${e.message}`; }
+          const words = `${p.table}$${p.words}`;
+          const flag = `${p.table}$${p.flag}`;
+          const r = (code) => { const x = live(lesson, code); return x.ok ? Number(x.value.values[0]) : NaN; };
+          const want = {
+            o11: r(`sum(${words} == "${p.word}" & ${flag})`),
+            r1: r(`sum(${words} == "${p.word}")`),
+            c1: r(`sum(${flag})`),
+            n: r(`length(${words})`),
+          };
+          for (const [k, v] of Object.entries(want)) if (d[k] !== v) return `scene ${i + 1}: the window picture draws ${k} = ${d[k]}, R gives ${v}`;
+          if (Math.abs(d.e11 - (want.r1 * want.c1) / want.n) > 1e-9) return `scene ${i + 1}: E11 differs from R1 * C1 / N`;
           continue;
         }
         if (!PICTURE_KINDS.includes(p.kind)) return `scene ${i + 1}: unknown picture kind ${p.kind}`;

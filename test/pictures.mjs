@@ -10,6 +10,7 @@
  */
 
 import { renderMlIntro } from '../src/ui/viz/ml-intro.js';
+import { renderWindow, windowData } from '../src/ui/viz/window.js';
 import { installDom } from './dom-shim.mjs';
 installDom();
 
@@ -144,6 +145,31 @@ for (const l of LESSONS) {
   l.scenes.forEach((scene, i) => {
     if (!scene.picture || scene.picture.kind === 'verb') return;
     const where = `${l.id} scene ${i + 1} (${scene.picture.kind})`;
+    // A collocation's window (D157): every word drawn once, the cells hold what the data
+    // says, and the caption carries real numbers.
+    if (scene.picture.kind === 'window') {
+      try {
+        surveys++;
+        const v = renderWindow(scene.picture, l.setup);
+        const d = windowData(l.setup, scene.picture);
+        const text = captionOf(v);
+        if (!text) failures.push(`${where}: no caption`);
+        if (RAW_KEY.test(text) || /\{[a-z0-9|]+\}|undefined|NaN|Infinity/.test(text)) failures.push(`${where}: caption shows "${text}"`);
+        const toks = byClass(v.stage, 'wn-tok');
+        if (toks.length !== d.n) failures.push(`${where}: ${toks.length} words drawn, the table has ${d.n}`);
+        if (scene.picture.step !== 'windows') {
+          const cells = byClass(v.stage, 'wn-cell');
+          if (cells.length !== 4) failures.push(`${where}: ${cells.length} cells instead of 4`);
+          const inCell = (key) => byClass(cells.find((c) => c.dataset?.cell === key) || {}, 'wn-tok').length;
+          if (inCell('11') !== d.o11) failures.push(`${where}: cell O11 holds ${inCell('11')} words, the data says ${d.o11}`);
+          if (inCell('11') + inCell('21') !== d.c1) failures.push(`${where}: the window column holds ${inCell('11') + inCell('21')} words, C1 is ${d.c1}`);
+        }
+        v.play();
+      } catch (e) {
+        failures.push(`${where}: threw ${e.message}`);
+      }
+      return;
+    }
     // What machine learning is (D115): every slider position must draw and be described.
     if (scene.picture.kind === 'ml') {
       try {

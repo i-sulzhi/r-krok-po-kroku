@@ -4466,3 +4466,35 @@ would plausibly write went through the engine and the task checks.
 
 Checks: nine student variants in `test/lessons.mjs` must be accepted (1393/1393), three
 new paired lines in `cases-stringr.txt` (50/50, also identical in real stringr in WSL).
+
+## D157 — Exercise 54 shows the 2x2 table as a diagram, not as code
+
+The author found the collocation scenes of exercise 54 noisy: from the 2x2 table on, the
+stage explained the R used to build it, not the table. Scene 5 (R1, C1, N) said "c() joins
+values into one vector", the code grew to eleven lines, and the five lines
+`data.frame(sum(w & okno), ...)` existed only because the engine has no two-way `table()`.
+The table itself was never drawn as a table.
+
+- **Scenes 2-6 are one diagram in five steps**, a code-free picture like the
+  machine-learning introduction (D115): `picture: { kind: 'window', step }` with steps
+  `windows`, `cells`, `o11`, `margins`, `e11` (`src/ui/viz/window.js`). The twelve words
+  are chips; in `windows` each window around "krs" has its colour (the first green, the
+  second blue, "politycy" in both carries both). In `cells` the same chips fly into the four
+  cells (FLIP animation from the line of the previous scene, skipped with reduced motion).
+  `o11` lights the cell, `margins` tints row 1 and frames column 1 and writes R1, C1 and N
+  on the margins, `e11` writes R1 · C1 / N next to O11.
+- **Drawn from the data.** The diagram reads `tekst$slowo` and `tekst$okno` through the
+  engine; a window is the flagged words at most two places from each "krs". The lessons
+  test compares O11, R1, C1, N and E11 with what R computes on the same table; the picture
+  sweep checks that every word is drawn once and that the cells hold what the data says.
+  Both guards were mutation-checked (O11 shifted by one fails three checks).
+- **Scene 7 is the bridge to R**: four lines, `R1 <- sum(w)`, `C1 <- sum(tekst$okno)`,
+  `N <- nrow(tekst)`, `R1 * C1 / N`. `sum()` counts TRUE, so no table is built in R. The
+  sandbox counts O11 for "neo" with `sum(w & tekst$okno)`. Scene 1 keeps the table `tekst`
+  with the window frames (scene `show.ring`, which colours each window by its centre).
+- **Left as is:** the task (E11 for "neo"), its messages and near-misses; exercise 55
+  keeps its code on the real transcript, where the names are already known.
+
+Checks: all suites (lessons 1393/1393, pictures 0 problems, bundle 0 problems, i18n
+1269 keys); browser walk of scenes 1-7 on desktop and at 375 px, light and dark, no
+console errors, no horizontal scroll.

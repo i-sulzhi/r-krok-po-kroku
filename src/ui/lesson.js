@@ -22,6 +22,7 @@ import { renderCompare } from './viz/pictures.js';
 import { renderSurvey } from './viz/survey.js';
 import { renderBeforeAfter } from './viz/before-after.js';
 import { renderMlIntro } from './viz/ml-intro.js';
+import { renderWindow } from './viz/window.js';
 import { highlightCode } from './codebox.js';
 import { renderPythonCompare } from './python.js';
 import { valuesEqual, withKeep } from '../lessons/schema.js';
@@ -209,6 +210,18 @@ export class LessonView {
       const view = renderBeforeAfter(scene.picture, this.lesson.setup);
       this.picture = view;
       this.opts.stage?.node(view.stage);
+      const data = new RSession({ trace: false }).run(this.lesson.setup);
+      this.opts.memory?.show(data.env, new Set());
+      this.gloss.update(null, '');
+      view.play();
+      return el('div.ls-step', el('p.ls-say', { html: markup(scene.say) }), view.left);
+    }
+    if (scene.picture.kind === 'window') {
+      // A collocation's window and its 2x2 table (D157): a diagram, no code.
+      const view = renderWindow(scene.picture, this.lesson.setup);
+      this.picture = view;
+      this.opts.stage?.node(view.stage);
+      // The diagram is drawn from `tekst`, which scene 1 showed: it stays in memory.
       const data = new RSession({ trace: false }).run(this.lesson.setup);
       this.opts.memory?.show(data.env, new Set());
       this.gloss.update(null, '');

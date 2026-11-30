@@ -417,6 +417,7 @@ of exercise 21 in D70 by D74).
 | D154 | Collocations introduced: new exercise 54 on the 2x2 table and its names, old 54 becomes 55; lecture part 12 explains methods and compares five measures | 7e58ff2 (2026-11-27) |
 | D155 | Engine: unknown string escapes stop as in R; stringr pairs strings with vectors of patterns | 186fb7e (2026-11-27) |
 | D156 | Exercises 50-53 walked as a student: tables with the right answer accepted, exercise 51 asks for the words, precise messages; regex() and fixed() | 5f9e2e3 (2026-11-27) |
+| D157 | Exercise 54: the 2x2 table of a collocation as a five-step diagram (window picture) instead of code; scene 7 computes E11 with three sums | (pending) |
 
 ## 5. State on 2026-10-26
 
