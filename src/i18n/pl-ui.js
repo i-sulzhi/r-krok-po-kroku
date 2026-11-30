@@ -293,6 +293,8 @@ export const plUI = {
   'fx.newCol.number': 'Kolumna «{col}»: razem {s}, najwięcej ({m}) w wierszu {r}.',
   'fx.newCol.text': 'Kolumna «{col}»: tekst w {k} z {n|wiersza|wierszy|wierszy}, w pozostałych NA.',
   'fx.newCol.textAll': 'Kolumna «{col}»: tekst w każdym z {n|wiersza|wierszy|wierszy}.',
+  'fx.round': 'round() zaokrągla do {d|miejsca|miejsc|miejsc} po przecinku: {from} → {to}.',
+  'fx.round.many': 'round() zaokrągla każdą z {n|wartości|wartości|wartości} do {d|miejsca|miejsc|miejsc} po przecinku, np. {from} → {to}.',
   'fx.sort.down': 'sort() ustawia wartości od największej. Na początku stoi {n}.',
   'fx.sort.up': 'sort() ustawia wartości od najmniejszej. Na początku stoi {n}.',
   'fx.sort.downNamed': 'sort() ustawia wartości od największej. Na początku stoi „{top}”: {n}.',

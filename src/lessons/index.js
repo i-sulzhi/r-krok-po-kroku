@@ -63,6 +63,7 @@ import { txtWindow } from './txt-window.js';
 import { txtPairs } from './txt-pairs.js';
 import { sentJoin } from './sent-join.js';
 import { sentLemma } from './sent-lemma.js';
+import { sentAddress } from './sent-address.js';
 
 export const LESSONS = [
   vectors,
@@ -122,6 +123,7 @@ export const LESSONS = [
   txtPairs,
   sentJoin,
   sentLemma,
+  sentAddress,
 ];
 
 /**

@@ -1,0 +1,156 @@
+/**
+ * Lesson: who is positive here? -- module 14, lecture 8 (D159, D162).
+ *
+ * One idea: look at the words behind a score before trusting it. A Sejm speech opens with
+ * a form of address ("Szanowny Panie Marszałku! Wysoka Izbo!"), and the lexicon marks
+ * "szanowny", "pani" and "wysoki" as positive. So a speech about "8 lat nierządów, 8 lat
+ * niesprawiedliwości" scores +1; without the forms of address it scores -2. On the whole
+ * sitting day 520 of the 3 252 positive hits are these three words, and the balance per
+ * 100 words falls from 4.5 to 3.2.
+ *
+ * Both openings are verbatim from the Sejm transcript of 2023-12-20 (Katarzyna Ueberhan
+ * and Jan Warzecha, first reading of the KRS resolution). Lemmas are udpipe's, lowered;
+ * udpipe itself lemmatises the vocative "panie" as "pani". Polarities are plWordNet-emo's
+ * by the rule of D159: pani 2 positive annotations of 4, szanowny 2 of 2, wysoki 9 of 19,
+ * władza 2 of 6, nierząd 2 negative of 2, niesprawiedliwość 6 of 6, totalny 2 of 4, chaos
+ * 2 of 2. Whole-day counts from WSL (scratchpad sent5.R): 40 899 tokens, 3 252 positive,
+ * 1 431 negative hits.
+ */
+
+import { typedIn } from './schema.js';
+import { isAtomic, rLength } from '../core/rvalue.js';
+
+const SETUP = `# Początek mowy, Sejm, 20 grudnia 2023:
+# „Szanowny Panie Marszałku! Wysoka Izbo! 8 lat,
+# 8 lat nierządów, 8 lat łamania prawa,
+# 8 lat niesprawiedliwości.”
+mowa <- data.frame(
+  slowo = c("szanowny", "panie", "marszałku",
+            "wysoka", "izbo", "8", "lat", "8", "lat",
+            "nierządów", "8", "lat", "łamania",
+            "prawa", "8", "lat", "niesprawiedliwości"),
+  lemat = c("szanowny", "pani", "marszałek",
+            "wysoki", "izbo", "8", "rok", "8", "rok",
+            "nierząd", "8", "rok", "łamać",
+            "prawo", "8", "rok", "niesprawiedliwość"))
+# Początek innej mowy z tej samej debaty
+mowa2 <- data.frame(
+  slowo = c("panie", "marszałku", "wysoka", "izbo",
+            "totalni", "przedstawiciele", "władzy",
+            "koalicji", "i", "chaosu"),
+  lemat = c("pani", "marszałek", "wysoki", "izbo",
+            "totalny", "przedstawiciel", "władza",
+            "koalicja", "i", "chaos"))
+# Wycinek słownika wydźwięku plWordNet (CC BY 4.0)
+slownik <- data.frame(
+  lemat = c("pani", "szanowny", "wysoki", "władza",
+            "dobry", "nierząd", "niesprawiedliwość",
+            "totalny", "chaos", "zły"),
+  wydzwiek = c(1, 1, 1, 1, 1, -1, -1, -1, -1, -1))
+# Zwroty do sali, które słownik bierze za plus
+adres <- c("pani", "wysoki", "szanowny")
+# Cały dzień Sejmu: plusy, minusy, plusy ze zwrotów
+caly <- data.frame(slowa = 40899, plus = 3252,
+                   minus = 1431, z_adresu = 520)`;
+
+const JOIN = 'oceny <- inner_join(mowa, slownik, by = "lemat")';
+const DROP = 'bez <- oceny[!oceny$lemat %in% adres, ]';
+const DAY = `bilans <- c(
+  wszystko = caly$plus - caly$minus,
+  bez_adresu = caly$plus - caly$z_adresu - caly$minus)
+round(100 * bilans / caly$slowa, 1)`;
+const SOLUTION = `oceny <- inner_join(mowa2, slownik, by = "lemat")
+bez <- oceny[!oceny$lemat %in% adres, ]
+sum(bez$wydzwiek)`;
+
+const number = (value) => (value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN);
+
+/** The second opening without the forms of address: władza +, totalny -, chaos - = -1. */
+function check({ value, code }) {
+  if (typedIn(code)) return { ok: false, reason: 'typed' };
+  return number(value) === -1 ? { ok: true } : { ok: false, reason: 'wrong-value' };
+}
+check.compare = {};
+
+export const sentAddress = {
+  id: 'sent-address',
+  module: 14,
+  lecture: 8,
+  requires: ['sent-lemma'],
+  title: 'Kto tu jest pozytywny?',
+  setup: SETUP,
+
+  scenes: [
+    {
+      say: 'Mowa o „nierządach” i „niesprawiedliwości”. A suma ocen słownika wychodzi na plus: **1**.',
+      code: `${JOIN}\nsum(oceny$wydzwiek)`,
+      pick: 'sum(oceny$wydzwiek)',
+    },
+    {
+      say: 'Plus dają „szanowny”, „panie” i „wysoka”. To nie ocena, tylko powitanie sali.',
+      code: `${JOIN}\noceny[oceny$wydzwiek > 0, ]`,
+      pick: 'oceny[oceny$wydzwiek > 0, ]',
+    },
+    {
+      say: 'Zwroty do sali odkładamy na bok. Bez nich zostaje **−2**, a mowa jest krytyczna.',
+      code: `adres <- c("pani", "wysoki", "szanowny")\n${JOIN}\n${DROP}\nsum(bez$wydzwiek)`,
+      pick: 'sum(bez$wydzwiek)',
+      tap: '!oceny$lemat %in% adres',
+    },
+    {
+      say: 'Cały dzień: **520** plusów z 3 252 to te trzy słowa. Bilans na 100 słów: z 4.5 do 3.2.',
+      code: DAY,
+      pick: 'round(100 * bilans / caly$slowa, 1)',
+    },
+  ],
+
+  play: {
+    say: 'Twoja kolej. Dopisz do listy `adres` inne słowo i patrz, jak zmienia się bilans.',
+    keep: JOIN,
+    code: `${DROP}\nsum(bez$wydzwiek)`,
+    chips: [
+      'oceny[oceny$lemat %in% adres, ]',
+      'mowa[mowa$slowo == "panie", ]',
+      'caly$z_adresu / caly$plus',
+      'inner_join(mowa2, slownik, by = "lemat")',
+    ],
+  },
+
+  task: {
+    prompt: 'Policz sumę ocen początku drugiej mowy, `mowa2`, bez zwrotów do sali z wektora `adres`.',
+    starter: '',
+    check,
+    solution: SOLUTION,
+    hints: [
+      'Połącz `mowa2` ze `slownik` przez `inner_join()` po `lemat`.',
+      'Zostaw wiersze, których lemat nie jest w `adres`: `!oceny$lemat %in% adres`, potem `sum()`.',
+    ],
+    messages: {
+      typed: 'Liczba ma wyjść z kodu. Połącz tabele, odrzuć zwroty do sali i zsumuj.',
+      address: 'Wyszło 1, czyli ze zwrotami do sali. Odrzuć wiersze, których lemat jest w `adres`.',
+      only: 'To suma samych zwrotów do sali. Potrzebna jest reszta: `!oceny$lemat %in% adres`.',
+      first: 'To wynik pierwszej mowy, `mowa`. Zadanie jest o `mowa2`.',
+      general: 'Jeszcze nie to. Połącz `mowa2` ze słownikiem, odrzuć `adres` i zsumuj `wydzwiek`.',
+    },
+    success: 'Dobrze. Bez powitania ta mowa ma −1.',
+    note: 'Zanim uwierzysz w wynik, zobacz słowa, które go dały. Lista słów do pominięcia to Twoja decyzja.',
+
+    nearMisses: [
+      { name: 'with the forms of address', expect: 'address', code: 'oceny <- inner_join(mowa2, slownik, by = "lemat")\nsum(oceny$wydzwiek)' },
+      { name: 'only the forms of address', expect: 'only', code: 'oceny <- inner_join(mowa2, slownik, by = "lemat")\nsum(oceny$wydzwiek[oceny$lemat %in% adres])' },
+      { name: 'the first speech', expect: 'first', code: `${JOIN}\n${DROP}\nsum(bez$wydzwiek)` },
+      { name: 'a number typed in', expect: 'typed', code: '-1' },
+    ],
+
+    diagnose({ value, code, result }) {
+      if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      const x = number(value);
+      if (x === 1) return /mowa2/.test(String(code || '')) ? 'address' : 'general';
+      if (x === 2) return 'only';
+      if (x === -2) return 'first';
+      return 'general';
+    },
+  },
+};
+
+export default sentAddress;

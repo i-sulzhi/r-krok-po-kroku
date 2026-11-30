@@ -1130,6 +1130,16 @@ function call(entry, ctx) {
     return { pic: renderMachine(fname, args, v), caption: t(replace ? 'fx.sample.replace' : shuffle ? 'fx.sample.shuffle' : 'fx.sample', { k: rLength(v), n }) };
   }
 
+  // round(): what it did to the first value, "4.45 → 4.5", not the generic "per cell".
+  if (fname === 'round' && input && v && isAtomic(input) && isAtomic(v) && rLength(v) && typeof input.values[0] === 'number') {
+    const digits = Number(positional(entry, 1)?.value?.values?.[0] ?? named(entry, 'digits')?.value?.values?.[0] ?? 0);
+    const before = Number(input.values[0].toPrecision(6));
+    return {
+      pic: renderMap(input, v, { label: 'round()' }),
+      caption: t(rLength(v) > 1 ? 'fx.round.many' : 'fx.round', { from: fmt(before), to: fmt(v.values[0]), d: digits, n: rLength(v) }),
+    };
+  }
+
   // sort() reorders; the same length in and out made it look like a per-cell function.
   if (fname === 'sort' && input && v && isAtomic(v) && rLength(v)) {
     const down = named(entry, 'decreasing')?.value?.values?.[0] === true;

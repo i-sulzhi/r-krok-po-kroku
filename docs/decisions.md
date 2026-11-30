@@ -4601,3 +4601,26 @@ The second exercise of lecture 8. The lexicon lists base forms, the text has inf
 
 Checks: all suites (lessons 1426/1426, bundle 454 steps, 0 problems); captions read for
 every scene; browser check of the form/lemma table.
+
+## D162 — Exercise 58 "Kto tu jest pozytywny?": the words behind a score
+
+The third exercise of lecture 8. The lexicon takes the forms of address for praise.
+
+- **Data:** two real speech openings from the KRS debate of 2023-12-20. Katarzyna Ueberhan:
+  "Szanowny Panie Marszałku! Wysoka Izbo! 8 lat, 8 lat nierządów, 8 lat łamania prawa, 8 lat
+  niesprawiedliwości." (scenes); Jan Warzecha: "Panie Marszałku! Wysoka Izbo! Totalni
+  Przedstawiciele Władzy Koalicji i Chaosu!" (task). Lemmas are udpipe's (it lemmatises the
+  vocative "panie" as "pani"), polarities plWordNet-emo's by the rule of D159.
+- **Scenes:** the first opening scores +1; the positive rows are "szanowny", "panie" and
+  "wysoka", a greeting; without the list `adres` it scores −2; on the whole day 520 of the
+  3 252 positive hits are these three words, and the balance per 100 words falls from 4.5 to
+  3.2 (WSL, scratchpad sent5.R).
+- **Task:** the second opening without the forms of address: −1 ("władza" +, "totalny" −,
+  "chaos" −). Messages for the sum with the greeting (+1), the sum of the greeting only (2),
+  the first speech (−2) and a typed number.
+- **Engine:** `round()` has its own caption ("round() zaokrągla każdą z 2 wartości do 1
+  miejsca po przecinku, np. 4.45243 → 4.5"); scene 4 had shown the recycling of a length-one
+  vector instead of the two balances.
+
+Checks: all suites (lessons 1442/1442, bundle 460 steps, 0 problems, i18n 1297 keys);
+captions read for every scene; browser check of scene 2.
