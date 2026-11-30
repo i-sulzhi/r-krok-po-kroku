@@ -18,8 +18,8 @@ import { join } from 'node:path';
 import { installDom } from './dom-shim.mjs';
 
 // The exercises grow lecture by lecture; the checks below follow the count.
-const LESSON_COUNT = 58;
-const LAST_LESSON = 'sent-address';
+const LESSON_COUNT = 59;
+const LAST_LESSON = 'sent-nrc';
 const ALL_DONE = `${LESSON_COUNT} z ${LESSON_COUNT}`;
 
 const root = fileURLToPath(new URL('..', import.meta.url));

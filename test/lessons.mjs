@@ -194,6 +194,7 @@ const FACTS = {
   'txt-window': [['N = **1.2**', 'round(sum(tekst$slowo == "w") * sum(tekst$okno) / nrow(tekst), 1)', 1.2],
     ['wiersza 1 i kolumny 1', '1', 1], ['suma wiersza 1', '1', 1], ['kolumny 1 (', '1', 1],
     ['dałby „neo” 0.58', 'round(sum(tekst$slowo == "neo") * sum(tekst$okno) / nrow(tekst), 2)', 0.58]],
+  'sent-nrc': [['**616** razy', 'caly_nrc$ile[1]', 616], ['**547** razy', 'caly_nrc$ile[2]', 547]],
   'sent-address': [['na plus: **1**', 'sum(inner_join(mowa, slownik, by = "lemat")$wydzwiek)', 1],
     ['zostaje **−2**', 'o <- inner_join(mowa, slownik, by = "lemat"); sum(o$wydzwiek[!o$lemat %in% adres])', -2],
     ['**520** plusów', 'caly$z_adresu', 520], ['z 3 252', 'caly$plus', 3252],

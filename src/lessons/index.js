@@ -64,6 +64,7 @@ import { txtPairs } from './txt-pairs.js';
 import { sentJoin } from './sent-join.js';
 import { sentLemma } from './sent-lemma.js';
 import { sentAddress } from './sent-address.js';
+import { sentNrc } from './sent-nrc.js';
 
 export const LESSONS = [
   vectors,
@@ -124,6 +125,7 @@ export const LESSONS = [
   sentJoin,
   sentLemma,
   sentAddress,
+  sentNrc,
 ];
 
 /**

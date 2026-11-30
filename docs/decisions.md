@@ -4624,3 +4624,25 @@ The third exercise of lecture 8. The lexicon takes the forms of address for prai
 
 Checks: all suites (lessons 1442/1442, bundle 460 steps, 0 problems, i18n 1297 keys);
 captions read for every scene; browser check of scene 2.
+
+## D163 — Exercise 59 "Lista z tłumacza": check a lexicon before trusting it
+
+The fourth and last trainer exercise of lecture 8 as planned (D159).
+
+- **Data:** the opening of Paweł Śliz's speech in the KRS debate of 2023-12-20, cut at the
+  first comma of its third sentence ("Panie Marszałku! Wysoki Sejmie! Bardzo żałuję, że nie
+  ma pana posła Kalety…"), with udpipe's lemmas; ten real rows of the Polish NRC list of
+  syuzhet 1.0.7 (positive and negative); a slice of stopwords-iso, every word checked; the
+  five most frequent NRC hits of the whole day.
+- **Scenes:** the NRC list, translated by machine; the join, where "nie" is a minus, "że" a
+  plus and "bardzo" a minus, and the stage notes that duplicated keys multiply rows (12
+  become 9); "pan" and "wysoki" are on the list as both plus and minus; on the whole day
+  "nie" is a minus 616 times and "że" a plus 547 times (2 213 of NRC's 8 005 hits are stop
+  words).
+- **Task:** which scored words are on the stop list (back to exercise 52): "bardzo", "że",
+  "nie", "pan", in any order. Messages for every scored word, the stop words of the sentence
+  (with "pani", which NRC does not score), the TRUE/FALSE answer, and words typed in (a
+  check of its own: `typedIn()` sees only numbers).
+
+Checks: all suites (lessons 1458/1458, bundle 466 steps, 0 problems); captions read for
+every scene; browser check of the join.
