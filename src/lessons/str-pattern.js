@@ -76,6 +76,7 @@ export const strPattern = {
       code: `${GET}\n${TAB}\ntab`,
       pick: 'tab',
       tap: WORDS,
+      show: { col: 'slowo' },
     },
     {
       say: 'Wzorzec to **ciąg znaków**, nie słowo. Dla R „osąd” zawiera „sąd” i tyle.',
@@ -92,12 +93,14 @@ export const strPattern = {
       code: `${GET}\n${TAB}\n${ADD_START}\ntab`,
       pick: 'tab',
       tap: START_RHS,
+      show: { col: 'poczatek' },
     },
     {
       say: 'Druga granica to za dużo. Kolumna `cale` gubi „sądy” i „sądom”: zostają **2**.',
       code: `${GET}\n${TAB}\n${ADD_START}\n${ADD_EXACT}\ntab`,
       pick: 'tab',
       tap: EXACT_RHS,
+      show: { col: 'cale' },
     },
     {
       say: 'Nawias `[Ss]` znaczy „jedna z tych liter”. To drugi sposób na wielkie litery, też **7**.',

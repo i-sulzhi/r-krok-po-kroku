@@ -70,6 +70,7 @@ ${TAB}
 tab`,
       pick: 'tab',
       tap: DETECT,
+      show: { col: 'sad' },
     },
     {
       say: 'TRUE liczy się jak 1, więc `sum()` podaje liczbę zdań: **3**. Ale o sądach jest ich więcej.',
@@ -92,6 +93,7 @@ ${ADD_LOW}
 tab`,
       pick: 'tab',
       tap: LOWER,
+      show: { col: 'male' },
     },
     {
       say: '`str_count()` liczy trafienia w każdym zdaniu. Czwarte ma ich **2**.',
@@ -102,6 +104,7 @@ ${ADD_COUNT}
 tab`,
       pick: 'tab',
       tap: COUNT_LOW,
+      show: { col: 'ile' },
     },
   ],
 

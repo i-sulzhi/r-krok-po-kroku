@@ -422,8 +422,12 @@ for (const lesson of LESSONS) {
       // A pointer the picture cannot honour would point at nothing.
       if (scene.show) {
         const v = scene.pick ? r.evalLog.findByText(scene.code, scene.pick)?.value : r.value;
-        const unknown = Object.keys(scene.show).filter((k) => !['absent', 'lit', 'sheet', 'excel', 'rows', 'ring', 'changes'].includes(k));
+        const unknown = Object.keys(scene.show).filter((k) => !['absent', 'lit', 'sheet', 'excel', 'rows', 'ring', 'changes', 'col'].includes(k));
         if (unknown.length) return `scene ${i + 1}: unknown show keys ${unknown.join(', ')}`;
+        // show.col lights the column a scene adds; it must be in the picked table.
+        if (scene.show.col && !(v?.attributes?.names?.values || []).map(String).includes(scene.show.col)) {
+          return `scene ${i + 1}: show.col ${scene.show.col} is not a column of the picked table`;
+        }
         // show.changes names words before and after a step: both columns must be in the
         // picked table, or the caption silently falls back to "rows with TRUE".
         if (scene.show.changes) {

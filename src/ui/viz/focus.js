@@ -591,6 +591,15 @@ function ident(entry, ctx) {
       caption: t('fx.sheet', { rows: v.values.length ? rLength(v.values[0]) : 0, cols: v.values.length }),
     };
   }
+  // A table growing by one column per scene (show.col, exercises 47-48): the new column
+  // lit, and the caption says what it holds instead of "R took the table from memory".
+  const fresh = ctx.show?.col && isDataFrame(entry.value) ? columnCaption(entry.value, ctx.show.col) : null;
+  if (fresh) {
+    return {
+      pic: el('div.pic-plain', renderDataFrame(entry.value, { label: name, newCols: [fresh.at] })),
+      caption: fresh.caption,
+    };
+  }
   const ring = ringClass(entry.value, ctx.show?.ring);
   if (ring) {
     return {
@@ -810,6 +819,28 @@ function ringClass(df, spec) {
     const key = [...new Set(own)].join('');
     return key ? `rv-ring rv-ring-${key}` : 'rv-ring rv-ring-a';
   };
+}
+
+/** What a table's column holds, in one sentence with its numbers (scene show.col). */
+function columnCaption(df, col) {
+  const names = (getNames(df)?.values || []).map(String);
+  const at = names.indexOf(col);
+  if (at < 0) return null;
+  const v = df.values[at];
+  const n = rLength(v);
+  const xs = v.values;
+  let caption;
+  if (v.type === 'logical') {
+    caption = t('fx.newCol.logical', { col, k: xs.filter((x) => x === true).length, n });
+  } else if (v.type === 'double' || v.type === 'integer') {
+    const nums = xs.map(Number);
+    const max = Math.max(...nums);
+    caption = t('fx.newCol.number', { col, s: fmt(nums.reduce((a, b) => a + b, 0)), m: fmt(max), r: nums.indexOf(max) + 1 });
+  } else {
+    const k = xs.filter((x) => !isNA(x)).length;
+    caption = k === n ? t('fx.newCol.textAll', { col, n }) : t('fx.newCol.text', { col, k, n });
+  }
+  return { at, caption };
 }
 
 function dollar(entry, ctx) {
