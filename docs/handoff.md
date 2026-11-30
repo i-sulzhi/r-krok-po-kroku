@@ -421,7 +421,7 @@ of exercise 21 in D70 by D74).
 | D158 | Exercise 55: O11 against E11 as bars, rows re-sorted by the ratio, threshold line; captions for sort(), str_split(), unlist(); exercise 51 names changed words | c305229 (2026-11-30) |
 | D159 | Session 8 is dictionary sentiment: plWordNet-emo by lemma (udpipe), four exercises 56-59, lab 5 as homework; plan in docs/lecture-8-sentiment-design.md | 5701f39 (2026-11-30) |
 | D160 | Exercise 56 "Słownik to złączenie": a lexicon is a join, 4 of 13 words scored, a code-free join diagram | 5701f39 (2026-11-30) |
-| D161 | Exercise 57 "Forma czy lemat": 0 of 13 words by form, 4 by lemma; 3.6% against 11.5% on the whole day; udpipe's own mistakes | (pending) |
+| D161 | Exercise 57 "Forma czy lemat": 0 of 13 words by form, 4 by lemma; 3.6% against 11.5% on the whole day; udpipe's own mistakes | 85223cf (2026-11-30) |
 
 ## 5. State on 2026-10-26
 
