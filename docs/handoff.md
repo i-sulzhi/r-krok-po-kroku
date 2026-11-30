@@ -419,8 +419,8 @@ of exercise 21 in D70 by D74).
 | D156 | Exercises 50-53 walked as a student: tables with the right answer accepted, exercise 51 asks for the words, precise messages; regex() and fixed() | 5f9e2e3 (2026-11-27) |
 | D157 | Exercise 54: the 2x2 table of a collocation as a five-step diagram (window picture) instead of code; scene 7 computes E11 with three sums | b7df3ae (2026-11-30) |
 | D158 | Exercise 55: O11 against E11 as bars, rows re-sorted by the ratio, threshold line; captions for sort(), str_split(), unlist(); exercise 51 names changed words | c305229 (2026-11-30) |
-| D159 | Session 8 is dictionary sentiment: plWordNet-emo by lemma (udpipe), four exercises 56-59, lab 5 as homework; plan in docs/lecture-8-sentiment-design.md | (pending) |
-| D160 | Exercise 56 "Słownik to złączenie": a lexicon is a join, 4 of 13 words scored, a code-free join diagram | (pending) |
+| D159 | Session 8 is dictionary sentiment: plWordNet-emo by lemma (udpipe), four exercises 56-59, lab 5 as homework; plan in docs/lecture-8-sentiment-design.md | 5701f39 (2026-11-30) |
+| D160 | Exercise 56 "Słownik to złączenie": a lexicon is a join, 4 of 13 words scored, a code-free join diagram | 5701f39 (2026-11-30) |
 
 ## 5. State on 2026-10-26
 
