@@ -430,7 +430,7 @@ of exercise 21 in D70 by D74).
 | D167 | Exercise 60 "Decyzje przed liczeniem": stop, address and negation as columns, +4 becomes 0; lag()/lead() in the engine | 3593da8 (2026-12-01) |
 | D168 | Exercise 61 "Słowa za wynikiem na wykresie": coord_flip, reorder, fill by sign on real word contributions; negative bars fixed in the engine | ac210a8 (2026-12-01) |
 | D169 | Lecture 8 plan takes five points from Text Mining with R ch. 2: "miss" = "pani", two lexicons on one text, the pivot_wider pattern, the most negative speech, word clouds | ac210a8 (2026-12-01) |
-| D170 | Exercise 62 "Debaty i mowy na wykresie": debates before/after cleaning, pivot_wider to speeches, 19 of 20 KRS speeches positive; signed values in the plot table | (pending) |
+| D170 | Exercise 62 "Debaty i mowy na wykresie": debates before/after cleaning, pivot_wider to speeches, 19 of 20 KRS speeches positive; signed values in the plot table | c4752a1 (2026-12-01) |
 
 ## 5. State on 2026-10-26
 
