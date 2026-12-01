@@ -101,6 +101,67 @@ by their contribution to the score, the forms of address at the top.
 The order follows the lecture: a join, then lemmas, then reading the words behind a number,
 then trusting a list. Exercise 52 ("nie" on the stop list) is the bridge already built.
 
+## 5a. The cleaning decisions (added 2026-12-01, D166)
+
+The author found lecture 8 incomplete without the cleaning step and its decisions. The
+LADAL tutorial "Sentiment Analysis in R" (Schweinberger, 2026,
+https://ladal.edu.au/tutorials/sentiment/sentiment.html) names its decisions openly: stop words
+are removed for the counts, but kept when context matters, because a negator like "not"
+changes a word. Lecture 7 taught the cleaning steps (exercises 51-53); for sentiment the same
+steps are decided again, and each one moves the result.
+
+Balance per 100 words (positive minus negative lexicon hits), plWordNet-emo by lemma, measured
+in WSL (scratchpad clean8.R):
+
+| Step | Budżet | Energia | KRS |
+|---|---|---|---|
+| 1. Word form as written | 1.03 | 1.20 | 1.16 |
+| 2. Lemma (udpipe) | 4.45 | 3.96 | 4.57 |
+| 3. Lemma, stop words removed (stopwords-iso) | 6.61 | 6.15 | 6.88 |
+| 4. As 3, but "nie" kept and turning the next word's sign | 6.55 | 6.07 | 6.52 |
+| 5. As 4, without the forms of address | 5.89 | 4.99 | 5.55 |
+
+- **The stop list changes the denominator.** Removing stop words leaves fewer words, so "per
+  100 words" after step 3 measures something else than before it. A silent trap of its own.
+- **"nie" must stay** for step 4: the stop list of lecture 7 drops it (exercise 52). Only 41
+  lexicon hits stand right after "nie", so the rule moves little here, but it is the right
+  rule and it is cheap.
+- **Forms of address** are a decision written down, as in exercise 58.
+- **The emotion labels of plWordNet-emo need cleaning too:** the eight emotions of Plutchik
+  (radość, zaufanie, strach, zaskoczenie, smutek, wstręt, złość, cieszenie się na coś
+  oczekiwanego) appear with typos ("radośc"), shortened variants ("cieszenie się na",
+  "zaskoczenie" beside "zaskoczenie czymś nieprzewidywanym") and an empty label in 43 454
+  rows. Merging them into eight is a decision like any other.
+
+**Trainer exercise 60, "Decyzje przed liczeniem"** (proposed): one short real speech as one
+table whose columns are the steps (word, lemma, stop word?, form of address?, score, score after
+"nie"), the rule of lecture 7 that a step's effect reads best as columns of one table. Then
+the whole-day table above: which decision moves the balance most. Task: the balance of the
+speech after the decisions, written as code that a reader can check.
+
+## 5b. The analysis on plots (added 2026-12-01, D166)
+
+The second missing part is the analysis itself. LADAL draws five plots; four carry over to the
+Sejm and the trainer's ggplot already has what they need (`geom_col`, `position_dodge`,
+`coord_flip`, `facet_wrap`, `reorder()`, `geom_line`, `scale_fill_manual`).
+
+| LADAL | For the Sejm | Where |
+|---|---|---|
+| Part II, top emotive words (`facet_wrap`, `coord_flip`) | The lemmas behind the score per debate, coloured by sign; the forms of address stand out at once | Trainer 61 |
+| Part III, polarity per text | Balance per debate before and after cleaning (`position_dodge`, fill = step) | Trainer 62 |
+| Part IV, change along the text | Speech after speech in the KRS debate, `geom_col` in order, fill by sign: 55 of 61 speeches come out positive after every cleaning step, which says more about the method than about the debate | Trainer 62, lab 5 |
+| Part I, emotion profile | Share of words per emotion per debate, after merging the labels; "pani" (245) is the top word of joy and "bardzo" (190) is in joy, sadness and disgust at once | Lab 5, lecture |
+| Part V, context-aware scores (`sentimentr`) | English only; for Polish the hand rule "nie turns the sign" | Lecture, one slide |
+
+**Trainer exercise 61, "Słowa za wynikiem na wykresie"** (proposed): real counts of the top
+lemmas per debate with their sign; the student draws `geom_col()` with `coord_flip()` and
+`fill` by sign, then `facet_wrap(~ debata)`.
+
+**Trainer exercise 62, "Debaty i mowy na wykresie"** (proposed): the balance per debate after
+each cleaning step as dodged bars; then the 61 speeches of the KRS debate in order. The
+closing point: a method that calls 55 of 61 speeches of a heated debate positive has to be
+checked by reading, which is the last part of lab 5.
+
 ## 6. Lab 5 in RStudio (proposed)
 
 Homework handed in as `.Rmd` and `.html`, like labs 2-4, on the lab 4 table.
@@ -110,21 +171,24 @@ Homework handed in as `.Rmd` and `.html`, like labs 2-4, on the lab 4 table.
 2. The lexicon from plWordNet-emo reduced to one polarity per lemma (16 829 rows),
    prepared and shipped with the lab under CC BY 4.0, with the attribution.
 3. Coverage first: what share of the words the list counts.
-4. The words behind the score; an own list of forms of address and domain words, written
-   down as a decision.
-5. Balance per 100 words per debate and per speaker group; then read the two most negative
-   and the two most positive speeches and say whether the numbers are right.
-6. One paragraph: what this method can and cannot say about a parliamentary debate.
+4. The cleaning decisions of section 5a, each written down with its effect: stop words
+   with "nie" kept, the negation rule, forms of address and domain words.
+5. The words behind the score as a plot (`coord_flip`, `facet_wrap` per debate).
+6. Balance per 100 words per debate before and after cleaning, and speech after speech in
+   the KRS debate; then read the two most negative and the two most positive speeches and
+   say whether the numbers are right.
+7. The emotion profile per debate after merging the emotion labels (section 5a).
+8. One paragraph: what this method can and cannot say about a parliamentary debate.
 
 ## 7. The session, 90 minutes (proposed)
 
 | Minutes | Part |
 |---|---|
-| 10 | Why sentiment, and what a lexicon is |
-| 15 | The join and coverage: 1 word in 9 |
-| 15 | Lemmas with udpipe, live on one speech |
-| 20 | The words behind the score: forms of address, domain words, a translated list |
-| 15 | Debates compared per 100 words, and reading the extreme speeches |
+| 10 | Why sentiment, and what a lexicon is; dictionary against model |
+| 10 | The join and coverage: 1 word in 9; lemmas with udpipe, live on one speech |
+| 20 | The cleaning decisions and their effect (section 5a): stop words, "nie", forms of address |
+| 25 | The analysis on plots (section 5b): words behind the score, debates, speech after speech, emotions |
+| 10 | Validation: read the extreme speeches; what the method cannot see (context, irony) |
 | 15 | Lab 5 start; project milestone "topic and data" (lecture 7, section 11) |
 
 ## 8. Installation and hosting
@@ -160,7 +224,9 @@ exercises 56-59 with the join diagram, the session layout, lab 5 as homework).
 1. ~~The author answers section 9.~~ Answered 2026-11-30 (D159).
 2. The reduced lexicon and the lemmatised table, built by a script kept with the lab tools.
 3. ~~Exercises 56-59 on sentences from the corpus, one at a time, each shown before the next.~~
-   Done (D160-D163).
+   Done (D160-D163). Reviewed against lecture 7's problems (D164, D165).
+3a. Exercises 60-62 (sections 5a, 5b): cleaning decisions as one table, the words behind the
+   score on a plot, debates and speeches on plots; one at a time.
 4. The key of lab 5 in WSL, then the lab page, starter and data.
 5. The lecture `.Rmd`, knitted and annotated.
 6. Solve as a student; publish.

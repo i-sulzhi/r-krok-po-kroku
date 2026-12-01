@@ -4700,3 +4700,27 @@ The rest of the review of D164.
 
 Checks: all suites (lessons 1465/1465, eval 335/335, bundle 467 steps, 0 problems); the
 negation scene and its tap checked in the browser.
+
+## D166 — Lecture 8 gets a cleaning part and an analysis part on plots
+
+The author found lecture 8 incomplete: it skipped the cleaning step with its decisions, and
+the analysis with plots. The LADAL tutorial "Sentiment Analysis in R" (Schweinberger, 2026)
+was read as a model: cleaning with stated decisions, then an emotion profile, top emotive
+words, polarity per text, change along the text and a context-aware score. The plan
+(`docs/lecture-8-sentiment-design.md`, sections 5a and 5b) takes from it:
+
+- **Cleaning decisions with their effect**, measured on the sitting day: balance per 100
+  words for Budżet, Energia, KRS goes from 1.03, 1.20, 1.16 (word form) to 4.45, 3.96, 4.57
+  (lemma), 6.61, 6.15, 6.88 (stop words removed), 6.55, 6.07, 6.52 ("nie" kept and turning
+  the sign) and 5.89, 4.99, 5.55 (forms of address removed). Removing stop words changes the
+  denominator; the emotion labels of plWordNet-emo need merging into Plutchik's eight.
+- **Plots** the trainer's ggplot can already draw: the words behind the score (`coord_flip`,
+  `facet_wrap`), debates before and after cleaning (`position_dodge`), speech after speech in
+  the KRS debate (55 of 61 speeches positive after every step), and in the lab the emotion
+  profile per debate.
+- **Three more trainer exercises proposed, 60-62**: "Decyzje przed liczeniem", "Słowa za
+  wynikiem na wykresie", "Debaty i mowy na wykresie"; lab 5 and the session layout updated.
+  `sentimentr`, LADAL's context-aware tool, is English only and gets one slide; Polish uses the
+  hand rule "nie turns the sign".
+
+Measured in WSL (scratchpad viz8.R, clean8.R). Nothing built yet.
