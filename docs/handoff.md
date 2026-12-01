@@ -428,8 +428,8 @@ of exercise 21 in D70 by D74).
 | D165 | Lecture 8: a negation scene in 58, taps in 56-59, subset() in the engine, the "panie" lemma named | 437874d (2026-12-01) |
 | D166 | Lecture 8 plan gets a cleaning part (decisions and their effect) and an analysis part on plots after LADAL; exercises 60-62 proposed | 7d841b1 (2026-12-01) |
 | D167 | Exercise 60 "Decyzje przed liczeniem": stop, address and negation as columns, +4 becomes 0; lag()/lead() in the engine | 3593da8 (2026-12-01) |
-| D168 | Exercise 61 "Słowa za wynikiem na wykresie": coord_flip, reorder, fill by sign on real word contributions; negative bars fixed in the engine | (pending) |
-| D169 | Lecture 8 plan takes five points from Text Mining with R ch. 2: "miss" = "pani", two lexicons on one text, the pivot_wider pattern, the most negative speech, word clouds | (pending) |
+| D168 | Exercise 61 "Słowa za wynikiem na wykresie": coord_flip, reorder, fill by sign on real word contributions; negative bars fixed in the engine | ac210a8 (2026-12-01) |
+| D169 | Lecture 8 plan takes five points from Text Mining with R ch. 2: "miss" = "pani", two lexicons on one text, the pivot_wider pattern, the most negative speech, word clouds | ac210a8 (2026-12-01) |
 
 ## 5. State on 2026-10-26
 
