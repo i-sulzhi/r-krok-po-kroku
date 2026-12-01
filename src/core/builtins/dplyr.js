@@ -863,6 +863,26 @@ function cellAt(value, i, n, { fname, node }) {
   return value.values[len === 1 ? 0 : i];
 }
 
+/**
+ * lag(x, n = 1, default = NA) and lead(): the vector moved by n places, the gap filled with
+ * `default`. Inside mutate() after group_by() each group is shifted on its own, because the
+ * data mask hands the function one group at a time.
+ */
+const fnShift = (dir) => ({ args, node }) => {
+  const given = (i, name) => args.find((a) => a.name === name)?.value ?? args.filter((a) => !a.name)[i]?.value;
+  const x = given(0, 'x');
+  if (!x || !isAtomic(x)) throw new RError('err.verbNeedsTable', node, { fname: dir > 0 ? 'lag' : 'lead' });
+  const k = Number(given(1, 'n')?.values?.[0] ?? 1);
+  const def = given(2, 'default');
+  const fill = def && rLength(def) ? coerceVector(def, x.type).values[0] : NA;
+  const n = rLength(x);
+  const out = Array.from({ length: n }, (_, i) => {
+    const j = i - dir * k;
+    return j >= 0 && j < n ? x.values[j] : fill;
+  });
+  return mkAtomic(x.type, out);
+};
+
 function fnIfElse({ args, node, interp }) {
   const where = { fname: 'if_else', node };
   const given = (i, name) => args.find((a) => a.name === name)?.value ?? args.filter((a) => !a.name)[i]?.value;
@@ -1302,6 +1322,8 @@ export function registerDplyr(reg) {
   reg('pivot_wider', verbPivotWider, special);
   reg('pivot_longer', verbPivotLonger, special);
   reg('if_else', fnIfElse);
+  reg('lag', fnShift(1));
+  reg('lead', fnShift(-1));
   reg('case_when', fnCaseWhen, special);
   reg('filter', verbFilter, special);
   reg('subset', fnSubset, special);

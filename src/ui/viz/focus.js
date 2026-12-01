@@ -124,6 +124,12 @@ function describeStep(entry, ctx) {
   // A plot, or a part of one, is shown as a plot whatever code produced it (D45).
   if (entry.value?.gg) return plotStep(entry, ctx);
   if (entry.value?.part || entry.value?.aes) return plotPartStep(entry, ctx);
+  // show.col on any expression that gives a table (`print(tab)` as well as `tab`): the new
+  // column lit and described. The name case keeps its label in ident().
+  if (ctx.show?.col && isDataFrame(entry.value) && node.type !== 'Ident') {
+    const fresh = columnCaption(entry.value, ctx.show.col, ctx.show);
+    if (fresh) return { pic: el('div.pic-plain', renderDataFrame(entry.value, { newCols: [fresh.at] })), caption: fresh.caption };
+  }
   switch (node.type) {
     case 'Paren': {
       const inner = childFor(entry, node.expr);

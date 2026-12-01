@@ -65,6 +65,7 @@ import { sentJoin } from './sent-join.js';
 import { sentLemma } from './sent-lemma.js';
 import { sentAddress } from './sent-address.js';
 import { sentNrc } from './sent-nrc.js';
+import { sentDecisions } from './sent-decisions.js';
 
 export const LESSONS = [
   vectors,
@@ -126,6 +127,7 @@ export const LESSONS = [
   sentLemma,
   sentAddress,
   sentNrc,
+  sentDecisions,
 ];
 
 /**

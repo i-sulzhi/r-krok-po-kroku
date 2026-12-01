@@ -4724,3 +4724,25 @@ words, polarity per text, change along the text and a context-aware score. The p
   hand rule "nie turns the sign".
 
 Measured in WSL (scratchpad viz8.R, clean8.R). Nothing built yet.
+
+## D167 — Exercise 60 "Decyzje przed liczeniem": each cleaning decision is a column
+
+The first exercise of the cleaning part of lecture 8 (D166, plan section 5a).
+
+- **Scenes:** a real fragment of Marcin Horała's speech in the KRS debate ("Szanowni Państwo!
+  Nie chodzi o to, czy ktoś lubi TVP, czy nie lubi."), scored +4 by the lexicon. Three
+  decisions follow as new columns of one table: `stop` (the stop list, with "nie" taken off
+  it), `adres` (forms of address), and `ocena`, the score turned over after "nie" from the
+  column `przed`. The score goes 4 → 0: "ktoś" (a stop word) had a plus, "szanowni" is a
+  greeting, "nie lubi" is a minus. The last scene is the whole-day table of D166.
+- **Task:** the same decisions on Tomasz Zimoch's fragment ("Nic dla was nie znaczą
+  orzeczenia. Tak, pani poseł, niech pani posłucha."): −1. Messages for no negation (+1),
+  stop words kept (−2), a sum without `na.rm` (NA), a typed number, and the order of
+  decisions: removing the stop words before making `przed` drops "nie", so the negation is
+  never applied (+1) — the student walk found this route.
+- **Engine:** `lag()` and `lead()` (dplyr), six oracle pairs including a grouped one
+  (dplyr 171/171); `show.col` works on any expression giving a table (`print(tab)`), not only
+  a bare name; glossary lines for `ifelse()`, `lag()`, `lead()` and `print()`.
+
+Checks: all suites (lessons 1482/1482, bundle 475 steps, 0 problems); seven student routes
+(base R, dplyr with `lag()`, `subset()`); captions read; browser check of the decision table.
