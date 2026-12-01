@@ -426,8 +426,8 @@ of exercise 21 in D70 by D74).
 | D163 | Exercise 59 "Lista z tłumacza": the Polish NRC list scores "nie", "że", "bardzo"; which scored words are stop words | 3af88e8 (2026-11-30) |
 | D164 | Lecture 8 checked like lecture 7: table answers accepted, != adres and the lexicon-only route caught, sources of the day numbers, definitions, repairs shown | 4d221ef (2026-12-01) |
 | D165 | Lecture 8: a negation scene in 58, taps in 56-59, subset() in the engine, the "panie" lemma named | 437874d (2026-12-01) |
-| D166 | Lecture 8 plan gets a cleaning part (decisions and their effect) and an analysis part on plots after LADAL; exercises 60-62 proposed | (pending) |
-| D167 | Exercise 60 "Decyzje przed liczeniem": stop, address and negation as columns, +4 becomes 0; lag()/lead() in the engine | (pending) |
+| D166 | Lecture 8 plan gets a cleaning part (decisions and their effect) and an analysis part on plots after LADAL; exercises 60-62 proposed | 7d841b1 (2026-12-01) |
+| D167 | Exercise 60 "Decyzje przed liczeniem": stop, address and negation as columns, +4 becomes 0; lag()/lead() in the engine | 3593da8 (2026-12-01) |
 
 ## 5. State on 2026-10-26
 
