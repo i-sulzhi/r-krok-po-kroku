@@ -16,7 +16,7 @@
  * 1 455 found by form, 4 683 by lemma.
  */
 
-import { typedIn } from './schema.js';
+import { typedIn, oneCell } from './schema.js';
 import { isAtomic, isDataFrame, rLength } from '../core/rvalue.js';
 
 const SETUP = `# Zdanie z poprzedniego ćwiczenia: słowo i jego lemat
@@ -49,8 +49,10 @@ slownik <- data.frame(
             "chaos", "skandal", "haniebny", "pałka"),
   wydzwiek = c(1, 1, 1, 1, 1, 1, 1,
                -1, -1, -1, -1, -1, -1))
-# Cały dzień Sejmu, 133 mowy: ile słów słownik
-# znalazł po słowie, a ile po lemacie
+# Cały dzień Sejmu: ile słów słownik znalazł po
+# słowie, a ile po lemacie
+# Policzone w RStudio na 133 mowach tym samym
+# potokiem: lematy z udpipe, potem inner_join()
 caly <- data.frame(
   laczenie = c("slowo", "lemat"),
   trafienia = c(1455, 4683),
@@ -64,7 +66,9 @@ const WRONG = 'inner_join(bledy, slownik, by = "lemat")';
 const SOLUTION = 'nrow(inner_join(zdanie, slownik, by = "lemat"))';
 
 /** The number of words scored, from a count or from the joined table itself. */
-const scored = (value) => {
+const scored = (raw) => {
+  // `count()` or `summarise(n = n())` answers with a one-cell table (D156).
+  const value = oneCell(raw);
   if (isDataFrame(value)) return value.values.length ? rLength(value.values[0]) : 0;
   return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
 };
@@ -97,7 +101,7 @@ export const sentLemma = {
       show: { changes: { from: 'slowo', to: 'lemat' } },
     },
     {
-      say: 'Po lemacie znajdują się **4** słowa. Kolumnę `lemat` zrobił program udpipe.',
+      say: 'Po lemacie znajdują się **4** słowa. Lematy dał program udpipe, który zna polską odmianę.',
       code: BY_LEMMA,
       pick: BY_LEMMA,
     },
@@ -120,8 +124,8 @@ export const sentLemma = {
     chips: [
       'zdanie[zdanie$slowo != zdanie$lemat, ]',
       'anti_join(zdanie, slownik, by = "lemat")',
-      'bledy$lemat %in% slownik$lemat',
-      'caly$trafienia[2] / caly$trafienia[1]',
+      'anti_join(bledy, slownik, by = "lemat")',
+      'bledy$lemat[bledy$slowo == "klimatyczne"] <- "klimatyczny"; inner_join(bledy, slownik, by = "lemat")',
     ],
   },
 
@@ -142,12 +146,13 @@ export const sentLemma = {
       general: 'Jeszcze nie to. Połącz `zdanie` ze `slownik` po `lemat` i policz wiersze.',
     },
     success: 'Dobrze. Po lemacie 3 słowa, po słowie żadne.',
-    note: 'Słownik zna lematy, a tekst ma formy. Łącz po lemacie i przejrzyj, co zrobił lematyzator.',
+    note: 'Łącz po lemacie, a słowa bez pary przejrzyj przez `anti_join()`. Błędny lemat da się poprawić ręcznie.',
 
     nearMisses: [
       { name: 'joined by the word', expect: 'form', code: 'nrow(inner_join(zdanie, slownik, by = c("slowo" = "lemat")))' },
       { name: 'left_join keeps every word', expect: 'all', code: 'nrow(left_join(zdanie, slownik, by = "lemat"))' },
       { name: 'the sum of scores', expect: 'sum', code: 'sum(inner_join(zdanie, slownik, by = "lemat")$wydzwiek)' },
+      { name: 'count() as a table', expect: 'form', code: 'count(inner_join(zdanie, slownik, by = c("slowo" = "lemat")))' },
       { name: 'a number typed in', expect: 'typed', code: '3' },
     ],
 

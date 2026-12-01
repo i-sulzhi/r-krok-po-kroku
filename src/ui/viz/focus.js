@@ -593,7 +593,7 @@ function ident(entry, ctx) {
   }
   // A table growing by one column per scene (show.col, exercises 47-48): the new column
   // lit, and the caption says what it holds instead of "R took the table from memory".
-  const fresh = ctx.show?.col && isDataFrame(entry.value) ? columnCaption(entry.value, ctx.show.col) : null;
+  const fresh = ctx.show?.col && isDataFrame(entry.value) ? columnCaption(entry.value, ctx.show.col, ctx.show) : null;
   if (fresh) {
     return {
       pic: el('div.pic-plain', renderDataFrame(entry.value, { label: name, newCols: [fresh.at] })),
@@ -822,7 +822,7 @@ function ringClass(df, spec) {
 }
 
 /** What a table's column holds, in one sentence with its numbers (scene show.col). */
-function columnCaption(df, col) {
+function columnCaption(df, col, opts = {}) {
   const names = (getNames(df)?.values || []).map(String);
   const at = names.indexOf(col);
   if (at < 0) return null;
@@ -835,7 +835,10 @@ function columnCaption(df, col) {
   } else if (v.type === 'double' || v.type === 'integer') {
     const nums = xs.map(Number);
     const max = Math.max(...nums);
-    caption = t('fx.newCol.number', { col, s: fmt(nums.reduce((a, b) => a + b, 0)), m: fmt(max), r: nums.indexOf(max) + 1 });
+    // show.noSum: a total that counts one word twice (exercise 59) means nothing.
+    caption = opts.noSum
+      ? t('fx.newCol.max', { col, m: fmt(max), r: nums.indexOf(max) + 1 })
+      : t('fx.newCol.number', { col, s: fmt(nums.reduce((a, b) => a + b, 0)), m: fmt(max), r: nums.indexOf(max) + 1 });
   } else {
     const k = xs.filter((x) => !isNA(x)).length;
     caption = k === n ? t('fx.newCol.textAll', { col, n }) : t('fx.newCol.text', { col, k, n });

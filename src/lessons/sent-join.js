@@ -14,8 +14,8 @@
  * skandal 2 of 2. Scratchpad sent4.R and q.R, ~/sent8 in WSL.
  */
 
-import { typedIn } from './schema.js';
-import { isAtomic, rLength } from '../core/rvalue.js';
+import { typedIn, oneCell } from './schema.js';
+import { isAtomic, isDataFrame, rLength } from '../core/rvalue.js';
 
 const SETUP = `# Zdanie z debaty o górnictwie, Sejm, 20 grudnia 2023.
 # Słowo w wierszu, a lemat to jego forma słownikowa
@@ -43,7 +43,16 @@ mean(!is.na(wszystkie$wydzwiek))`;
 
 const SHARE = 4 / 13;
 const near = (x, y, tol) => Number.isFinite(x) && Math.abs(x - y) <= tol;
-const number = (value) => (value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN);
+// A one-cell table (`summarise(udzial = ...)`) counts as its number (D156).
+const number = (raw) => {
+  const value = oneCell(raw);
+  return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
+};
+// Both counts at once, 4 and 9, from `table()` or `count()`.
+const bothCounts = (value) => {
+  const xs = (isDataFrame(value) ? value.values.flatMap((c) => c.values) : value && isAtomic(value) ? value.values : []).map(Number);
+  return xs.includes(4) && xs.includes(9);
+};
 
 /** The share of words with a score, 4 of 13, as a fraction or a percentage. */
 function check({ value, code }) {
@@ -63,12 +72,12 @@ export const sentJoin = {
 
   scenes: [
     {
-      say: 'Zdanie z debaty o górnictwie, słowo w wierszu. Czy jest pozytywne, czy negatywne?',
+      say: '**Wydźwięk** to ton tekstu, plus albo minus. Jaki ton ma to zdanie z debaty o górnictwie?',
       code: 'slowa',
       pick: 'slowa',
     },
     {
-      say: '**Słownik wydźwięku** daje słowu ocenę, plus albo minus. To wycinek z plWordNet.',
+      say: 'Najprostsza metoda to **słownik**: słowa z oceną plus albo minus. To wycinek z plWordNet.',
       code: 'slownik',
       pick: 'slownik',
     },
@@ -130,12 +139,14 @@ export const sentJoin = {
       { name: 'the share without a score', expect: 'missing', code: `wszystkie <- ${LEFT}\nmean(is.na(wszystkie$wydzwiek))` },
       { name: 'the share on inner_join', expect: 'inner', code: `oceny <- ${INNER}\nmean(!is.na(oceny$wydzwiek))` },
       { name: 'the sum of scores', expect: 'sum', code: `wszystkie <- ${LEFT}\nsum(wszystkie$wydzwiek, na.rm = TRUE)` },
+      { name: 'both counts in a table', expect: 'count', code: `wszystkie <- ${LEFT}\ntable(is.na(wszystkie$wydzwiek))` },
       { name: 'a number typed in', expect: 'typed', code: '4 / 13' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed' && typedIn(code)) return 'typed';
       const x = number(value);
+      if (bothCounts(value)) return 'count';
       if (!Number.isFinite(x)) return 'general';
       if (x === 4 || x === 9) return 'count';
       if (near(x, 1 - SHARE, 0.005) || near(x, 100 * (1 - SHARE), 0.5)) return 'missing';

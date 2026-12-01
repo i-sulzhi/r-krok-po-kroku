@@ -424,6 +424,7 @@ of exercise 21 in D70 by D74).
 | D161 | Exercise 57 "Forma czy lemat": 0 of 13 words by form, 4 by lemma; 3.6% against 11.5% on the whole day; udpipe's own mistakes | 85223cf (2026-11-30) |
 | D162 | Exercise 58 "Kto tu jest pozytywny?": a greeting makes a hostile speech +1, without it −2; 520 of 3 252 positive hits on the day; round() caption | 635355f (2026-11-30) |
 | D163 | Exercise 59 "Lista z tłumacza": the Polish NRC list scores "nie", "że", "bardzo"; which scored words are stop words | 3af88e8 (2026-11-30) |
+| D164 | Lecture 8 checked like lecture 7: table answers accepted, != adres and the lexicon-only route caught, sources of the day numbers, definitions, repairs shown | (pending) |
 
 ## 5. State on 2026-10-26
 

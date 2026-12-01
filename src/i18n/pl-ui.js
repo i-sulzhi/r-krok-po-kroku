@@ -290,6 +290,7 @@ export const plUI = {
   'fx.desc': 'desc() odwraca kolejność: od największej.',
   'fx.map': '{fname}() działa na każdej komórce osobno.',
   'fx.newCol.logical': 'Kolumna «{col}»: TRUE w {k} z {n|wiersza|wierszy|wierszy}.',
+  'fx.newCol.max': 'Kolumna «{col}»: najwięcej ({m}) w wierszu {r}.',
   'fx.newCol.number': 'Kolumna «{col}»: razem {s}, najwięcej ({m}) w wierszu {r}.',
   'fx.newCol.text': 'Kolumna «{col}»: tekst w {k} z {n|wiersza|wierszy|wierszy}, w pozostałych NA.',
   'fx.newCol.textAll': 'Kolumna «{col}»: tekst w każdym z {n|wiersza|wierszy|wierszy}.',

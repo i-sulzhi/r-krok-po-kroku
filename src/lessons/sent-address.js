@@ -17,7 +17,7 @@
  * 1 431 negative hits.
  */
 
-import { typedIn } from './schema.js';
+import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
 
 const SETUP = `# Początek mowy, Sejm, 20 grudnia 2023:
@@ -49,7 +49,10 @@ slownik <- data.frame(
   wydzwiek = c(1, 1, 1, 1, 1, -1, -1, -1, -1, -1))
 # Zwroty do sali, które słownik bierze za plus
 adres <- c("pani", "wysoki", "szanowny")
-# Cały dzień Sejmu: plusy, minusy, plusy ze zwrotów
+# Cały dzień Sejmu: plusy, minusy, plusy ze zwrotów.
+# Policzone w RStudio na 133 mowach tym samym
+# potokiem: lematy z udpipe, potem inner_join()
+# ze słownikiem plWordNet
 caly <- data.frame(slowa = 40899, plus = 3252,
                    minus = 1431, z_adresu = 520)`;
 
@@ -63,11 +66,17 @@ const SOLUTION = `oceny <- inner_join(mowa2, slownik, by = "lemat")
 bez <- oceny[!oceny$lemat %in% adres, ]
 sum(bez$wydzwiek)`;
 
-const number = (value) => (value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN);
+const number = (raw) => {
+  const value = oneCell(raw);
+  return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
+};
+// `!= adres` compares word by word and recycles the shorter vector; here it gives -1 by luck.
+const recycled = (code) => /(!=|==)\s*adres\b/.test(String(code || ''));
 
 /** The second opening without the forms of address: władza +, totalny -, chaos - = -1. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
+  if (recycled(code)) return { ok: false, reason: 'recycle' };
   return number(value) === -1 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
@@ -127,6 +136,7 @@ export const sentAddress = {
     ],
     messages: {
       typed: 'Liczba ma wyjść z kodu. Połącz tabele, odrzuć zwroty do sali i zsumuj.',
+      recycle: '`!= adres` porównuje słowa po kolei i powtarza krótszy wektor, więc wynik wyszedł przypadkiem. Użyj `%in% adres`.',
       address: 'Wyszło 1, czyli ze zwrotami do sali. Odrzuć wiersze, których lemat jest w `adres`.',
       only: 'To suma samych zwrotów do sali. Potrzebna jest reszta: `!oceny$lemat %in% adres`.',
       first: 'To wynik pierwszej mowy, `mowa`. Zadanie jest o `mowa2`.',
@@ -139,11 +149,14 @@ export const sentAddress = {
       { name: 'with the forms of address', expect: 'address', code: 'oceny <- inner_join(mowa2, slownik, by = "lemat")\nsum(oceny$wydzwiek)' },
       { name: 'only the forms of address', expect: 'only', code: 'oceny <- inner_join(mowa2, slownik, by = "lemat")\nsum(oceny$wydzwiek[oceny$lemat %in% adres])' },
       { name: 'the first speech', expect: 'first', code: `${JOIN}\n${DROP}\nsum(bez$wydzwiek)` },
+      { name: '!= instead of %in%', expect: 'recycle', code: 'oceny <- inner_join(mowa2, slownik, by = "lemat")\nbez <- oceny[oceny$lemat != adres, ]\nsum(bez$wydzwiek)' },
+      { name: 'a one-cell table', expect: 'address', code: 'mowa2 |> inner_join(slownik, by = "lemat") |> summarise(s = sum(wydzwiek))' },
       { name: 'a number typed in', expect: 'typed', code: '-1' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      if (result?.reason === 'recycle') return 'recycle';
       const x = number(value);
       if (x === 1) return /mowa2/.test(String(code || '')) ? 'address' : 'general';
       if (x === 2) return 'only';

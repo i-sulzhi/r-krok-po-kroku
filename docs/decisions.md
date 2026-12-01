@@ -4646,3 +4646,35 @@ The fourth and last trainer exercise of lecture 8 as planned (D159).
 
 Checks: all suites (lessons 1458/1458, bundle 466 steps, 0 problems); captions read for
 every scene; browser check of the join.
+
+## D164 — Lecture 8 checked against the problems found in lecture 7
+
+The author asked to list the kinds of problems lecture 7 had in review (vague texts, a
+demonstration more complex than one table, traps without a way out, numbers without a
+source, jumps without an explanation, engine gaps, right answers refused, a stage explaining
+the scaffolding, generic captions, unclear references) and to check lecture 8 the same way.
+38 plausible student answers went through the task checks; every stage caption was read.
+Fixed (items 1-8 of the review; 9-12 left for later):
+
+- **Right answers in a table are accepted** (D156 helpers): a one-cell table from
+  `summarise()` or `count()` in 56, 57 and 58, a one-column table from `distinct(lemat)` in
+  59. In 57 a `count()` table had been told "this is the sum of scores".
+- **Two wrong routes no longer pass.** In 58 `oceny$lemat != adres` compares word by word and
+  recycles the shorter vector; it gave −1 by luck and now gets its own message ("Użyj
+  `%in% adres`"). In 59 `intersect(nrc$lemat, stop)` ignored the sentence; the NRC slice and
+  the stop list now hold two more real words outside the sentence, "nic" (−) and "zawsze"
+  (+), both on stopwords-iso, so that route shows them and is told to search in `oceny`.
+- **Messages for causes that were general:** both counts in one table (56), whole rows and
+  forms instead of lemmas (59).
+- **The whole-day numbers say where they come from** (57, 58, 59): a comment in the data
+  names the pipeline, udpipe lemmas and `inner_join()` on the 133 speeches.
+- **Definitions before use:** exercise 56 opens with what sentiment ("wydźwięk") is and that
+  a lexicon is the simplest method; exercise 57 says what udpipe is.
+- **The repairs are shown:** in 57 `anti_join()` lists the words without a pair, and a chip
+  corrects the lemma "klimatyczć" by hand so "klimatyczny" is found; in 59 a chip drops the
+  stop words, and the note names the two ways out.
+- **No meaningless total:** the stage of 59 scene 4 said "razem 2145", which counts "pan"
+  twice; `show.noSum` makes the caption name only the largest value.
+
+Not fixed: negation "nie" has no exercise yet (question for the author), taps in 56-59,
+`subset()` missing from the engine, the "panie" → "pani" lemma explained only in a chip.
