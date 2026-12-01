@@ -366,7 +366,8 @@ export function renderLayerTable(built, index) {
   const body = layer.marks.map((m) => el('tr',
     el('td', m.xKey),
     hasFill ? el('td', el('span.gp-swatch', { style: { background: cssColour(m.fill) } }), m.fillKey) : null,
-    el('td.gp-num', String(Number((counted ? m.count : m.ymax - m.ymin).toPrecision(6))))));
+    // The bar's own value, sign included: its height (ymax - ymin) showed -0.7 as 0.7 (D170).
+    el('td.gp-num', String(Number((counted ? m.count : m.y ?? m.ymax - m.ymin).toPrecision(6))))));
   return el('table', { class: ['gp-table', counted ? 'gp-table-counted' : ''].filter(Boolean).join(' ') },
     el('thead', el('tr', head.map((h) => el('th', h)))),
     el('tbody', body));

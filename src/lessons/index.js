@@ -67,6 +67,7 @@ import { sentAddress } from './sent-address.js';
 import { sentNrc } from './sent-nrc.js';
 import { sentDecisions } from './sent-decisions.js';
 import { sentPlotWords } from './sent-plot-words.js';
+import { sentSpeeches } from './sent-speeches.js';
 
 export const LESSONS = [
   vectors,
@@ -130,6 +131,7 @@ export const LESSONS = [
   sentNrc,
   sentDecisions,
   sentPlotWords,
+  sentSpeeches,
 ];
 
 /**

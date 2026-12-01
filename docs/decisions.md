@@ -4782,3 +4782,26 @@ agree per debate but correlate only 0.41 over 125 speeches, same sign in 107); t
 `count() |> pivot_wider() |> positive - negative` pattern for exercise 62 and lab 5; the most
 negative speech as a ratio; word clouds as a lab option. Lab 5 grows to ten points. Measured
 in WSL (scratchpad cmp2.R).
+
+## D170 — Exercise 62 "Debaty i mowy na wykresie": the method on a plot
+
+The last planned trainer exercise of lecture 8 (D166, plan section 5b; the pattern of D169).
+
+- **Scenes:** the balance of three debates before and after the cleaning decisions as
+  dodged bars (the decisions change the level and the order: KRS leads before them, the budget
+  after); the first 20 speeches of the KRS debate as plus and minus counts in long form;
+  `pivot_wider()` into one row per speech; the balance per 100 words with `mutate()`; the
+  speeches as bars, 19 of 20 positive although the debate was sharp (55 of all 61); the
+  lowest speech, number 7 (−0.7), to be read.
+- **Task:** which speech has the highest balance: number 20 (19.7), a short one of 117 words.
+  A number or the one picked row is accepted; seven routes walked (base R, `slice_max()`,
+  `filter() |> pull()`, `arrange() |> head()`, `summarise()`). Messages for the speech with
+  the most plus hits (number 3, a long one), the lowest balance, the balance instead of the
+  number, a typed number. The note: in a short speech each word weighs more.
+- **Data:** real counts after every decision of exercise 60 (WSL, scratchpad sp62.R); debate
+  balances from D166.
+- **Plot table:** the value table under a bar plot showed a bar's height, so −0.7 read as 0.7;
+  it now shows the value with its sign.
+
+Checks: all suites (lessons 1517/1517, plots 264/264, bundle 490 steps, 0 problems); captions
+read; browser check of the speech plot and its table.

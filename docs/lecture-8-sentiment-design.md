@@ -266,8 +266,8 @@ exercises 56-59 with the join diagram, the session layout, lab 5 as homework).
 2. The reduced lexicon and the lemmatised table, built by a script kept with the lab tools.
 3. ~~Exercises 56-59 on sentences from the corpus, one at a time, each shown before the next.~~
    Done (D160-D163). Reviewed against lecture 7's problems (D164, D165).
-3a. Exercises 60-62 (sections 5a, 5b): cleaning decisions as one table, the words behind the
-   score on a plot, debates and speeches on plots; one at a time.
+3a. ~~Exercises 60-62 (sections 5a, 5b): cleaning decisions as one table, the words behind the
+   score on a plot, debates and speeches on plots; one at a time.~~ Done (D167, D168, D170).
 4. The key of lab 5 in WSL, then the lab page, starter and data.
 5. The lecture `.Rmd`, knitted and annotated.
 6. Solve as a student; publish.
