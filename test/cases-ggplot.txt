@@ -125,3 +125,9 @@ layer_data(ggplot(d, aes(wiek, ocena, colour = plec)) + geom_smooth(method = "lm
 nrow(layer_data(ggplot(d, aes(wiek, ocena)) + geom_smooth(aes(group = plec), method = "lm"))) ||| 160
 layer_data(ggplot(d, aes(wiek, ocena)) + geom_smooth(aes(group = plec), method = "lm"))$y[1] ||| k <- d[d$plec == "K" & !is.na(d$ocena), ]; unname(predict(lm(ocena ~ wiek, data = k), data.frame(wiek = min(k$wiek))))
 layer_data(ggplot(d, aes(wiek, ocena)) + geom_smooth(aes(group = plec), method = "lm"))$y[160] ||| k <- d[d$plec == "M" & !is.na(d$ocena), ]; unname(predict(lm(ocena ~ wiek, data = k), data.frame(wiek = max(k$wiek))))
+# Negative bars (D168): a bar goes from its value up to zero; in a stack the negatives
+# stack downward from zero on their own. Values from ggplot2 3.5 layer_data() in WSL.
+d <- data.frame(x = c("a", "b", "c"), y = c(3, -2, 1)); layer_data(ggplot(d, aes(x, y)) + geom_col())$ymin ||| y <- c(3, -2, 1); pmin(y, 0)
+d <- data.frame(x = c("a", "b", "c"), y = c(3, -2, 1)); layer_data(ggplot(d, aes(x, y)) + geom_col())$ymax ||| y <- c(3, -2, 1); pmax(y, 0)
+e <- data.frame(x = c("a", "a", "a"), g = c("p", "q", "r"), y = c(3, -2, -1)); layer_data(ggplot(e, aes(x, y, fill = g)) + geom_col())$ymin ||| c(0, -3, -1)
+e <- data.frame(x = c("a", "a", "a"), g = c("p", "q", "r"), y = c(3, -2, -1)); layer_data(ggplot(e, aes(x, y, fill = g)) + geom_col(position = "dodge"))$ymin ||| c(0, -2, -1)

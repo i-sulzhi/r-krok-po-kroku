@@ -699,12 +699,20 @@ function buildCore(plot, opts = {}) {
       const total = group.reduce((s, m) => s + m.y, 0);
       if (pos === 'stack' || pos === 'fill') {
         // The first level ends up on top, so the stack reads in the legend's order.
+        // Negative values stack downward from zero on their own, as ggplot2 does (D168).
         let base = 0;
+        let below = 0;
         for (const m of [...group].reverse()) {
           const h = pos === 'fill' ? (total ? m.y / total : 0) : m.y;
-          m.ymin = base;
-          m.ymax = base + h;
-          base += h;
+          if (h < 0 && pos !== 'fill') {
+            m.ymax = below;
+            m.ymin = below + h;
+            below += h;
+          } else {
+            m.ymin = base;
+            m.ymax = base + h;
+            base += h;
+          }
           m.xmin = m.x - width / 2;
           m.xmax = m.x + width / 2;
         }
@@ -716,14 +724,14 @@ function buildCore(plot, opts = {}) {
         // The bars of one x share its width: fewer bars there, wider bars.
         const w = (layer.position.width ?? width) / group.length;
         group.forEach((m, i) => {
-          m.ymin = 0;
-          m.ymax = m.y;
+          m.ymin = Math.min(0, m.y);
+          m.ymax = Math.max(0, m.y);
           m.xmin = m.x - (w * group.length) / 2 + i * w;
           m.xmax = m.xmin + w;
           m.at = m.y;
         });
       } else {
-        group.forEach((m) => { m.ymin = 0; m.ymax = m.y; m.xmin = m.x - width / 2; m.xmax = m.x + width / 2; m.at = m.y; });
+        group.forEach((m) => { m.ymin = Math.min(0, m.y); m.ymax = Math.max(0, m.y); m.xmin = m.x - width / 2; m.xmax = m.x + width / 2; m.at = m.y; });
       }
     }
     const fixed = layer.params.fill ?? null;

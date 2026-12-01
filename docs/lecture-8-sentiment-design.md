@@ -162,6 +162,42 @@ each cleaning step as dodged bars; then the 61 speeches of the KRS debate in ord
 closing point: a method that calls 55 of 61 speeches of a heated debate positive has to be
 checked by reading, which is the last part of lab 5.
 
+## 5c. From Text Mining with R, chapter 2 (added 2026-12-01, D169)
+
+Silge and Robinson, "Sentiment analysis with tidy data" (https://www.tidytextmining.com/sentiment),
+on Jane Austen's novels with AFINN, Bing and NRC. Five points carry over.
+
+1. **"miss" is our "pani".** The most frequent negative word of Bing in Austen is "miss"
+   (1 855 times), an address to an unmarried woman. The book's fix is an own stop list:
+   `bind_rows(tibble(word = c("miss"), lexicon = c("custom")), stop_words)`. One sentence in
+   the lecture beside exercise 58, and in lab 5 the way to write the decision down.
+2. **Two lexicons on one text.** The book: AFINN, Bing and NRC give the same shape at
+   different levels, because the lexicons hold different shares of positive and negative
+   words. On the Sejm (WSL, scratchpad cmp2.R):
+
+   | Lexicon | words + / − | Budżet | Energia | KRS |
+   |---|---|---|---|---|
+   | plWordNet-emo | 5 516 / 11 313 | 4.45 | 3.96 | 4.57 |
+   | NRC (translated) | 1 944 / 2 599 | 4.66 | 2.50 | 4.12 |
+
+   plWordNet-emo has twice as many negative words and the Sejm still comes out positive, so
+   the level is set by the text (the forms of address), not by the lexicon's balance. The
+   two agree on the debates but not on single speeches: the correlation of the two balances
+   over 125 speeches of at least 100 words is 0.41, and the sign agrees in 107 of them. A
+   lecture slide and a lab question; the argument for exercise 62 and for reading.
+3. **The canonical tidytext pattern** for a trajectory:
+   `count(index = ..., sentiment) |> pivot_wider(names_from = sentiment, values_from = n,
+   values_fill = 0) |> mutate(sentiment = positive - negative)`. Exercise 62 and lab 5 use it
+   for speech after speech (the trainer has `pivot_wider()`), instead of `group_by()` and
+   `summarise()` alone, so students meet the standard route. The book's caveat: long chunks
+   average toward zero, so the size of a chunk is a decision too.
+4. **The most negative unit as a ratio** (negative words / all words per chapter, with
+   `semi_join()` and `left_join()`): for us the most negative speech, read afterwards. Lab 5.
+5. **Word clouds** (`wordcloud`, `comparison.cloud` with `reshape2::acast`): an option in lab 5
+   only; the book notes that sizes are not comparable between the two sentiments.
+
+Not in the chapter: Polish, lemmatisation, parliamentary text; those stay as planned.
+
 ## 6. Lab 5 in RStudio (proposed)
 
 Homework handed in as `.Rmd` and `.html`, like labs 2-4, on the lab 4 table.
@@ -178,7 +214,12 @@ Homework handed in as `.Rmd` and `.html`, like labs 2-4, on the lab 4 table.
    the KRS debate; then read the two most negative and the two most positive speeches and
    say whether the numbers are right.
 7. The emotion profile per debate after merging the emotion labels (section 5a).
-8. One paragraph: what this method can and cannot say about a parliamentary debate.
+8. The same balances with the NRC list beside plWordNet-emo, per debate and per speech
+   (section 5c): where the two lexicons agree and where they do not.
+9. The most negative speech as a ratio of negative words, then read it (section 5c); the
+   words behind the score with `facet_wrap(~ debata, scales = "free_y")`; optionally a
+   comparison word cloud.
+10. One paragraph: what this method can and cannot say about a parliamentary debate.
 
 ## 7. The session, 90 minutes (proposed)
 

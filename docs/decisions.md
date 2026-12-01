@@ -4746,3 +4746,39 @@ The first exercise of the cleaning part of lecture 8 (D166, plan section 5a).
 
 Checks: all suites (lessons 1482/1482, bundle 475 steps, 0 problems); seven student routes
 (base R, dplyr with `lag()`, `subset()`); captions read; browser check of the decision table.
+
+## D168 — Exercise 61 "Słowa za wynikiem na wykresie"; negative bars in the engine
+
+The first exercise of the analysis part of lecture 8 (D166, plan section 5b), after LADAL's
+"top emotive words" and the contribution plot of Text Mining with R, chapter 2.
+
+- **Data:** the top 8 lemmas by |hits × score| in the budget and KRS debates of the sitting
+  day, real counts (udpipe lemmas, plWordNet-emo; WSL, scratchpad wklad61.R).
+- **Scenes:** the table; the budget words as bars, alphabetical and unreadable; `coord_flip()`;
+  `reorder(lemat, wklad)` (the caption names the order); `fill = znak` (the caption of
+  `aes()` names the mapping). On top stand "złoty" (the currency) and "rozwiązanie", then
+  "pani" and "wysoki"; the minuses are "wyrok" and the conjunction "aby".
+- **Task:** the KRS debate without the forms of address: "władza" on top, "wyrok" the only
+  minus. The goal comparison ignores decorations, but the flip is required. Messages for the
+  forms of address left in, the wrong debate, no flip, no fill, `fill = wklad > 0` (a TRUE/FALSE
+  legend), `reorder(lemat, -wklad)` and alphabetical order. Seven student routes walked,
+  including a dplyr pipe and `subset()`.
+- **Facets:** the engine's facets share one category axis, so each debate is drawn alone;
+  `facet_wrap(~ debata, scales = "free_y")` goes to lab 5 in RStudio.
+- **Engine: negative bars.** `geom_col()` drew a negative value from 0 down to itself but kept
+  the axis at zero, so the bar left the picture. Now a bar spans its value and zero, and in a
+  stack the negatives stack downward from zero on their own, as ggplot2 3.5 does (checked in
+  WSL); four oracle cases (ggplot 100/100).
+
+Checks: all suites (lessons 1501/1501, plots 261/261, bundle 482 steps, 0 problems); captions
+read; browser check of the plot with negative bars.
+
+## D169 — The lecture 8 plan takes five points from Text Mining with R, chapter 2
+
+After LADAL (D166) the author asked what to take from Silge and Robinson's chapter on
+sentiment. Added to the plan as section 5c: "miss" in Austen as the parallel of "pani" and an
+own stop list as the fix; two lexicons on one text (plWordNet-emo against the translated NRC
+agree per debate but correlate only 0.41 over 125 speeches, same sign in 107); the
+`count() |> pivot_wider() |> positive - negative` pattern for exercise 62 and lab 5; the most
+negative speech as a ratio; word clouds as a lab option. Lab 5 grows to ten points. Measured
+in WSL (scratchpad cmp2.R).
