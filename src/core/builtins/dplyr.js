@@ -21,7 +21,8 @@ import {
 } from '../rvalue.js';
 import { coerceVector, RError, commonType, convertCell } from '../coerce.js';
 import { factorToCharacter } from '../arith.js';
-import { makeDataFrame } from './structures.js';
+import { makeDataFrame, dataFrameIndex2d } from './structures.js';
+import { singleBracket } from '../subset.js';
 import { Env } from '../env.js';
 import { EV } from '../../trace/events.js';
 import { t } from '../../i18n/index.js';
@@ -114,6 +115,34 @@ function groupsOf(df) {
 // ---------------------------------------------------------------------------
 // filter
 // ---------------------------------------------------------------------------
+
+/**
+ * subset(x, cond, select): base R's own filter. The condition sees the columns by name, as
+ * in filter(), but the result is base R's: rows where the condition is NA are dropped,
+ * the original row numbers stay, and `select` names columns (`c(a, b)`, `-a`, `a:b`).
+ * On a vector it is `x[cond & !is.na(cond)]`.
+ */
+function fnSubset({ args, env, node, interp }) {
+  if (!args.length || !args[0]?.value) throw new RError('err.verbNeedsTable', node, { fname: 'subset' });
+  const x = interp.eval(args[0].value, env);
+  const rest = args.slice(1);
+  const condArg = rest.find((a) => a.name === 'subset') || rest.find((a) => !a.name);
+  const selectArg = rest.find((a) => a.name === 'select') || (condArg && !condArg.name ? rest.filter((a) => !a.name)[1] : null);
+  const keepOf = (v) => mkLogical(coerceVector(v, 'logical', { trace: interp.trace, node }).values.map((b) => b === true));
+  if (!isDataFrame(x)) {
+    if (!condArg) return x;
+    return singleBracket(x, keepOf(interp.eval(condArg.value, env)), { trace: interp.trace, node });
+  }
+  const rowIdx = condArg ? keepOf(interp.eval(condArg.value, dataMask(x, env))) : null;
+  let colIdx = null;
+  if (selectArg) {
+    // Column names stand for their positions, so c(a, b), -a and a:b all work.
+    const pos = new Env(env, { name: t('env.dataMask') });
+    colNames(x).forEach((nm, i) => pos.vars.set(nm, mkInteger([i + 1])));
+    colIdx = interp.eval(selectArg.value, pos);
+  }
+  return dataFrameIndex2d(x, rowIdx, colIdx, { trace: interp.trace, node, drop: false });
+}
 
 function verbFilter({ args, env, node, interp }) {
   const df = tableArg(args, env, interp, 'filter', node);
@@ -1275,6 +1304,7 @@ export function registerDplyr(reg) {
   reg('if_else', fnIfElse);
   reg('case_when', fnCaseWhen, special);
   reg('filter', verbFilter, special);
+  reg('subset', fnSubset, special);
   reg('drop_na', verbDropNa, special);
   reg('replace_na', fnReplaceNa);
   reg('na_if', fnNaIf);

@@ -4678,3 +4678,25 @@ Fixed (items 1-8 of the review; 9-12 left for later):
 
 Not fixed: negation "nie" has no exercise yet (question for the author), taps in 56-59,
 `subset()` missing from the engine, the "panie" → "pani" lemma explained only in a chip.
+
+## D165 — Lecture 8: negation, taps, `subset()`, the "panie" lemma (review items 9-12)
+
+The rest of the review of D164.
+
+- **Negation has a scene** (exercise 58, scene 5): Sebastian Kaleta's sentence from the KRS
+  debate, "Pan minister Bodnar chce anarchii w polskich sądach, a nie praworządności." The
+  lexicon counts "praworządność" as a plus; a column `przed`, made in base R with
+  `c(NA, przeczenie$lemat[-n])`, shows "nie" right before it. The note says to look at what
+  stands before a word. ("praworządność" is positive in plWordNet-emo; the engine has no
+  `lag()`, so the previous word is built from base R.)
+- **Taps:** every code scene of 56-59 that has a next thing to click now pulses it (13 taps
+  in place of one).
+- **`subset()` in the engine** (`dplyr.js`, next to `filter()`): base R's behaviour, rows
+  where the condition is NA are dropped, row numbers kept, `select` by names, `c(a, b)` and
+  `-a`, and vectors. Five new oracle cases match real R (eval 335/335). The student answer
+  `sum(subset(oceny, !lemat %in% adres)$wydzwiek)` in 58, refused before, now passes.
+- **"panie" → "pani":** the sandbox of 58 asks what lemma "panie" got, next to the chip that
+  shows it.
+
+Checks: all suites (lessons 1465/1465, eval 335/335, bundle 467 steps, 0 problems); the
+negation scene and its tap checked in the browser.

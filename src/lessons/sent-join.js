@@ -89,16 +89,19 @@ export const sentJoin = {
       say: '`inner_join()` zostawia tylko słowa ze słownika. Dziewięć słów znika, a R milczy.',
       code: `oceny <- ${INNER}\noceny`,
       pick: INNER,
+      tap: 'slownik',
     },
     {
       say: 'Suma ocen to **0**, jakby zdanie było neutralne. A mówi o „haniebnych działaniach”.',
       code: `oceny <- ${INNER}\nsum(oceny$wydzwiek)`,
       pick: 'sum(oceny$wydzwiek)',
+      tap: 'oceny$wydzwiek',
     },
     {
       say: '`left_join()` zostawia wszystkie słowa. NA znaczy, że słownik nic o tym słowie nie wie.',
       code: `wszystkie <- ${LEFT}\nwszystkie`,
       pick: LEFT,
+      tap: 'slownik',
     },
   ],
 

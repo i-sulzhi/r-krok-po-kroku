@@ -93,6 +93,7 @@ export const sentLemma = {
       say: 'Połączmy po słowie, tak jak stoi w tekście. Słownik nie znajduje **żadnego** z 13 słów.',
       code: BY_FORM,
       pick: BY_FORM,
+      tap: 'slownik',
     },
     {
       say: 'Słowa w tekście mają końcówki, a słownik zna **lematy**: „pamiętać”, nie „pamiętamy”.',
@@ -104,16 +105,19 @@ export const sentLemma = {
       say: 'Po lemacie znajdują się **4** słowa. Lematy dał program udpipe, który zna polską odmianę.',
       code: BY_LEMMA,
       pick: BY_LEMMA,
+      tap: 'slownik',
     },
     {
       say: 'Cały dzień Sejmu: po słowie słownik zna **3.6%** słów, po lemacie **11.5%**.',
       code: `round(${SHARE}, 1)`,
       pick: SHARE,
+      tap: 'caly$trafienia',
     },
     {
       say: 'udpipe też się myli: z „klimatyczne” zrobił „klimatyczć”, więc słownik go nie znalazł.',
       code: `bledy\n${WRONG}`,
       pick: WRONG,
+      tap: 'bledy',
     },
   ],
 

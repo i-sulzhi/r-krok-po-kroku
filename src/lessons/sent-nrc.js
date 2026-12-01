@@ -91,11 +91,13 @@ export const sentNrc = {
       say: 'NRC ocenia „nie” na minus, a „że” na plus. Te słowa nie mają żadnego wydźwięku.',
       code: `${JOIN}\noceny`,
       pick: 'inner_join(zdanie, nrc, by = "lemat")',
+      tap: 'nrc',
     },
     {
       say: '„pan” i „wysoki” są w nim naraz na plus i na minus. Ich oceny się znoszą.',
       code: 'nrc[nrc$lemat %in% c("pan", "wysoki"), ]',
       pick: 'nrc[nrc$lemat %in% c("pan", "wysoki"), ]',
+      tap: 'nrc$lemat %in% c("pan", "wysoki")',
     },
     {
       say: 'Cały dzień: „nie” **616** razy na minus, „że” **547** razy na plus. NRC liczy tu gramatykę.',

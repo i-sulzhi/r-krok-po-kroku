@@ -45,8 +45,18 @@ mowa2 <- data.frame(
 slownik <- data.frame(
   lemat = c("pani", "szanowny", "wysoki", "władza",
             "dobry", "nierząd", "niesprawiedliwość",
-            "totalny", "chaos", "zły"),
-  wydzwiek = c(1, 1, 1, 1, 1, -1, -1, -1, -1, -1))
+            "totalny", "chaos", "zły", "praworządność"),
+  wydzwiek = c(1, 1, 1, 1, 1, -1, -1, -1, -1, -1, 1))
+# Zdanie z tej samej debaty: „Pan minister Bodnar
+# chce anarchii w polskich sądach, a nie
+# praworządności.”
+przeczenie <- data.frame(
+  slowo = c("pan", "minister", "bodnar", "chce",
+            "anarchii", "w", "polskich", "sądach", "a",
+            "nie", "praworządności"),
+  lemat = c("pan", "minister", "bodnar", "chcieć",
+            "anarchia", "w", "polski", "sąd", "a", "nie",
+            "praworządność"))
 # Zwroty do sali, które słownik bierze za plus
 adres <- c("pani", "wysoki", "szanowny")
 # Cały dzień Sejmu: plusy, minusy, plusy ze zwrotów.
@@ -94,11 +104,13 @@ export const sentAddress = {
       say: 'Mowa o „nierządach” i „niesprawiedliwości”. A suma ocen słownika wychodzi na plus: **1**.',
       code: `${JOIN}\nsum(oceny$wydzwiek)`,
       pick: 'sum(oceny$wydzwiek)',
+      tap: 'oceny$wydzwiek',
     },
     {
       say: 'Plus dają „szanowny”, „panie” i „wysoka”. To nie ocena, tylko powitanie sali.',
       code: `${JOIN}\noceny[oceny$wydzwiek > 0, ]`,
       pick: 'oceny[oceny$wydzwiek > 0, ]',
+      tap: 'oceny$wydzwiek > 0',
     },
     {
       say: 'Zwroty do sali odkładamy na bok. Bez nich zostaje **−2**, a mowa jest krytyczna.',
@@ -110,11 +122,20 @@ export const sentAddress = {
       say: 'Cały dzień: **520** plusów z 3 252 to te trzy słowa. Bilans na 100 słów: z 4.5 do 3.2.',
       code: DAY,
       pick: 'round(100 * bilans / caly$slowa, 1)',
+      tap: 'caly$plus - caly$z_adresu - caly$minus',
+    },
+    {
+      say: 'Słownik liczy plus w „a nie praworządności”. Przeczenia „nie” przed nim nie widzi.',
+      code: `n <- nrow(przeczenie)
+przeczenie$przed <- c(NA, przeczenie$lemat[-n])
+inner_join(przeczenie, slownik, by = "lemat")`,
+      pick: 'inner_join(przeczenie, slownik, by = "lemat")',
+      tap: 'c(NA, przeczenie$lemat[-n])',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Dopisz do listy `adres` inne słowo i patrz, jak zmienia się bilans.',
+    say: 'Twoja kolej. Dopisz słowo do listy `adres`. Sprawdź też, jaki lemat dostało „panie”.',
     keep: JOIN,
     code: `${DROP}\nsum(bez$wydzwiek)`,
     chips: [
@@ -143,7 +164,7 @@ export const sentAddress = {
       general: 'Jeszcze nie to. Połącz `mowa2` ze słownikiem, odrzuć `adres` i zsumuj `wydzwiek`.',
     },
     success: 'Dobrze. Bez powitania ta mowa ma −1.',
-    note: 'Zanim uwierzysz w wynik, zobacz słowa, które go dały. Lista słów do pominięcia to Twoja decyzja.',
+    note: 'Zanim uwierzysz w wynik, zobacz słowa, które go dały, i to, co stoi przed nimi, jak „nie”.',
 
     nearMisses: [
       { name: 'with the forms of address', expect: 'address', code: 'oceny <- inner_join(mowa2, slownik, by = "lemat")\nsum(oceny$wydzwiek)' },
