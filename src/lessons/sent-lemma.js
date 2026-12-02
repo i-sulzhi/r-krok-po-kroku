@@ -99,13 +99,13 @@ export const sentLemma = {
       tap: 'slownik',
     },
     {
-      say: 'Słowa w tekście mają końcówki, a słownik zna **lematy**: „pamiętać”, nie „pamiętamy”.',
+      say: 'Słowa w tekście mają końcówki, a słownik zna **lematy**: „haniebny”, nie „haniebne”.',
       code: DIFF,
       pick: DIFF,
       show: { changes: { from: 'slowo', to: 'lemat' } },
     },
     {
-      say: 'Po lemacie znajdują się **3** słowa. Lematy dał program udpipe, który zna polską odmianę.',
+      say: 'Po lemacie znajdują się **3** słowa. Dlatego tekst najpierw przeszedł przez `udpipe()`.',
       code: BY_LEMMA,
       pick: BY_LEMMA,
       tap: 'slownik',

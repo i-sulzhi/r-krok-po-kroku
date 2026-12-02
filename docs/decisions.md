@@ -4887,3 +4887,23 @@ lecture, "Od tekstu do lematów" (now 56; the sentiment exercises move to 57-63)
   an ellipsis, the full text in its tooltip. Without it the column-picking picture of scene 3
   drew udpipe's `sentence` column (the whole sentence in every row) 2 400 px tall; now 350 px.
   Narrow tables, such as the speeches of lecture 7, still wrap their text.
+
+## D174 — Lecture 8 read as a student after D172-D173
+
+A second student walk of exercises 56-63, with the lessons of D171 (terms before use,
+numbers that look contradictory) and of D173 (the lemmatisation step now comes first).
+
+- **56:** "wydźwięk" was used before 57 defines it; scene 1 now speaks of lexicons in
+  general. Scene 4 says that "Ale" changes only its capital letter, as the table shows; scene 6
+  says "polskie nazwy kolumn".
+- **57:** scene 2 says which rows of the lexicon are from the sentence (3) and which random
+  (7); the comment on `slowa` says it is the output of udpipe from the previous exercise.
+- **58:** no longer repeats 56: the example is "haniebny", not "haniebne", and scene 3 points
+  back to `udpipe()` instead of introducing it.
+- **61:** the decision steps show 2.82 for all three debates without stop words; a real
+  coincidence (2.822, 2.819, 2.820, checked in WSL, scratchpad check282.R), now said in the
+  data comment. The task opens with "To zdanie już znasz": Kaleta's sentence is lemmatised in
+  56, fails on negation in 59 and is fixed in 61.
+- **62:** the words are the largest contributions (hits × score), not the most frequent.
+- **63:** scene 1 no longer ranks the debates on a 0.03 difference (KRS 2.13, budget 2.10 by
+  lemma); it says they differ little.

@@ -52,7 +52,9 @@ adres <- c("pani", "pan", "wysoki", "szanowny",
            "poseł")
 # Cały dzień Sejmu: bilans na 100 słów po kolejnych
 # decyzjach. Policzone w RStudio na 133 mowach tym
-# samym potokiem: lematy z udpipe, inner_join()
+# samym potokiem: lematy z udpipe, inner_join().
+# „bez stop” to trzy razy 2.82 przez przypadek:
+# 2.822, 2.819 i 2.820
 kroki <- data.frame(
   krok = c("forma", "lemat", "bez stop", "nie odwraca",
            "bez zwrotów"),
@@ -153,7 +155,7 @@ export const sentDecisions = {
   },
 
   task: {
-    prompt: 'Zastosuj te same trzy decyzje do `tab2` i policz sumę ocen słów, które zostają.',
+    prompt: 'To zdanie już znasz. Zastosuj te same trzy decyzje do `tab2` i policz sumę ocen słów, które zostają.',
     starter: 'tab2 <- left_join(tab2, slownik, by = "lemat")\n',
     check,
     solution: SOLUTION,

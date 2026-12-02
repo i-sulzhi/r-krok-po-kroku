@@ -434,6 +434,7 @@ of exercise 21 in D70 by D74).
 | D171 | Lecture 8 read as a student: denominator explained, terms defined where first used, if_else, one adres list, clearer table and join captions | 3f3e947 |
 | D172 | Lecture 8 recomputed under the sense-aware polarity rule (14 294 lemmas); exercise 56 shows a real random sample of the lexicon | 3f3e947 |
 | D173 | Lecture 8 opens with lemmatisation in R: new exercise 56 "Od tekstu do lematów", `udpipe()` answering from stored real output | 4d9ce22 |
+| D174 | Lecture 8 read as a student after D172-D173: terms before use, no repeated lemma example, the 2.82 coincidence explained, no ranking on a 0.03 difference | (pending) |
 
 ## 5. State on 2026-10-26
 

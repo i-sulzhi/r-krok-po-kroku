@@ -23,7 +23,8 @@ import { typedIn, oneCell } from './schema.js';
 import { isAtomic, isDataFrame, rLength } from '../core/rvalue.js';
 
 const SETUP = `# Zdanie z debaty o górnictwie, Sejm, 20 grudnia 2023.
-# Słowo w wierszu, a lemat to jego forma słownikowa
+# Tabela z poprzedniego ćwiczenia: wynik udpipe()
+# bez interpunkcji, małymi literami
 slowa <- data.frame(
   slowo = c("ale", "wszyscy", "pamiętamy",
             "szanowni", "państwo", "wasze",
@@ -84,7 +85,7 @@ export const sentJoin = {
       pick: 'slowa',
     },
     {
-      say: 'Najprostsza metoda to **słownik** ocen. Tu 10 z 14 294 lematów plWordNet, w tym 7 losowych.',
+      say: 'Najprostsza metoda to **słownik** ocen. Tu 10 z 14 294 lematów: 3 z tego zdania i 7 losowych.',
       code: 'slownik',
       pick: 'slownik',
     },

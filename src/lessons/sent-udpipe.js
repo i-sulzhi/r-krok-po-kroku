@@ -66,7 +66,7 @@ export const sentUdpipe = {
 
   scenes: [
     {
-      say: 'Mowa to na razie jeden napis. A słownik wydźwięku zna **lematy**, czyli formy słownikowe.',
+      say: 'Mowa to na razie jeden napis. Słowniki znają tylko **lematy**, czyli formy słownikowe słów.',
       code: `${TEXT}
 print(tekst)`,
       pick: 'print(tekst)',
@@ -83,7 +83,7 @@ print(tekst)`,
       tap: 'c("token", "lemma", "upos")',
     },
     {
-      say: 'Lemat zdejmuje końcówki: „pamiętamy” to „pamiętać”, a „pałek” to „pałka”.',
+      say: 'Lemat zdejmuje końcówki: „pamiętamy” to „pamiętać”. W „Ale” zmienia tylko wielką literę.',
       code: `${ANN}\nann[ann$token != ann$lemma, c("token", "lemma")]`,
       pick: 'ann[ann$token != ann$lemma, c("token", "lemma")]',
       show: { changes: { from: 'token', to: 'lemma' } },
@@ -95,7 +95,7 @@ print(tekst)`,
       tap: 'ann$upos != "PUNCT"',
     },
     {
-      say: 'Na koniec małe litery i polskie nazwy. Tak powstaje tabela `slowa` z kolejnego ćwiczenia.',
+      say: 'Na koniec małe litery i polskie nazwy kolumn. To tabela `slowa` z kolejnego ćwiczenia.',
       code: `${ANN}\n${NOPUNCT}\n${SLOWA}\nprint(slowa)`,
       pick: 'print(slowa)',
       tap: 'str_to_lower(ann$lemma)',

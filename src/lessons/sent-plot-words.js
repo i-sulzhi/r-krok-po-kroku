@@ -20,7 +20,7 @@
 import { resultCheck } from './schema.js';
 import { buildPlot } from '../core/builtins/ggplot.js';
 
-const SETUP = `# Najczęstsze słowa ze słownika w dwóch debatach,
+const SETUP = `# Słowa o największym wkładzie w dwóch debatach,
 # Sejm, 20 grudnia 2023. Policzone w RStudio na
 # 133 mowach: lematy z udpipe, inner_join() ze
 # słownikiem plWordNet. wklad = ile * ocena
@@ -80,7 +80,7 @@ export const sentPlotWords = {
 
   scenes: [
     {
-      say: 'Najczęstsze słowa ze słownika w dwóch debatach. `wklad` to liczba trafień razy ocena.',
+      say: 'Słowa, które najbardziej ważą w wyniku dwóch debat. `wklad` to liczba trafień razy ocena.',
       code: 'wklad',
       pick: 'wklad',
     },

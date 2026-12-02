@@ -83,7 +83,7 @@ export const sentSpeeches = {
 
   scenes: [
     {
-      say: 'Po decyzjach bilans rośnie, bo słów w mianowniku jest mniej. Prowadzi już budżet, nie KRS.',
+      say: 'Po decyzjach bilans rośnie, bo w mianowniku jest mniej słów. Debaty różnią się niewiele.',
       code: DODGE,
       pick: DODGE,
       tap: 'position = "dodge"',
