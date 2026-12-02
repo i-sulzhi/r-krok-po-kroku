@@ -767,6 +767,8 @@ function index(entry, ctx) {
     // A scene comparing a word before and after a cleaning step (show.changes = {from,
     // to}, exercise 51): the caption names what changed, not how the rows were picked.
     const changes = ctx.show?.changes && !drop ? changeCaption(entry.value, ctx.show.changes) : null;
+    // An NA in a logical row index gives a row of NAs (D175: udpipe's contracted-word rows).
+    const naRows = rowEv && rows?.value?.type === 'logical' ? (rowEv.data.positions || []).length - keptRows.length : 0;
     return {
       pic: renderPickRows(source.value, entry.value, {
         keptRows,
@@ -774,9 +776,10 @@ function index(entry, ctx) {
         cols: colNames,
       }),
       caption: changes || (drop ? t('fx.index.drop')
-        : keptRows ? t(rows?.value?.type === 'logical' ? 'fx.index.rows' : 'fx.index.rowsAt', { kept: keptRows.length, total })
-          : t('fx.index.cols')),
-      tone: drop ? 'trap' : null,
+        : naRows > 0 ? t('fx.index.rowsNA', { kept: keptRows.length, total, na: naRows })
+          : keptRows ? t(rows?.value?.type === 'logical' ? 'fx.index.rows' : 'fx.index.rowsAt', { kept: keptRows.length, total })
+            : t('fx.index.cols')),
+      tone: drop || naRows > 0 ? 'trap' : null,
     };
   }
   if (!args.length || args[0].empty) return plain(entry, t('fx.index.empty'));

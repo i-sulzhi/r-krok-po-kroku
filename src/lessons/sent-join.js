@@ -7,9 +7,12 @@
  * without a message, and the three scores add up to -1.
  *
  * The lexicon on screen is a real sample (D172): the three polar lemmas of the sentence and
- * seven rows drawn at random from the whole lexicon (14 294 lemmas, set.seed(56),
- * slice_sample() over one-word lemmas). Its oddities are the point: rare words, mostly
- * minuses (9 892 negative, 4 402 positive).
+ * seven rows drawn at random from the whole lexicon (set.seed(56), slice_sample() over
+ * one-word lemmas). Its oddities are the point: rare words, mostly minuses. The lexicon is
+ * built from plWordNet-emo's annotations of senses (read with "NULL" as NA, the sign taken
+ * from `stopien_nacechowania`, lemmas lowered, one sign per lemma by the rule of D172);
+ * 14 294 lemmas get a sign, but 2 069 of them are multi-word and never match one token, so
+ * the lessons count the 12 225 one-word lemmas (3 784 positive, 8 441 negative; D175).
  *
  * The sentence is verbatim from the Sejm transcript of 2023-12-20 (Jakub Rutnicki, the
  * coal mining bill). Lemmas are udpipe's (model polish-pdb-ud-2.5); the scores are
@@ -34,8 +37,11 @@ slowa <- data.frame(
             "szanowny", "państwo", "wasz",
             "haniebny", "działanie", "przy",
             "użyć", "gaz", "i", "pałka"))
-# Słownik wydźwięku plWordNet (CC BY 4.0) ma 14 294
-# lematy. Tu 3 lematy z tego zdania i 7 losowych
+# Słownik zrobiony z ocen znaczeń słów w plWordNet
+# (CC BY 4.0). Lemat ma znak, gdy oceny z tym
+# znakiem to co najmniej połowa jego ocen i dwa
+# razy więcej niż z przeciwnym. Jednowyrazowych
+# lematów jest 12 225. Tu 3 z tego zdania i 7 losowych
 slownik <- data.frame(
   lemat = c("szanowny", "haniebny", "pałka",
             "wrzenie", "kpiarz", "ogólnikowy",
@@ -85,7 +91,7 @@ export const sentJoin = {
       pick: 'slowa',
     },
     {
-      say: 'Najprostsza metoda to **słownik** ocen. Tu 10 z 14 294 lematów: 3 z tego zdania i 7 losowych.',
+      say: '**Słownik** zrobiliśmy z ocen znaczeń w plWordNet. Tu 10 z 12 225 lematów, 7 z nich losowych.',
       code: 'slownik',
       pick: 'slownik',
     },

@@ -435,6 +435,7 @@ of exercise 21 in D70 by D74).
 | D172 | Lecture 8 recomputed under the sense-aware polarity rule (14 294 lemmas); exercise 56 shows a real random sample of the lexicon | 3f3e947 |
 | D173 | Lecture 8 opens with lemmatisation in R: new exercise 56 "Od tekstu do lematów", `udpipe()` answering from stored real output | 4d9ce22 |
 | D174 | Lecture 8 read as a student after D172-D173: terms before use, no repeated lemma example, the 2.82 coincidence explained, no ranking on a 0.03 difference | e0cd21d |
+| D175 | Lecture 8 read by an expert: udpipe's contracted-word rows, stop list by lemma or form, "nie" out of the count, ten forms of address, `values_fill = 0`; 61 and 63 recomputed | (pending) |
 
 ## 5. State on 2026-10-26
 

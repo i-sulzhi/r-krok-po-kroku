@@ -13,7 +13,13 @@
  * plWordNet-emo's by the sense-aware rule of D172 (szanowny 2 positive of 2, ktoś 3 of 3,
  * lubić 7 of 7, pani 2 of 4, praworządność positive; the other lemmas of both fragments have
  * no sign); stop words a slice of stopwords-iso, each checked. Whole-day balances from WSL
- * (scratchpad recalc.R).
+ * (scratchpad recalc3.R).
+ *
+ * D175, what the pipeline really does: stopwords-iso mixes lemmas and forms ("jest", "które",
+ * "jego" never occur as lemmas), so a word is a stop word when its lemma or its form is on the
+ * list. "nie" turns the next word over and then leaves the count, so it does not swell the
+ * number of words (616 "nie" on the day, 16 turned words). The negation sees one word back:
+ * it turns 16 words and misses 35 polar words two places after "nie" ("nie jest rzetelny").
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -44,40 +50,43 @@ slownik <- data.frame(
   lemat = c("szanowny", "ktoś", "lubić", "pani",
             "praworządność", "dobry", "wstyd", "zły"),
   wydzwiek = c(1, 1, 1, 1, 1, 1, -1, -1))
-# Wycinek polskiej listy stop (stopwords-iso)
+# Wycinek polskiej listy stop (stopwords-iso). Lista
+# ma lematy i formy, jak „jest”
 stop <- c("nie", "o", "to", "czy", "ktoś", "w", "a",
-          "pan", "pani")
+          "pan", "pani", "jest")
 # Zwroty do sali
 adres <- c("pani", "pan", "wysoki", "szanowny",
-           "poseł")
+           "poseł", "marszałek", "izba", "izbo",
+           "minister", "premier")
 # Cały dzień Sejmu: bilans na 100 słów po kolejnych
 # decyzjach. Policzone w RStudio na 133 mowach tym
 # samym potokiem: lematy z udpipe, inner_join().
-# „bez stop” to trzy razy 2.82 przez przypadek:
-# 2.822, 2.819 i 2.820
+# Słowa to tokeny bez interpunkcji, razem z liczbami
 kroki <- data.frame(
   krok = c("forma", "lemat", "bez stop", "nie odwraca",
            "bez zwrotów"),
-  Budzet = c(0.69, 2.10, 2.82, 2.80, 2.75),
-  Energia = c(0.95, 2.08, 2.82, 2.84, 2.31),
-  KRS = c(0.81, 2.13, 2.82, 2.70, 2.37))`;
+  Budzet = c(0.69, 2.10, 2.87, 2.90, 2.86),
+  Energia = c(0.95, 2.08, 2.83, 2.93, 2.39),
+  KRS = c(0.81, 2.13, 2.88, 2.83, 2.49))`;
 
 const JOIN = 'tab <- left_join(tab, slownik, by = "lemat")';
-const STOP = 'stop <- stop[stop != "nie"]\ntab$stop <- tab$lemat %in% stop';
-const ADDR = 'adres <- c("pani", "pan", "wysoki", "szanowny",\n           "poseł")\ntab$adres <- tab$lemat %in% adres';
+const STOP = 'stop <- stop[stop != "nie"]\ntab$stop <- tab$lemat %in% stop | tab$slowo %in% stop';
+const ADDR = 'adres <- c("pani", "pan", "wysoki", "szanowny",\n           "poseł", "marszałek", "izba", "izbo",\n           "minister", "premier")\ntab$adres <- tab$lemat %in% adres';
 const FLIP = `n <- nrow(tab)
 tab$przed <- c(NA, tab$lemat[-n])
 tab$ocena <- if_else(tab$przed %in% "nie",
                     -tab$wydzwiek, tab$wydzwiek)`;
-const KEEP = 'zostaje <- tab[!tab$stop & !tab$adres, ]';
+const KEEP = 'zostaje <- tab[!tab$stop & !tab$adres &\n                 tab$lemat != "nie", ]';
 const SOLUTION = `tab2 <- left_join(tab2, slownik, by = "lemat")
 stop <- stop[stop != "nie"]
 n <- nrow(tab2)
 tab2$przed <- c(NA, tab2$lemat[-n])
 tab2$ocena <- if_else(tab2$przed %in% "nie",
                      -tab2$wydzwiek, tab2$wydzwiek)
-zostaje <- tab2[!tab2$lemat %in% stop &
-                !tab2$lemat %in% adres, ]
+tab2$stop <- tab2$lemat %in% stop |
+  tab2$slowo %in% stop
+zostaje <- tab2[!tab2$stop & !tab2$lemat %in% adres &
+                  tab2$lemat != "nie", ]
 sum(zostaje$ocena, na.rm = TRUE)`;
 
 const scalar = (raw) => {
@@ -109,7 +118,7 @@ export const sentDecisions = {
       tap: 'slownik',
     },
     {
-      say: 'Decyzja pierwsza: słowa z listy stop się nie liczą, ale „nie” z niej zdejmujemy.',
+      say: 'Decyzja pierwsza: lista stop. Ma też formy, więc bierzemy obie kolumny. „nie” zdejmujemy.',
       code: `${JOIN}\n${STOP}\nprint(tab)`,
       pick: 'print(tab)',
       show: { col: 'stop' },
@@ -129,7 +138,7 @@ export const sentDecisions = {
       tap: 'tab$przed %in% "nie"',
     },
     {
-      say: 'Po trzech decyzjach z **4** zostaje **0**. Każda z nich zmieniła wynik.',
+      say: 'Po trzech decyzjach z **4** zostaje **0**. Samo „nie” zrobiło swoje i nie liczy się jako słowo.',
       code: `${JOIN}\n${STOP}\n${ADDR}\n${FLIP}\n${KEEP}\nsum(zostaje$ocena, na.rm = TRUE)`,
       pick: 'sum(zostaje$ocena, na.rm = TRUE)',
       tap: '!tab$stop & !tab$adres',
@@ -150,7 +159,7 @@ export const sentDecisions = {
       'sum(tab$wydzwiek[!tab$stop & !tab$adres], na.rm = TRUE)',
       'sum(tab$ocena[!tab$adres], na.rm = TRUE)',
       'tab[!is.na(tab$wydzwiek), ]',
-      'lag(tab$lemat)',
+      'tab[lag(tab$lemat, 2) %in% "nie", ]',
     ],
   },
 
@@ -161,7 +170,7 @@ export const sentDecisions = {
     solution: SOLUTION,
     hints: [
       'Zdejmij „nie” z `stop`, zrób kolumnę `przed` i odwróć ocenę słowa po „nie”.',
-      'Zostaw wiersze, których lemat nie jest ani w `stop`, ani w `adres`, i zsumuj z `na.rm = TRUE`.',
+      'Odrzuć stop po lemacie i po słowie, `adres` i samo „nie”, potem zsumuj z `na.rm = TRUE`.',
     ],
     messages: {
       typed: 'Liczba ma wyjść z kodu. Zrób kolumny decyzji i zsumuj oceny.',
@@ -171,7 +180,7 @@ export const sentDecisions = {
       general: 'Jeszcze nie to. Odrzuć stop i zwroty do sali, odwróć ocenę po „nie” i zsumuj.',
     },
     success: 'Dobrze. Zostaje −1: „a nie praworządności” to minus.',
-    note: 'Każdą decyzję czyszczenia zapisz i policz wynik przed nią i po niej. To część metody, nie kosmetyka.',
+    note: 'Każdą decyzję zapisz i policz wynik przed nią i po niej. „nie” widzi tu jedno słowo: „nie jest dobry” umyka.',
 
     nearMisses: [
       { name: 'no negation', expect: 'flip', code: 'tab2 <- left_join(tab2, slownik, by = "lemat")\nz <- tab2[!tab2$lemat %in% stop & !tab2$lemat %in% adres, ]\nsum(z$wydzwiek, na.rm = TRUE)' },

@@ -15,6 +15,10 @@
  * Counts are real: the top 8 lemmas by |hits × score| per debate on the sitting day of
  * 2023-12-20, udpipe lemmas joined with plWordNet-emo by the sense-aware rule of D172 (WSL,
  * scratchpad recalc.R).
+ *
+ * The contributions are counted before the decisions of exercise 61 (D175): that is the point
+ * of the plot, it shows which words need a decision. "aby" and "pani" are on the stop list,
+ * "pani" and "szanowny" are forms of address; the scenes say so.
  */
 
 import { resultCheck } from './schema.js';
@@ -23,7 +27,8 @@ import { buildPlot } from '../core/builtins/ggplot.js';
 const SETUP = `# Słowa o największym wkładzie w dwóch debatach,
 # Sejm, 20 grudnia 2023. Policzone w RStudio na
 # 133 mowach: lematy z udpipe, inner_join() ze
-# słownikiem plWordNet. wklad = ile * ocena
+# słownikiem plWordNet. wklad = ile * ocena.
+# Liczone przed decyzjami: z listą stop i zwrotami
 wklad <- data.frame(
   debata = rep(c("Budżet", "KRS"), each = 8),
   lemat = c("rozwiązanie", "pani", "wyrok", "zasada",
@@ -38,7 +43,8 @@ wklad <- data.frame(
             122, 52, 51, 50, -46, 35, 27, -24))
 # Zwroty do sali
 adres <- c("pani", "pan", "wysoki", "szanowny",
-           "poseł")`;
+           "poseł", "marszałek", "izba", "izbo",
+           "minister", "premier")`;
 
 const PICK = 'budzet <- wklad[wklad$debata == "Budżet", ]';
 const BARE = `ggplot(budzet, aes(x = lemat, y = wklad)) +
@@ -80,7 +86,7 @@ export const sentPlotWords = {
 
   scenes: [
     {
-      say: 'Słowa, które najbardziej ważą w wyniku dwóch debat. `wklad` to liczba trafień razy ocena.',
+      say: 'Słowa o największym wkładzie, jeszcze przed decyzjami. `wklad` to trafienia razy ocena.',
       code: 'wklad',
       pick: 'wklad',
     },
@@ -103,7 +109,7 @@ export const sentPlotWords = {
       tap: 'coord_flip()',
     },
     {
-      say: 'Kolor dzieli plus od minusa. Minusy to „wyrok” i spójnik „aby”, a nie emocje.',
+      say: 'Kolor dzieli plus od minusa. Minusy to „wyrok” i spójnik „aby”, który wypada z listą stop.',
       code: `${PICK}\n${FILL}`,
       pick: 'aes(x = reorder(lemat, wklad),\n                   y = wklad, fill = znak)',
       tap: 'geom_col()',

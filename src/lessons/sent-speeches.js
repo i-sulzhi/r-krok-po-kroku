@@ -13,8 +13,11 @@
  * Counts are real, after every decision of exercise 60 (lemmas, stop words with "nie" kept,
  * "nie" turning the sign, no forms of address): the first 20 speeches of the KRS debate of
  * 2023-12-20 in order, words counted after the stop words and forms of address are removed
- * (WSL, scratchpad recalc.R), lexicon by the sense-aware rule of D172. Debate balances
- * from the same run.
+ * (WSL, scratchpad recalc3.R), lexicon by the sense-aware rule of D172, decisions as fixed in
+ * D175. Debate balances from the same run.
+ *
+ * `values_fill = 0`: `count()` gives no row for a sign a speech never hits, and three of the 61
+ * KRS speeches have no minus; without the fill their balance would be NA.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -26,18 +29,19 @@ debaty <- data.frame(
   debata = rep(c("Budżet", "Energia", "KRS"), each = 2),
   krok = factor(rep(c("lemat", "decyzje"), 3),
                 levels = c("lemat", "decyzje")),
-  bilans = c(2.10, 2.75, 2.08, 2.31, 2.13, 2.37))
+  bilans = c(2.10, 2.86, 2.08, 2.39, 2.13, 2.49))
 # Debata o KRS, pierwsze 20 mów po kolei: ile słów
 # i ile trafień na plus i na minus po decyzjach.
-# Policzone w RStudio tym samym potokiem
+# Policzone w RStudio tym samym potokiem. Mowa bez
+# minusów nie ma wiersza „minus”: tak liczy count()
 glosy <- data.frame(
   mowa = rep(1:20, each = 2),
-  slowa = rep(c(692, 791, 627, 609, 616, 593, 419,
-                147, 297, 111, 104, 91, 100, 107,
-                103, 118, 121, 122, 80, 117), each = 2),
+  slowa = rep(c(632, 757, 579, 579, 595, 561, 389,
+                135, 258, 103, 96, 87, 92, 91,
+                92, 116, 112, 120, 74, 113), each = 2),
   wydzwiek = rep(c("plus", "minus"), 20),
-  n = c(40, 27, 30, 35, 51, 19, 47, 17, 49, 26,
-        39, 29, 22, 34, 12, 6, 21, 6, 10, 2,
+  n = c(40, 27, 30, 35, 50, 19, 47, 17, 48, 26,
+        38, 29, 22, 34, 12, 6, 21, 6, 10, 2,
         6, 2, 12, 5, 13, 5, 2, 1, 6, 6,
         9, 5, 7, 6, 6, 6, 4, 6, 18, 2))`;
 
@@ -45,7 +49,8 @@ const DODGE = `ggplot(debaty, aes(x = debata, y = bilans,
                    fill = krok)) +
   geom_col(position = "dodge")`;
 const WIDE = `szer <- glosy |>
-  pivot_wider(names_from = wydzwiek, values_from = n)`;
+  pivot_wider(names_from = wydzwiek, values_from = n,
+              values_fill = 0)`;
 const RATE = `szer <- szer |>
   mutate(bilans = round(100 * (plus - minus) /
                           slowa, 1))`;
@@ -83,7 +88,7 @@ export const sentSpeeches = {
 
   scenes: [
     {
-      say: 'Po decyzjach bilans rośnie, bo w mianowniku jest mniej słów. Debaty różnią się niewiele.',
+      say: 'Po decyzjach bilans rośnie, bo w mianowniku jest mniej słów. Budżet wychodzi najwyżej.',
       code: DODGE,
       pick: DODGE,
       tap: 'position = "dodge"',
@@ -94,10 +99,10 @@ export const sentSpeeches = {
       pick: 'glosy',
     },
     {
-      say: '`pivot_wider()` robi z dwóch wierszy jeden: plusy i minusy mowy stoją obok siebie.',
+      say: '`pivot_wider()` robi z dwóch wierszy jeden. Mowa bez minusów dostanie 0, a nie NA.',
       code: `${WIDE}\nszer`,
-      pick: 'glosy |>\n  pivot_wider(names_from = wydzwiek, values_from = n)',
-      tap: 'names_from = wydzwiek',
+      pick: WIDE.replace('szer <- ', ''),
+      tap: 'values_fill = 0',
     },
     {
       say: 'Bilans na 100 słów to plusy minus minusy przez liczbę słów. Ten sam wzór co wcześniej.',
@@ -146,7 +151,7 @@ export const sentSpeeches = {
       value: 'To sam bilans, a nie numer mowy. Wybierz `szer$mowa` w tym wierszu.',
       general: 'Jeszcze nie to. Znajdź wiersz z najwyższym `bilans` i pokaż jego `mowa`.',
     },
-    success: 'Dobrze. To mowa numer 20, krótka: ma 117 słów.',
+    success: 'Dobrze. To mowa numer 20, krótka: ma 113 słów.',
     note: 'W krótkiej mowie każde słowo waży więcej. Wynik na 100 słów trzeba czytać razem z długością mowy.',
 
     nearMisses: [
@@ -161,7 +166,7 @@ export const sentSpeeches = {
       const x = speech(value);
       if (x === 3) return 'plus';
       if (x === 7) return 'lowest';
-      if (x === 13.7) return 'value';
+      if (x === 14.2) return 'value';
       return 'general';
     },
   },

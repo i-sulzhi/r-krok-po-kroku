@@ -4907,3 +4907,40 @@ numbers that look contradictory) and of D173 (the lemmatisation step now comes f
 - **62:** the words are the largest contributions (hits × score), not the most frequent.
 - **63:** scene 1 no longer ranks the debates on a 0.03 difference (KRS 2.13, budget 2.10 by
   lemma); it says they differ little.
+
+## D175 — Lecture 8 read by an expert: the hidden steps of the pipeline
+
+The lessons were read against the real whole-day pipeline in R (WSL, scratchpad audit8.R,
+audit8b.R, recalc3.R), looking for steps shown as obvious that need more work in R or that the
+numbers were computed differently from what the screen shows.
+
+- **56, contracted words:** udpipe returns a row for the whole word ("mieliście", NA lemma and
+  upos) and rows for its parts ("mieli", "ście"). In base R `ann[ann$upos != "PUNCT", ]` turns
+  that row into a row of NAs (426 on the day); the pipeline used `filter()`, which drops it
+  silently. A new scene shows the NA row on a real sentence of the KRS debate (Krzysztof
+  Paszyk), added to the udpipe table; the filter is now `!is.na(upos) & upos != "PUNCT"`.
+  The note says that many speeches go to `udpipe()` at once and `doc_id` tells them apart.
+  The row-picking picture now says so too: a logical index with NA gives rows of NAs
+  (`fx.index.rowsNA`, a trap tone).
+- **57, the lexicon:** it is built from annotations of senses by the rule of D172, not taken
+  ready; the comment says so. 2 069 of the 14 294 signed lemmas are multi-word and never match
+  one token; the lessons now give 12 225.
+- **59, 61, 62, forms of address:** the lessons had five, the pipeline nine; now ten, the same
+  in both, with "izbo" (udpipe's lemma of the vocative "Izbo", 96 times against 26 "izba").
+- **61, stop list:** stopwords-iso mixes lemmas and forms ("jest", "które"); a word is a stop
+  word when its lemma or its form is on it. The slice gains "jest".
+- **61, "nie":** it turned 16 words and stayed in the count as 616 words, which lowered the
+  balance it was meant to correct. It now leaves the count after turning the next word. The
+  note says the rule sees one word back ("nie jest dobry" escapes; 35 such hits). New steps:
+  2.87 / 2.83 / 2.88 without stop words, 2.90 / 2.93 / 2.83 with "nie", 2.86 / 2.39 / 2.49
+  without the forms of address; the 2.82 coincidence of D174 is gone.
+- **62:** the contributions are counted before the decisions, and the lesson now says so:
+  "aby" and "pani" are on the stop list.
+- **63:** `pivot_wider()` gets `values_fill = 0`; three of the 61 KRS speeches have no minus,
+  and `count()` gives them no row. Speech counts recomputed: still 15 of 20 positive, 48 of 61,
+  lowest number 7, highest number 20 (113 words, 14.2).
+- **Words per 100:** the denominators are udpipe tokens without punctuation, numbers included;
+  the data comments say so.
+
+Checked and correct: no chair's remarks among the 133 speeches, the KRS speeches are
+consecutive, and the negation never crosses a comma or a sentence.

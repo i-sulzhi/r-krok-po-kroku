@@ -85,6 +85,7 @@ export const plUI = {
   'fx.index.name': 'Wybór po nazwach.',
   'fx.index.out': 'Pozycji {positions} nie ma, więc R wstawia w ich miejsce NA.',
   'fx.index.rows': 'Zostają wiersze z TRUE: {kept} z {total}. Numery wierszy zostają z tabeli.',
+  'fx.index.rowsNA': 'Zostają wiersze z TRUE: {kept} z {total}. Warunek z NA daje {na|wiersz|wiersze|wierszy} z samymi NA.',
   'fx.index.rowsAt': 'Zostają wybrane wiersze: {kept} z {total}. Numery wierszy zostają z tabeli.',
   'fx.compare.rows': 'Jedna wartość na wiersz: TRUE tam, gdzie warunek się zgadza.',
   'fx.index.cols': 'Wybrane kolumny, wszystkie wiersze.',

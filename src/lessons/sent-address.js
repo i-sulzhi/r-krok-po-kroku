@@ -16,6 +16,10 @@
  * (9 positive of 19) is mostly neutral and has no sign. Every polar lemma of both openings
  * is in the slice. Whole-day counts from WSL (scratchpad recalc.R): 40 899 tokens, 1 817
  * positive, 942 negative hits.
+ *
+ * The forms of address are the ten lemmas of the whole-day pipeline (D175), "izbo" among
+ * them: udpipe lemmatises the vocative "Izbo" as "izbo" 96 times on that day and as "izba"
+ * only 26 times. Only "pani" and "szanowny" carry a sign.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -64,13 +68,16 @@ przeczenie <- data.frame(
   lemat = c("pan", "minister", "bodnar", "chcieć",
             "anarchia", "w", "polski", "sąd", "a", "nie",
             "praworządność"))
-# Zwroty do sali, które słownik bierze za plus
+# Zwroty do sali. udpipe robi z „Izbo” lemat „izbo”,
+# więc na liście są obie formy
 adres <- c("pani", "pan", "wysoki", "szanowny",
-           "poseł")
+           "poseł", "marszałek", "izba", "izbo",
+           "minister", "premier")
 # Cały dzień Sejmu: plusy, minusy, plusy ze zwrotów.
 # Policzone w RStudio na 133 mowach tym samym
 # potokiem: lematy z udpipe, potem inner_join()
-# ze słownikiem plWordNet
+# ze słownikiem plWordNet. Słowa to tokeny udpipe
+# bez interpunkcji, razem z liczbami
 caly <- data.frame(slowa = 40899, plus = 1817,
                    minus = 942, z_adresu = 340)`;
 
@@ -122,7 +129,7 @@ export const sentAddress = {
     },
     {
       say: 'Zwroty do sali odkładamy na bok. Bez nich zostaje **−2**, a mowa jest krytyczna.',
-      code: `adres <- c("pani", "pan", "wysoki", "szanowny",\n           "poseł")\n${JOIN}\n${DROP}\nsum(bez$wydzwiek)`,
+      code: `adres <- c("pani", "pan", "wysoki", "szanowny",\n           "poseł", "marszałek", "izba", "izbo",\n           "minister", "premier")\n${JOIN}\n${DROP}\nsum(bez$wydzwiek)`,
       pick: 'sum(bez$wydzwiek)',
       tap: '!oceny$lemat %in% adres',
     },

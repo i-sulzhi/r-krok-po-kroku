@@ -36,8 +36,9 @@ at least half of all the lemma's annotations and the positive ones at least twic
 negative ones, negative the other way round, otherwise none. Polarity in plWordNet-emo is per
 word sense, so a lemma whose senses are mostly neutral ("wysoki", "złoty", "władza",
 "pamiętać") gets no sign. That gives **14 294 lemmas with a polarity** (4 402 positive,
-9 892 negative) out of 60 159. (The first rule, D159, ignored the neutral senses and gave
-16 829.) The column `jednostka_nacechowana` is inverted: rows with "Tak" never carry a
+9 892 negative) out of 60 159; 2 069 of them are multi-word and never match one token, so the
+lessons count the **12 225 one-word lemmas** (3 784 positive, 8 441 negative; D175). (The
+first rule, D159, ignored the neutral senses and gave 16 829.) The column `jednostka_nacechowana` is inverted: rows with "Tak" never carry a
 polarity, so the polarity is read from `stopien_nacechowania`. The list holds
 base forms ("dobry"), not the forms in the text ("dobrych").
 
@@ -118,21 +119,29 @@ changes a word. Lecture 7 taught the cleaning steps (exercises 51-53); for senti
 steps are decided again, and each one moves the result.
 
 Balance per 100 words (positive minus negative lexicon hits), plWordNet-emo by lemma, measured
-in WSL (scratchpad recalc.R, rule of D172):
+in WSL (scratchpad recalc3.R, rule of D172, decisions as fixed in D175):
 
 | Step | Budżet | Energia | KRS |
 |---|---|---|---|
 | 1. Word form as written | 0.69 | 0.95 | 0.81 |
 | 2. Lemma (udpipe) | 2.10 | 2.08 | 2.13 |
-| 3. Lemma, stop words removed (stopwords-iso) | 2.82 | 2.82 | 2.82 |
-| 4. As 3, but "nie" kept and turning the next word's sign | 2.80 | 2.84 | 2.70 |
-| 5. As 4, without the forms of address | 2.75 | 2.31 | 2.37 |
+| 3. Lemma, stop words removed by lemma or form (stopwords-iso) | 2.87 | 2.83 | 2.88 |
+| 4. As 3, but "nie" turns the next word's sign, then leaves the count | 2.90 | 2.93 | 2.83 |
+| 5. As 4, without the ten forms of address | 2.86 | 2.39 | 2.49 |
 
 - **The stop list changes the denominator.** Removing stop words leaves fewer words, so "per
   100 words" after step 3 measures something else than before it. A silent trap of its own.
-- **"nie" must stay** for step 4: the stop list of lecture 7 drops it (exercise 52). Only 41
-  lexicon hits stand right after "nie", so the rule moves little here, but it is the right
-  rule and it is cheap.
+- **"nie" must stay** for step 4: the stop list of lecture 7 drops it (exercise 52). It turns
+  16 lexicon hits and then leaves the count; kept as a word, its 616 occurrences would swell the
+  denominator (D175). The rule sees one word back and misses 35 hits two places after "nie"
+  ("nie jest rzetelny").
+- **The stop list mixes lemmas and forms.** stopwords-iso has "jest", "które", "jego", which
+  never occur as lemmas, so a word is a stop word when its lemma or its form is on the list.
+- **udpipe splits contracted words** ("mieliście" into "mieli" and "ście") and keeps a row for
+  the whole word with NA lemma and upos: 426 such rows on the day. A base-R subset on
+  `upos != "PUNCT"` turns them into rows of NAs; the filter needs `!is.na(upos)` too.
+- **The forms of address** are ten lemmas, "izbo" among them: udpipe lemmatises the vocative
+  "Izbo" as "izbo" 96 times and as "izba" 26 times.
 - **Forms of address** are a decision written down, as in exercise 59.
 - **The emotion labels of plWordNet-emo need cleaning too:** the eight emotions of Plutchik
   (radość, zaufanie, strach, zaskoczenie, smutek, wstręt, złość, cieszenie się na coś
