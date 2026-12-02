@@ -73,7 +73,7 @@ export const sentJoin = {
   id: 'sent-join',
   module: 14,
   lecture: 8,
-  requires: ['txt-pairs'],
+  requires: ['sent-udpipe'],
   title: 'Słownik to złączenie',
   setup: SETUP,
 

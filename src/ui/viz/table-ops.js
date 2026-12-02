@@ -21,6 +21,7 @@ import { el, svg } from '../dom.js';
 import { t } from '../../i18n/index.js';
 import { formatScalar } from '../../core/format.js';
 import { NA, isNA } from '../../core/rvalue.js';
+import { WIDE_COLS } from './value.js';
 
 /** Distinct hues for group blocks; deliberately few, and reused with a pattern. */
 const GROUP_COLOURS = 6;
@@ -40,6 +41,7 @@ export function previewTable(preview, opts = {}) {
   const { rowState = null, colState = null, rowGroup = null, rowLabel = null, caption = null, extra = [] } = opts;
   if (!preview) return el('div.pl-note', '');
   const n = preview.columns.length ? preview.columns[0].values.length : 0;
+  const wide = preview.names.length > WIDE_COLS;
 
   const header = el('tr',
     el('th.rv-rownum', ''),
@@ -62,6 +64,7 @@ export function previewTable(preview, opts = {}) {
     preview.columns.map((col, j) => el('td', {
       class: [colState ? `tv-${colState(j)}` : '', col.values[i] === null ? 'rv-na' : ''].filter(Boolean).join(' '),
       dataset: { type: col.type },
+      title: wide ? String(tableCell(col.values[i], col.type)) : null,
     }, tableCell(col.values[i], col.type))),
     // Extra cells sit in the same row as the data, so they cannot drift from it.
     extra.map((x) => {
@@ -75,7 +78,7 @@ export function previewTable(preview, opts = {}) {
 
   return el('div.tv-table-wrap',
     caption && el('div.tv-caption', caption),
-    el('table.rv-table.tv-table', el('thead', header), el('tbody', rows)));
+    el(wide ? 'table.rv-table.tv-table.rv-table-wide' : 'table.rv-table.tv-table', el('thead', header), el('tbody', rows)));
 }
 
 const logicalCell = (v) => (isNA(v) ? { text: 'NA', cls: 'tv-c-na' } : v ? { text: 'TRUE', cls: 'tv-c-true' } : { text: 'FALSE', cls: 'tv-c-false' });

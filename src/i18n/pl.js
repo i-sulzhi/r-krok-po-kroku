@@ -254,6 +254,8 @@ export const pl = {
 
   // --- tidyverse verbs ---
   'err.internal': 'Trenażer nie umiał tego wykonać. To jego błąd, nie twój. Spróbuj zapisać to inaczej.',
+  'err.udpipeArg': 'Brakuje argumentu {name}. Pisz udpipe(tekst, "polish-pdb"): tekst i nazwę modelu',
+  'err.udpipeUnknown': 'Trenażer zna wynik udpipe() tylko dla zdań z ćwiczeń, bo nie mieści modelu. Cały model działa w RStudio',
   'err.verbNeedsTable': '{fname}() działa na tabeli (data.frame). Przekaż tabelę jako pierwszy argument',
   'err.noSuchColumn': 'W tabeli nie ma kolumny «{name}». Dostępne: {available}',
   'err.pivotNeeds': 'pivot_wider() potrzebuje {arg}: nazwy kolumny. Cały zapis to np. names_from = plec, values_from = n',

@@ -61,6 +61,7 @@ import { txtStop } from './txt-stop.js';
 import { txtForms } from './txt-forms.js';
 import { txtWindow } from './txt-window.js';
 import { txtPairs } from './txt-pairs.js';
+import { sentUdpipe } from './sent-udpipe.js';
 import { sentJoin } from './sent-join.js';
 import { sentLemma } from './sent-lemma.js';
 import { sentAddress } from './sent-address.js';
@@ -125,6 +126,7 @@ export const LESSONS = [
   txtForms,
   txtWindow,
   txtPairs,
+  sentUdpipe,
   sentJoin,
   sentLemma,
   sentAddress,

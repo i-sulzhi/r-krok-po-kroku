@@ -216,6 +216,8 @@ const FACTS = {
     ['**2.6%**', 'round(100 * caly$trafienia[1] / caly$slowa[1], 1)', 2.6],
     ['**6.7%**', 'round(100 * caly$trafienia[2] / caly$slowa[2], 1)', 6.7],
     ['lemacie 1', 'sum(zdanie$lemat %in% slownik$lemat)', 1]],
+  'sent-udpipe': [['jej 17 kolumn', 'ncol(udpipe(tekst, "polish-pdb"))', 17],
+    ['Potrzebne są trzy', 'length(c("token", "lemma", "upos"))', 3]],
   'sent-join': [['**3** słowa', 'sum(slowa$lemat %in% slownik$lemat)', 3], ['**−1**', 'sum(inner_join(slowa, slownik, by = "lemat")$wydzwiek)', -1], ['Tu 10 z', 'nrow(slownik)', 10], ['słowa z 13', 'nrow(slowa)', 13],
     ['tylko 3 słowa', 'sum(slowa$lemat %in% slownik$lemat)', 3]],
   'txt-pairs': [['„w” (45 razy)', 'max(sasiedzi$O11)', 45], ['N = 40 508', 'N', 40508], ['C1 = 1 182', 'C1', 1182],
@@ -1178,7 +1180,7 @@ check('the contents list splits into lectures, in walking order', () => {
   if (LESSONS.some((l) => (l.module === 8 || l.module === 13) !== (l.lecture === 7))) return 'a text exercise outside lecture 7, or the reverse';
   if (seventh[seventh.length - 1] !== 'txt-pairs') return `lecture 7 ends with ${seventh[seventh.length - 1]}`;
   // Lecture 8 is sentiment (module 14, D159).
-  if (eighth[0] !== 'sent-join') return `lecture 8 starts with ${eighth[0]}`;
+  if (eighth[0] !== 'sent-udpipe') return `lecture 8 starts with ${eighth[0]}`;
   if (LESSONS.some((l) => (l.module === 14) !== (l.lecture === 8))) return 'a sentiment exercise outside lecture 8, or the reverse';
   const flat = [...first, ...second, ...third, ...fourth, ...fifth, ...sixth, ...seventh, ...eighth].join();
   return flat === LESSONS.map((l) => l.id).join() ? null : `menu order differs from walking order: ${flat}`;

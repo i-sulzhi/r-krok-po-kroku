@@ -269,6 +269,9 @@ export function groupIndex(v) {
  *   highlightRows / dimRows / highlightCols / dimCols -- sets of indices
  *   newCols -- columns drawn as freshly added
  */
+/** More columns than this and long text is cut to one line. */
+export const WIDE_COLS = 8;
+
 export function renderDataFrame(v, opts = {}) {
   const names = getNames(v);
   const colNames = names ? names.values.map(String) : v.values.map((_, i) => `V${i + 1}`);
@@ -291,6 +294,8 @@ export function renderDataFrame(v, opts = {}) {
   const rowName = (r) => (rowNames && rowNames.values[r] != null ? String(rowNames.values[r]) : String(r + 1));
 
   const cols = v.values.map(columnCells);
+  // A wide table (udpipe gives 17 columns) cuts long text to one line; the cell's title keeps it.
+  const wide = colNames.length > WIDE_COLS;
   const colCls = (i) => [
     hiCols && hiCols.has(i) ? 'rv-hi' : '',
     loCols && loCols.has(i) ? 'rv-dim' : '',
@@ -320,13 +325,14 @@ export function renderDataFrame(v, opts = {}) {
     cols.map((c, i) => el('td', {
       class: [colCls(i), c[r] === 'NA' ? 'rv-na' : '', cellClass ? cellClass(r, i) : ''].filter(Boolean).join(' '),
       dataset: { type: drawType(v.values[i]) },
+      title: wide ? c[r] ?? '' : null,
     }, c[r] ?? ''))));
   }
   if (nrow > shownRows) rows.push(el('tr', el('td.rv-rownum', '…'), cols.map(() => el('td', '…'))));
 
   return el('div', { class: sheet ? 'rv-dataframe rv-sheet' : 'rv-dataframe' },
     label && el('div.rv-label', label),
-    el('div.rv-table-scroll', el('table.rv-table', el('thead', letters, header), el('tbody', rows))),
+    el('div.rv-table-scroll', el(wide ? 'table.rv-table.rv-table-wide' : 'table.rv-table', el('thead', letters, header), el('tbody', rows))),
     showBadge && el('div.rv-type', { dataset: { type: 'table' } },
       el('span.rv-type-name', t('badge.table')),
       el('span.rv-type-len', t('val.dims', { rows: nrow, cols: v.values.length })),

@@ -27,6 +27,7 @@ const PACKAGES = {
     'geom_label', 'scale_y_continuous', 'scale_x_continuous', 'scale_fill_manual', 'scale_fill_brewer',
     'scale_colour_manual', 'scale_color_manual', 'xlim', 'ylim', 'scale_x_discrete', 'scale_y_discrete', 'ggsave', 'after_stat',
     'element_text', 'element_blank', 'element_line', 'element_rect', 'geom_violin'],
+  udpipe: ['udpipe'],
   forcats: ['fct_reorder', 'fct_infreq', 'fct_rev', 'fct_inorder', 'fct_relevel'],
 };
 

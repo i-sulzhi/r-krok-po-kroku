@@ -93,15 +93,16 @@ them, and the polarity plWordNet-emo gives those lemmas. The engine has every jo
 
 | # | Title (draft) | One idea | Silent trap | Task (draft) |
 |---|---|---|---|---|
-| 56 | Słownik to złączenie | A score is a join of words to a list | `inner_join()` keeps only the words on the list; the rest vanish | What share of the words did the list count? (`left_join()`, `is.na()`) |
-| 57 | Forma czy lemat | Join on the lemma, not on the form | "dobrych" is not "dobry"; 2.6% against 6.7% of the words | Count the hits joined on `lemat` |
-| 58 | Kto tu jest pozytywny? | Look at the words behind a score | "pani" and "szanowny" make the Sejm positive | The balance per 100 words without the forms of address |
-| 59 | Lista z tłumacza | A lexicon must be checked before it is trusted | the translated NRC list: "nie" negative, "że" positive | Which of two lists counts function words? (or: score one sentence with and without "nie") |
+| 56 | Od tekstu do lematów | Lemmatisation is a cleaning step with decisions | `udpipe()` gives one row per token with its lemma and part of speech; the punctuation rows go, letters are lowered (D173) | Lemmas of a second sentence, without punctuation, in lower case |
+| 57 | Słownik to złączenie | A score is a join of words to a list | `inner_join()` keeps only the words on the list; the rest vanish | What share of the words did the list count? (`left_join()`, `is.na()`) |
+| 58 | Forma czy lemat | Join on the lemma, not on the form | "dobrych" is not "dobry"; 2.6% against 6.7% of the words | Count the hits joined on `lemat` |
+| 59 | Kto tu jest pozytywny? | Look at the words behind a score | "pani" and "szanowny" make the Sejm positive | The balance per 100 words without the forms of address |
+| 60 | Lista z tłumacza | A lexicon must be checked before it is trusted | the translated NRC list: "nie" negative, "że" positive | Which of two lists counts function words? (or: score one sentence with and without "nie") |
 
 **A picture, not code, where the stage would explain the scaffolding** (D157, D158): exercise
 56 opens with a diagram of the join. The words of a sentence are chips; each drops onto the
 list and either finds its polarity (green +, red −) or falls through as NA. The share of
-chips that fall through is the point. Exercise 58 can reuse the bar picture of D158: words
+chips that fall through is the point. Exercise 59 can reuse the bar picture of D158: words
 by their contribution to the score, the forms of address at the top.
 
 The order follows the lecture: a join, then lemmas, then reading the words behind a number,
@@ -132,14 +133,14 @@ in WSL (scratchpad recalc.R, rule of D172):
 - **"nie" must stay** for step 4: the stop list of lecture 7 drops it (exercise 52). Only 41
   lexicon hits stand right after "nie", so the rule moves little here, but it is the right
   rule and it is cheap.
-- **Forms of address** are a decision written down, as in exercise 58.
+- **Forms of address** are a decision written down, as in exercise 59.
 - **The emotion labels of plWordNet-emo need cleaning too:** the eight emotions of Plutchik
   (radość, zaufanie, strach, zaskoczenie, smutek, wstręt, złość, cieszenie się na coś
   oczekiwanego) appear with typos ("radośc"), shortened variants ("cieszenie się na",
   "zaskoczenie" beside "zaskoczenie czymś nieprzewidywanym") and an empty label in 43 454
   rows. Merging them into eight is a decision like any other.
 
-**Trainer exercise 60, "Decyzje przed liczeniem"** (proposed): one short real speech as one
+**Trainer exercise 61, "Decyzje przed liczeniem"** (proposed): one short real speech as one
 table whose columns are the steps (word, lemma, stop word?, form of address?, score, score after
 "nie"), the rule of lecture 7 that a step's effect reads best as columns of one table. Then
 the whole-day table above: which decision moves the balance most. Task: the balance of the
@@ -153,17 +154,17 @@ Sejm and the trainer's ggplot already has what they need (`geom_col`, `position_
 
 | LADAL | For the Sejm | Where |
 |---|---|---|
-| Part II, top emotive words (`facet_wrap`, `coord_flip`) | The lemmas behind the score per debate, coloured by sign; the forms of address stand out at once | Trainer 61 |
-| Part III, polarity per text | Balance per debate before and after cleaning (`position_dodge`, fill = step) | Trainer 62 |
-| Part IV, change along the text | Speech after speech in the KRS debate, `geom_col` in order, fill by sign: 48 of 61 speeches come out positive after every cleaning step, which says more about the method than about the debate | Trainer 62, lab 5 |
+| Part II, top emotive words (`facet_wrap`, `coord_flip`) | The lemmas behind the score per debate, coloured by sign; the forms of address stand out at once | Trainer 62 |
+| Part III, polarity per text | Balance per debate before and after cleaning (`position_dodge`, fill = step) | Trainer 63 |
+| Part IV, change along the text | Speech after speech in the KRS debate, `geom_col` in order, fill by sign: 48 of 61 speeches come out positive after every cleaning step, which says more about the method than about the debate | Trainer 63, lab 5 |
 | Part I, emotion profile | Share of words per emotion per debate, after merging the labels; "pani" (245) is the top word of joy and "bardzo" (190) is in joy, sadness and disgust at once | Lab 5, lecture |
 | Part V, context-aware scores (`sentimentr`) | English only; for Polish the hand rule "nie turns the sign" | Lecture, one slide |
 
-**Trainer exercise 61, "Słowa za wynikiem na wykresie"** (proposed): real counts of the top
+**Trainer exercise 62, "Słowa za wynikiem na wykresie"** (proposed): real counts of the top
 lemmas per debate with their sign; the student draws `geom_col()` with `coord_flip()` and
 `fill` by sign, then `facet_wrap(~ debata)`.
 
-**Trainer exercise 62, "Debaty i mowy na wykresie"** (proposed): the balance per debate after
+**Trainer exercise 63, "Debaty i mowy na wykresie"** (proposed): the balance per debate after
 each cleaning step as dodged bars; then the 61 speeches of the KRS debate in order. The
 closing point: a method that calls 48 of 61 speeches of a heated debate positive has to be
 checked by reading, which is the last part of lab 5.
@@ -176,7 +177,7 @@ on Jane Austen's novels with AFINN, Bing and NRC. Five points carry over.
 1. **"miss" is our "pani".** The most frequent negative word of Bing in Austen is "miss"
    (1 855 times), an address to an unmarried woman. The book's fix is an own stop list:
    `bind_rows(tibble(word = c("miss"), lexicon = c("custom")), stop_words)`. One sentence in
-   the lecture beside exercise 58, and in lab 5 the way to write the decision down.
+   the lecture beside exercise 59, and in lab 5 the way to write the decision down.
 2. **Two lexicons on one text.** The book: AFINN, Bing and NRC give the same shape at
    different levels, because the lexicons hold different shares of positive and negative
    words. On the Sejm (WSL, scratchpad cmp2.R):
@@ -190,10 +191,10 @@ on Jane Austen's novels with AFINN, Bing and NRC. Five points carry over.
    the level is set by the text (the forms of address), not by the lexicon's balance. The
    two agree on the debates but not on single speeches: the correlation of the two balances
    over 125 speeches of at least 100 words is 0.49, and the sign agrees in 100 of them. A
-   lecture slide and a lab question; the argument for exercise 62 and for reading.
+   lecture slide and a lab question; the argument for exercise 63 and for reading.
 3. **The canonical tidytext pattern** for a trajectory:
    `count(index = ..., sentiment) |> pivot_wider(names_from = sentiment, values_from = n,
-   values_fill = 0) |> mutate(sentiment = positive - negative)`. Exercise 62 and lab 5 use it
+   values_fill = 0) |> mutate(sentiment = positive - negative)`. Exercise 63 and lab 5 use it
    for speech after speech (the trainer has `pivot_wider()`), instead of `group_by()` and
    `summarise()` alone, so students meet the standard route. The book's caveat: long chunks
    average toward zero, so the size of a chunk is a decision too.
@@ -252,15 +253,15 @@ Homework handed in as `.Rmd` and `.html`, like labs 2-4, on the lab 4 table.
 
 **Answered 2026-11-30: the author took every recommendation** (plWordNet-emo with the
 twice-as-many rule, a `lemat` column in the lab 5 table plus udpipe live on one speech,
-exercises 56-59 with the join diagram, the session layout, lab 5 as homework).
+exercises 57-59 with the join diagram, the session layout, lab 5 as homework).
 
 
 1. **The lexicon:** plWordNet-emo, with one polarity per lemma as in section 2? The NRC list
-   only as the warning of exercise 59?
+   only as the warning of exercise 60?
 2. **Lemmas in the lab:** students run udpipe (25.5 MB model on every computer, 12 seconds),
    or the lab 5 table ships with a `lemat` column and udpipe is shown live on one speech?
    Recommended: the column, plus the live demo.
-3. **The four exercises 56-59** of section 5, and the join diagram in 56?
+3. **The four exercises 57-59** of section 5, and the join diagram in 56?
 4. **The session layout** of section 7, and lab 5 as homework?
 5. **The polarity rule** (positive when positive annotations are at least twice the
    negative ones): keep it simple like this, or use only the strong annotations (`+ s`,
@@ -270,9 +271,9 @@ exercises 56-59 with the join diagram, the session layout, lab 5 as homework).
 
 1. ~~The author answers section 9.~~ Answered 2026-11-30 (D159).
 2. The reduced lexicon and the lemmatised table, built by a script kept with the lab tools.
-3. ~~Exercises 56-59 on sentences from the corpus, one at a time, each shown before the next.~~
+3. ~~Exercises 57-59 on sentences from the corpus, one at a time, each shown before the next.~~
    Done (D160-D163). Reviewed against lecture 7's problems (D164, D165).
-3a. ~~Exercises 60-62 (sections 5a, 5b): cleaning decisions as one table, the words behind the
+3a. ~~Exercises 61-62 (sections 5a, 5b): cleaning decisions as one table, the words behind the
    score on a plot, debates and speeches on plots; one at a time.~~ Done (D167, D168, D170).
 4. The key of lab 5 in WSL, then the lab page, starter and data.
 5. The lecture `.Rmd`, knitted and annotated.

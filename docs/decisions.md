@@ -4862,3 +4862,28 @@ Everything was recomputed in WSL (scratchpad recalc.R, ~/sent8/lex2.rds):
 - **Engine:** a logical row mask longer than the table (`oceny[oceny$lemat != adres, ]` with 3
   rows and a 5-word `adres`) now selects NA rows named "NA", "NA.1", as in R; before, it gave
   broken rows and a sum of NaN. Three oracle cases added (eval 338/338).
+
+## D173 — Lecture 8 opens with lemmatisation in R
+
+The author: lecture 8 spoke of lemmas from its first exercise but never showed how a raw
+text becomes lemmas in R, and that is an important cleaning step. New first exercise of the
+lecture, "Od tekstu do lematów" (now 56; the sentiment exercises move to 57-63):
+
+- `tekst` is one string; `udpipe(tekst, "polish-pdb")` gives a table, one row per token, 17
+  columns. Three decisions follow, each one line of R: keep `token`, `lemma`, `upos`; drop
+  the rows with `upos == "PUNCT"`; lower the letters with `str_to_lower()`. The result is the
+  table `slowa` of the next exercise, so the lecture's data now has a visible origin.
+- The task lemmatises Sebastian Kaleta's sentence ("Pan minister Bodnar chce anarchii w
+  polskich sądach, a nie praworządności."); udpipe keeps the capital of "Bodnar", so the
+  lowering step is needed, not decoration. Diagnosed: punctuation kept, capitals kept,
+  tokens instead of lemmas, the first sentence instead of the second.
+- **Engine:** `udpipe()` cannot carry the model (16 MB), so it answers from the real output
+  that udpipe 0.8.16 with polish-pdb-ud-2.5-191206 gave in R for the three sentences the
+  lessons use, all 17 columns with their types (src/core/builtins/udpipe-data.js, scratchpad
+  lem2.R). Any other text gets a plain message that the full model runs in RStudio. In
+  RStudio the same call downloads the model on first use. Listed under the udpipe package,
+  so the exercise header says `library(udpipe)`.
+- **Wide tables:** in a table of more than 8 columns a long text cell is cut to one line with
+  an ellipsis, the full text in its tooltip. Without it the column-picking picture of scene 3
+  drew udpipe's `sentence` column (the whole sentence in every row) 2 400 px tall; now 350 px.
+  Narrow tables, such as the speeches of lecture 7, still wrap their text.
