@@ -433,7 +433,7 @@ of exercise 21 in D70 by D74).
 | D170 | Exercise 62 "Debaty i mowy na wykresie": debates before/after cleaning, pivot_wider to speeches, 19 of 20 KRS speeches positive; signed values in the plot table | c4752a1 (2026-12-01) |
 | D171 | Lecture 8 read as a student: denominator explained, terms defined where first used, if_else, one adres list, clearer table and join captions | 3f3e947 |
 | D172 | Lecture 8 recomputed under the sense-aware polarity rule (14 294 lemmas); exercise 56 shows a real random sample of the lexicon | 3f3e947 |
-| D173 | Lecture 8 opens with lemmatisation in R: new exercise 56 "Od tekstu do lematów", `udpipe()` answering from stored real output | (pending) |
+| D173 | Lecture 8 opens with lemmatisation in R: new exercise 56 "Od tekstu do lematów", `udpipe()` answering from stored real output | 4d9ce22 |
 
 ## 5. State on 2026-10-26
 
