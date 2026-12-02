@@ -3,8 +3,8 @@
  *
  * One idea: a plot of the scores, debate by debate and speech by speech, is where a reader
  * sees what the method does. The cleaning decisions change the level and even the order of
- * the debates. Speech after speech, 19 of the first 20 speeches of the KRS debate come out
- * positive (55 of all 61), although the debate was sharp: a result that says more about the
+ * the debates. Speech after speech, 15 of the first 20 speeches of the KRS debate come out
+ * positive (48 of all 61), although the debate was sharp: a result that says more about the
  * method than about the debate, and the lowest speech has to be read.
  *
  * The speech step uses the canonical tidytext pattern (Text Mining with R, chapter 2):
@@ -13,18 +13,20 @@
  * Counts are real, after every decision of exercise 60 (lemmas, stop words with "nie" kept,
  * "nie" turning the sign, no forms of address): the first 20 speeches of the KRS debate of
  * 2023-12-20 in order, words counted after the stop words and forms of address are removed
- * (WSL, scratchpad sp62.R). Debate balances from D166.
+ * (WSL, scratchpad recalc.R), lexicon by the sense-aware rule of D172. Debate balances
+ * from the same run.
  */
 
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, isDataFrame, rLength, getNames } from '../core/rvalue.js';
 
-const SETUP = `# Bilans na 100 słów w trzech debatach, przed
-# decyzjami czyszczenia i po nich (cały dzień)
+const SETUP = `# Bilans na 100 słów w trzech debatach: po samym
+# lemacie i po wszystkich decyzjach (cały dzień)
 debaty <- data.frame(
   debata = rep(c("Budżet", "Energia", "KRS"), each = 2),
-  krok = rep(c("przed", "po"), 3),
-  bilans = c(4.45, 5.89, 3.96, 4.99, 4.57, 5.55))
+  krok = factor(rep(c("lemat", "decyzje"), 3),
+                levels = c("lemat", "decyzje")),
+  bilans = c(2.10, 2.75, 2.08, 2.31, 2.13, 2.37))
 # Debata o KRS, pierwsze 20 mów po kolei: ile słów
 # i ile trafień na plus i na minus po decyzjach.
 # Policzone w RStudio tym samym potokiem
@@ -34,10 +36,10 @@ glosy <- data.frame(
                 147, 297, 111, 104, 91, 100, 107,
                 103, 118, 121, 122, 80, 117), each = 2),
   wydzwiek = rep(c("plus", "minus"), 20),
-  n = c(74, 47, 65, 42, 102, 39, 78, 22, 78, 38,
-        71, 45, 41, 44, 21, 11, 39, 10, 14, 4,
-        9, 3, 18, 8, 20, 7, 11, 1, 10, 7,
-        10, 8, 17, 10, 9, 7, 8, 7, 25, 2))`;
+  n = c(40, 27, 30, 35, 51, 19, 47, 17, 49, 26,
+        39, 29, 22, 34, 12, 6, 21, 6, 10, 2,
+        6, 2, 12, 5, 13, 5, 2, 1, 6, 6,
+        9, 5, 7, 6, 6, 6, 4, 6, 18, 2))`;
 
 const DODGE = `ggplot(debaty, aes(x = debata, y = bilans,
                    fill = krok)) +
@@ -81,7 +83,7 @@ export const sentSpeeches = {
 
   scenes: [
     {
-      say: 'Decyzje zmieniają poziom i kolejność debat: przed nimi prowadzi KRS, po nich budżet.',
+      say: 'Po decyzjach bilans rośnie, bo słów w mianowniku jest mniej. Prowadzi już budżet, nie KRS.',
       code: DODGE,
       pick: DODGE,
       tap: 'position = "dodge"',
@@ -104,7 +106,7 @@ export const sentSpeeches = {
       tap: 'plus - minus',
     },
     {
-      say: 'Mowa po mowie: **19** z 20 wychodzi na plus, choć debata o KRS była ostra.',
+      say: 'Mowa po mowie: **15** z 20 wychodzi na plus, choć debata o KRS była ostra.',
       code: `${WIDE}\n${RATE}\n${BARS}`,
       pick: BARS,
     },
@@ -159,7 +161,7 @@ export const sentSpeeches = {
       const x = speech(value);
       if (x === 3) return 'plus';
       if (x === 7) return 'lowest';
-      if (x === 19.7) return 'value';
+      if (x === 13.7) return 'value';
       return 'general';
     },
   },

@@ -165,8 +165,14 @@ export function dataFrameIndex2d(obj, rowIdx, colIdx, { trace = null, node = nul
   return mkList(outCols, {
     names: mkCharacter(colNames),
     class: mkCharacter(['data.frame']),
-    'row.names': mkInteger(keptRows.filter((r) => !isNA(r))),
+    'row.names': keptRows.some(isNA) ? mkCharacter(naRowNames(keptRows)) : mkInteger(keptRows),
   });
+}
+
+/** R names rows picked past the end, or by NA, "NA", "NA.1", "NA.2", ... */
+function naRowNames(rows) {
+  let k = 0;
+  return rows.map((r) => (isNA(r) ? (k++ === 0 ? 'NA' : `NA.${k - 1}`) : String(r)));
 }
 
 export function dataFrameSet2d(obj, rowIdx, colIdx, value, { trace = null, node = null } = {}) {

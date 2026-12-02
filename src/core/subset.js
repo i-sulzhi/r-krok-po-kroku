@@ -62,7 +62,7 @@ export function resolvePositions(x, idx, { trace = null, node = null } = {}) {
       for (let i = 0; i < len; i++) {
         const m = mask[i % mask.length];
         if (isNA(m)) positions.push(NA);            // an NA in the mask yields an NA element
-        else if (m) positions.push(i);
+        else if (m) positions.push(i < n ? i : NA); // a mask longer than x selects NA past its end
       }
       detail.recycled = recycled;
       detail.maskLength = mask.length;

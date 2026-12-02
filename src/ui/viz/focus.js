@@ -613,6 +613,13 @@ function ident(entry, ctx) {
       caption: t('fx.ident', { name }),
     };
   }
+  // A table shown by its name says what it holds, not only that R found it (D171).
+  if (isDataFrame(entry.value)) {
+    const cols = (getNames(entry.value)?.values || []).map(String);
+    const listed = cols.length > 5 ? `${cols.slice(0, 5).join(', ')} ${t('fx.index.changesMore', { n: cols.length - 5 })}` : cols.join(', ');
+    const rows = entry.value.values.length ? rLength(entry.value.values[0]) : 0;
+    return { pic: renderPlain(entry.value, name), caption: t('fx.ident.table', { name, rows, cols: listed }) };
+  }
   return { pic: renderPlain(entry.value, name), caption: t('fx.ident', { name }) };
 }
 
@@ -1275,8 +1282,9 @@ export function joinCaption(d) {
     : keys.join(', ')).replace(/\u0000NA/g, 'NA');
   if (d.multiplied) parts.push(t('fx.join.multiplied', { rows: d.rowsX, out: d.rowsOut }));
   if (d.unmatchedX.length) {
+    // After "rows multiply", the row count is already said: "Było 12, jest 9" twice read as a slip.
     parts.push(d.keptX ? t('fx.join.na', { keys: named(d.keysX || []) })
-      : t('fx.join.lost', { keys: named(d.keysX || []), fname: d.fname, rows: d.rowsX, out: d.rowsOut }));
+      : t(d.multiplied ? 'fx.join.lostShort' : 'fx.join.lost', { keys: named(d.keysX || []), fname: d.fname, rows: d.rowsX, out: d.rowsOut }));
   }
   const trap = parts.length > 0;
   if (d.unmatchedY.length && parts.length < 2) {

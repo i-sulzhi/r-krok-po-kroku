@@ -3,17 +3,19 @@
  *
  * One idea: a lexicon lists base forms (lemmas), a text has inflected forms, so the join
  * must go by the lemma. The sentence of exercise 56 joined by the word as written finds
- * none of its 13 words; by the lemma it finds 4. On the whole sitting day the share of
- * words the lexicon knows is 3.6% by form and 11.5% by lemma (D159).
+ * none of its 13 words; by the lemma it finds 3. On the whole sitting day the share of
+ * words the lexicon knows is 2.6% by form and 6.7% by lemma (D172).
  *
  * The price: the lemmatiser makes mistakes too. udpipe turned "klimatyczne" into
  * "klimatyczć" and "zwykli" into "zwyc", so "klimatyczny", which is in the lexicon, is lost.
  *
  * Sentences verbatim from the Sejm transcript of 2023-12-20; lemmas are udpipe's (model
- * polish-pdb-ud-2.5); scores are plWordNet-emo's (CC BY 4.0) by the rule of D159: wysoki 9
- * positive annotations of 19, postawić 7 positive and 1 negative of 40, klimatyczny 2 of 2,
- * the rest as in exercise 56. Whole-day counts from WSL (scratchpad sent2.R): 40 899 tokens,
- * 1 455 found by form, 4 683 by lemma.
+ * polish-pdb-ud-2.5); scores are plWordNet-emo's (CC BY 4.0) by the sense-aware rule of
+ * D172. The lexicon is the sample of exercise 56 plus skandal (2 negative of 2) and
+ * klimatyczny (2 positive of 2). "wysoki" (9 positive of 19) and "postawić" (7 positive of
+ * 40) are mostly neutral senses, so they have no sign and the second sentence scores one
+ * word, "skandal". Whole-day counts from WSL (scratchpad recalc.R): 40 899 tokens, 1 052
+ * found by form, 2 759 by lemma.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -41,21 +43,22 @@ zdanie <- data.frame(
 bledy <- data.frame(
   slowo = c("klimatyczne", "zwykli", "wydźwięku"),
   lemat = c("klimatyczć", "zwyc", "wydźwięka"))
-# Wycinek słownika wydźwięku plWordNet (CC BY 4.0)
+# Słownik z poprzedniego ćwiczenia (plWordNet,
+# CC BY 4.0) i dwa lematy więcej
 slownik <- data.frame(
-  lemat = c("dobry", "uczciwy", "pamiętać",
-            "szanowny", "wysoki", "postawić",
-            "klimatyczny", "zły", "wstyd",
-            "chaos", "skandal", "haniebny", "pałka"),
-  wydzwiek = c(1, 1, 1, 1, 1, 1, 1,
-               -1, -1, -1, -1, -1, -1))
+  lemat = c("szanowny", "haniebny", "pałka",
+            "wrzenie", "kpiarz", "ogólnikowy",
+            "palant", "wywlekać", "bezusterkowo",
+            "sfora", "skandal", "klimatyczny"),
+  wydzwiek = c(1, -1, -1, -1, -1, -1, -1, -1, 1,
+               -1, -1, 1))
 # Cały dzień Sejmu: ile słów słownik znalazł po
 # słowie, a ile po lemacie
 # Policzone w RStudio na 133 mowach tym samym
 # potokiem: lematy z udpipe, potem inner_join()
 caly <- data.frame(
   laczenie = c("slowo", "lemat"),
-  trafienia = c(1455, 4683),
+  trafienia = c(1052, 2759),
   slowa = c(40899, 40899))`;
 
 const BY_FORM = 'inner_join(slowa, slownik, by = c("slowo" = "lemat"))';
@@ -73,10 +76,10 @@ const scored = (raw) => {
   return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
 };
 
-/** Three words of the second sentence are on the list by their lemma. */
+/** One word of the second sentence, "skandal", is on the list by its lemma. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
-  return scored(value) === 3 ? { ok: true } : { ok: false, reason: 'wrong-value' };
+  return scored(value) === 1 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
 
@@ -102,13 +105,13 @@ export const sentLemma = {
       show: { changes: { from: 'slowo', to: 'lemat' } },
     },
     {
-      say: 'Po lemacie znajdują się **4** słowa. Lematy dał program udpipe, który zna polską odmianę.',
+      say: 'Po lemacie znajdują się **3** słowa. Lematy dał program udpipe, który zna polską odmianę.',
       code: BY_LEMMA,
       pick: BY_LEMMA,
       tap: 'slownik',
     },
     {
-      say: 'Cały dzień Sejmu: po słowie słownik zna **3.6%** słów, po lemacie **11.5%**.',
+      say: 'Cały dzień Sejmu: po słowie słownik zna **2.6%** słów, po lemacie **6.7%**.',
       code: `round(${SHARE}, 1)`,
       pick: SHARE,
       tap: 'caly$trafienia',
@@ -149,7 +152,7 @@ export const sentLemma = {
       sum: 'To suma ocen, a pytanie jest o liczbę słów z oceną.',
       general: 'Jeszcze nie to. Połącz `zdanie` ze `slownik` po `lemat` i policz wiersze.',
     },
-    success: 'Dobrze. Po lemacie 3 słowa, po słowie żadne.',
+    success: 'Dobrze. Po lemacie 1 słowo, „skandal”, a po słowie żadne.',
     note: 'Łącz po lemacie, a słowa bez pary przejrzyj przez `anti_join()`. Błędny lemat da się poprawić ręcznie.',
 
     nearMisses: [
@@ -157,7 +160,7 @@ export const sentLemma = {
       { name: 'left_join keeps every word', expect: 'all', code: 'nrow(left_join(zdanie, slownik, by = "lemat"))' },
       { name: 'the sum of scores', expect: 'sum', code: 'sum(inner_join(zdanie, slownik, by = "lemat")$wydzwiek)' },
       { name: 'count() as a table', expect: 'form', code: 'count(inner_join(zdanie, slownik, by = c("slowo" = "lemat")))' },
-      { name: 'a number typed in', expect: 'typed', code: '3' },
+      { name: 'a number typed in', expect: 'typed', code: '1' },
     ],
 
     diagnose({ value, code, result }) {
@@ -165,7 +168,7 @@ export const sentLemma = {
       const x = scored(value);
       if (x === 0) return 'form';
       if (x === 8) return 'all';
-      if (x === 1) return 'sum';
+      if (x === -1) return 'sum';
       return 'general';
     },
   },

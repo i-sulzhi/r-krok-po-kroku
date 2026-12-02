@@ -3,15 +3,20 @@
  *
  * The first sentiment exercise. One idea: a dictionary score is a join of the words to a
  * list, and the words that are not on the list vanish. In this sentence from the coal
- * mining debate the list knows four words of thirteen; `inner_join()` drops the other nine
- * without a message, and the four scores add up to 0, as if the sentence were neutral.
+ * mining debate the list knows three words of thirteen; `inner_join()` drops the other ten
+ * without a message, and the three scores add up to -1.
+ *
+ * The lexicon on screen is a real sample (D172): the three polar lemmas of the sentence and
+ * seven rows drawn at random from the whole lexicon (14 294 lemmas, set.seed(56),
+ * slice_sample() over one-word lemmas). Its oddities are the point: rare words, mostly
+ * minuses (9 892 negative, 4 402 positive).
  *
  * The sentence is verbatim from the Sejm transcript of 2023-12-20 (Jakub Rutnicki, the
  * coal mining bill). Lemmas are udpipe's (model polish-pdb-ud-2.5); the scores are
- * plWordNet-emo's (CC BY 4.0), one polarity per lemma by the twice-as-many rule (D159):
- * pamiętać 5 positive annotations of 13, szanowny 2 of 2, haniebny 6 negative of 6, pałka
- * 4 of 4, dobry 26 of 30, uczciwy 13 of 14, zły 22 of 22, wstyd 4 of 4, chaos 2 of 2,
- * skandal 2 of 2. Scratchpad sent4.R and q.R, ~/sent8 in WSL.
+ * plWordNet-emo's (CC BY 4.0), one polarity per lemma by the sense-aware rule (D172):
+ * szanowny 2 positive annotations of 2, haniebny 6 negative of 6, pałka 4 of 4; pamiętać
+ * has 5 positive of 13, so most of its senses are neutral and it gets no sign. Scratchpad
+ * sample56.R and recalc.R, ~/sent8 in WSL.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -28,12 +33,14 @@ slowa <- data.frame(
             "szanowny", "państwo", "wasz",
             "haniebny", "działanie", "przy",
             "użyć", "gaz", "i", "pałka"))
-# Wycinek słownika wydźwięku plWordNet (CC BY 4.0)
+# Słownik wydźwięku plWordNet (CC BY 4.0) ma 14 294
+# lematy. Tu 3 lematy z tego zdania i 7 losowych
 slownik <- data.frame(
-  lemat = c("dobry", "uczciwy", "pamiętać",
-            "szanowny", "zły", "wstyd", "chaos",
-            "skandal", "haniebny", "pałka"),
-  wydzwiek = c(1, 1, 1, 1, -1, -1, -1, -1, -1, -1))`;
+  lemat = c("szanowny", "haniebny", "pałka",
+            "wrzenie", "kpiarz", "ogólnikowy",
+            "palant", "wywlekać", "bezusterkowo",
+            "sfora"),
+  wydzwiek = c(1, -1, -1, -1, -1, -1, -1, -1, 1, -1))`;
 
 const PICTURE = { kind: 'lexicon', step: 'join', words: 'slowa', lexicon: 'slownik', by: 'lemat', score: 'wydzwiek', form: 'slowo' };
 const INNER = 'inner_join(slowa, slownik, by = "lemat")';
@@ -41,20 +48,20 @@ const LEFT = 'left_join(slowa, slownik, by = "lemat")';
 const SOLUTION = `wszystkie <- ${LEFT}
 mean(!is.na(wszystkie$wydzwiek))`;
 
-const SHARE = 4 / 13;
+const SHARE = 3 / 13;
 const near = (x, y, tol) => Number.isFinite(x) && Math.abs(x - y) <= tol;
 // A one-cell table (`summarise(udzial = ...)`) counts as its number (D156).
 const number = (raw) => {
   const value = oneCell(raw);
   return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
 };
-// Both counts at once, 4 and 9, from `table()` or `count()`.
+// Both counts at once, 3 and 10, from `table()` or `count()`.
 const bothCounts = (value) => {
   const xs = (isDataFrame(value) ? value.values.flatMap((c) => c.values) : value && isAtomic(value) ? value.values : []).map(Number);
-  return xs.includes(4) && xs.includes(9);
+  return xs.includes(3) && xs.includes(10);
 };
 
-/** The share of words with a score, 4 of 13, as a fraction or a percentage. */
+/** The share of words with a score, 3 of 13, as a fraction or a percentage. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
   const x = number(value);
@@ -77,22 +84,22 @@ export const sentJoin = {
       pick: 'slowa',
     },
     {
-      say: 'Najprostsza metoda to **słownik**: słowa z oceną plus albo minus. To wycinek z plWordNet.',
+      say: 'Najprostsza metoda to **słownik** ocen. Tu 10 z 14 294 lematów plWordNet, w tym 7 losowych.',
       code: 'slownik',
       pick: 'slownik',
     },
     {
-      say: 'Każde słowo szukamy w słowniku po lemacie. Ocenę dostają tylko **4** słowa z 13.',
+      say: 'Słowo szukamy po **lemacie**, czyli formie słownikowej. Ocenę dostają tylko **3** słowa z 13.',
       picture: PICTURE,
     },
     {
-      say: '`inner_join()` zostawia tylko słowa ze słownika. Dziewięć słów znika, a R milczy.',
+      say: '`inner_join()` zostawia tylko słowa ze słownika. Dziesięć słów znika, a R milczy.',
       code: `oceny <- ${INNER}\noceny`,
       pick: INNER,
       tap: 'slownik',
     },
     {
-      say: 'Suma ocen to **0**, jakby zdanie było neutralne. A mówi o „haniebnych działaniach”.',
+      say: 'Suma ocen to **−1**: jeden plus i dwa minusy. O dziesięciu słowach słownik nic nie mówi.',
       code: `oceny <- ${INNER}\nsum(oceny$wydzwiek)`,
       pick: 'sum(oceny$wydzwiek)',
       tap: 'oceny$wydzwiek',
@@ -134,8 +141,8 @@ export const sentJoin = {
       sum: 'To suma ocen. Pytanie jest o to, ile słów w ogóle ma ocenę.',
       general: 'Jeszcze nie to. Policz w tabeli z `left_join()`, jaka część słów nie ma NA.',
     },
-    success: 'Dobrze. Słownik ocenił tylko 4 słowa z 13.',
-    note: 'Zanim policzysz wydźwięk, sprawdź, ile słów słownik zna. W całym dniu Sejmu to jedno słowo na dziewięć.',
+    success: 'Dobrze. Słownik ocenił tylko 3 słowa z 13.',
+    note: 'Zanim policzysz wydźwięk, sprawdź, ile słów słownik zna. W całym dniu Sejmu to jedno słowo na piętnaście.',
 
     nearMisses: [
       { name: 'the number of words', expect: 'count', code: `wszystkie <- ${LEFT}\nsum(!is.na(wszystkie$wydzwiek))` },
@@ -143,7 +150,7 @@ export const sentJoin = {
       { name: 'the share on inner_join', expect: 'inner', code: `oceny <- ${INNER}\nmean(!is.na(oceny$wydzwiek))` },
       { name: 'the sum of scores', expect: 'sum', code: `wszystkie <- ${LEFT}\nsum(wszystkie$wydzwiek, na.rm = TRUE)` },
       { name: 'both counts in a table', expect: 'count', code: `wszystkie <- ${LEFT}\ntable(is.na(wszystkie$wydzwiek))` },
-      { name: 'a number typed in', expect: 'typed', code: '4 / 13' },
+      { name: 'a number typed in', expect: 'typed', code: '3 / 13' },
     ],
 
     diagnose({ value, code, result }) {
@@ -151,10 +158,10 @@ export const sentJoin = {
       const x = number(value);
       if (bothCounts(value)) return 'count';
       if (!Number.isFinite(x)) return 'general';
-      if (x === 4 || x === 9) return 'count';
+      if (x === 3 || x === 10) return 'count';
       if (near(x, 1 - SHARE, 0.005) || near(x, 100 * (1 - SHARE), 0.5)) return 'missing';
       if (x === 1 || x === 100) return 'inner';
-      if (x === 0) return 'sum';
+      if (x === -1) return 'sum';
       return 'general';
     },
   },

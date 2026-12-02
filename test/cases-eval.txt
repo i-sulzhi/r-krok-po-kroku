@@ -333,3 +333,6 @@ d <- data.frame(a = c(1, 5, NA, 7), b = c("x", "y", "z", "w")); subset(d, a > 2,
 d <- data.frame(a = c(1, 5, NA, 7), b = c("x", "y", "z", "w")); subset(d, a > 2 & b != "w", select = c(a, b))
 d <- data.frame(a = c(1, 5, NA, 7), b = c("x", "y", "z", "w")); subset(d, select = -a)
 x <- c(3, 8, NA, 1); subset(x, x > 2)
+d <- data.frame(a = c("x", "y", "z"), w = c(1, 1, 1)); d[c(FALSE, TRUE, TRUE, TRUE, TRUE), ]
+d <- data.frame(a = c("x", "y", "z"), w = c(1, 2, 3)); b <- d[c(TRUE, TRUE, TRUE, TRUE), ]; sum(b$w)
+c(1, 2)[c(TRUE, TRUE, TRUE)]

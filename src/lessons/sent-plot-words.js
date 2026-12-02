@@ -3,8 +3,8 @@
  *
  * One idea: a score is only as good as the words that make it, and a bar plot of those
  * words shows them at a glance (LADAL, "identifying important emotives"). The top lemmas
- * of the budget debate are "złoty" (the currency), "rozwiązanie", and then the forms of
- * address "pani" and "wysoki"; its two minuses are "wyrok" and "aby". Each step of the
+ * of the budget debate are "rozwiązanie" and then the form of address "pani"; its two
+ * minuses are "wyrok" and the conjunction "aby". Each step of the
  * plot answers a reading problem: `coord_flip()` makes long words readable, `reorder()` puts
  * the largest on top, and `fill` tells plus from minus. The task draws the KRS debate
  * without the forms of address.
@@ -13,8 +13,8 @@
  * shows `facet_wrap(~ debata, scales = "free_y")` in RStudio.
  *
  * Counts are real: the top 8 lemmas by |hits × score| per debate on the sitting day of
- * 2023-12-20, udpipe lemmas joined with plWordNet-emo by the rule of D159 (WSL, scratchpad
- * wklad61.R).
+ * 2023-12-20, udpipe lemmas joined with plWordNet-emo by the sense-aware rule of D172 (WSL,
+ * scratchpad recalc.R).
  */
 
 import { resultCheck } from './schema.js';
@@ -26,19 +26,19 @@ const SETUP = `# Najczęstsze słowa ze słownika w dwóch debatach,
 # słownikiem plWordNet. wklad = ile * ocena
 wklad <- data.frame(
   debata = rep(c("Budżet", "KRS"), each = 8),
-  lemat = c("złoty", "rozwiązanie", "pani", "wysoki",
-            "wyrok", "zasada", "aby", "wartościowy",
-            "pani", "wysoki", "władza", "szanowny",
-            "swój", "praworządność", "człowiek",
-            "wyrok"),
-  znak = c("plus", "plus", "plus", "plus", "minus",
-           "plus", "minus", "plus", "plus", "plus",
+  lemat = c("rozwiązanie", "pani", "wyrok", "zasada",
+            "aby", "wartościowy", "należny", "istotny",
+            "pani", "szanowny", "swój", "praworządność",
+            "wyrok", "osoba", "zasada", "aby"),
+  znak = c("plus", "plus", "minus", "plus", "minus",
            "plus", "plus", "plus", "plus", "plus",
+           "plus", "plus", "minus", "plus", "plus",
            "minus"),
-  wklad = c(68, 58, 50, 42, -28, 18, -16, 15,
-            122, 96, 70, 52, 51, 50, 49, -46))
+  wklad = c(58, 50, -28, 18, -16, 15, 13, 9,
+            122, 52, 51, 50, -46, 35, 27, -24))
 # Zwroty do sali
-adres <- c("pani", "pan", "wysoki", "szanowny")`;
+adres <- c("pani", "pan", "wysoki", "szanowny",
+           "poseł")`;
 
 const PICK = 'budzet <- wklad[wklad$debata == "Budżet", ]';
 const BARE = `ggplot(budzet, aes(x = lemat, y = wklad)) +
@@ -97,7 +97,7 @@ export const sentPlotWords = {
       tap: 'coord_flip()',
     },
     {
-      say: '`reorder()` ustawia słowa według wkładu. Na górze waluta „złoty”, a dalej „pani” i „wysoki”.',
+      say: '`reorder()` ustawia słowa według wkładu. Na górze „rozwiązanie”, tuż za nim „pani”.',
       code: `${PICK}\n${ORDER}`,
       pick: 'reorder(lemat, wklad)',
       tap: 'coord_flip()',
@@ -134,7 +134,7 @@ export const sentPlotWords = {
     messages: {
       'missing.ggplot': 'Wykres zaczyna się od `ggplot(krs, aes(...))`.',
       notAPlot: 'To jeszcze nie wykres. Wybierz wiersze, a potem narysuj je przez `ggplot()`.',
-      address: 'Na wykresie są jeszcze „pani” albo „wysoki”. Odrzuć zwroty do sali: `!wklad$lemat %in% adres`.',
+      address: 'Na wykresie są jeszcze „pani” albo „szanowny”. Odrzuć zwroty do sali: `!wklad$lemat %in% adres`.',
       debate: 'To słowa z debaty o budżecie. Wybierz wiersze z `wklad$debata == "KRS"`.',
       noFlip: 'Słupki stoją pionowo. Połóż je przez `+ coord_flip()`.',
       noFill: 'Nie widać, co jest plusem, a co minusem. Dodaj `fill = znak` w `aes()`.',
@@ -143,7 +143,7 @@ export const sentPlotWords = {
       noOrder: 'Słowa stoją w alfabecie. Ustaw je według wkładu: `x = reorder(lemat, wklad)`.',
       general: 'Jeszcze nie to. KRS bez `adres`, potem `reorder()`, `fill = znak`, `geom_col()` i `coord_flip()`.',
     },
-    success: 'Dobrze. W KRS bez powitań na górze jest „władza”.',
+    success: 'Dobrze. W KRS bez powitań na górze jest zaimek „swój”.',
     note: 'Wykres słów za wynikiem to szybka kontrola słownika. Słowo bez emocji na górze to sygnał do decyzji.',
 
     nearMisses: [
@@ -164,7 +164,7 @@ export const sentPlotWords = {
       const b = buildPlot(value);
       const words = (b.x?.levels || []).map(String);
       if (words.some((w) => ['pani', 'wysoki', 'szanowny', 'pan'].includes(w))) return 'address';
-      if (words.includes('złoty') || words.includes('rozwiązanie')) return 'debate';
+      if (words.includes('rozwiązanie') || words.includes('należny')) return 'debate';
       if (!b.flip) return 'noFlip';
       if (!b.fill) return 'noFill';
       if (b.fill && b.fill.keys.every((k) => ['TRUE', 'FALSE'].includes(String(k.label)))) return 'fillLogical';

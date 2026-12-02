@@ -8,6 +8,8 @@ name). Input: the lab 4 table `sejm_mowy.csv`, 133 speeches of the Sejm sitting 
 Numbers below were computed on 2026-11-30 in WSL R 4.5.2 with udpipe 0.8.16 (model
 `polish-pdb-ud-2.5-191206`), syuzhet 1.0.7, tidytext 0.4.2 and plWordNet-emo
 (scripts `sent1.R`-`sent3.R` in the scratchpad and in `~/sent8` in WSL; not in the repo).
+Recomputed on 2026-12-02 under the sense-aware polarity rule (D172, scratchpad `recalc.R`):
+every number below that depends on the lexicon is the new one.
 
 ## 1. Scope and the one idea
 
@@ -29,33 +31,37 @@ a case of it, and each is silent: the code runs and the numbers look plausible.
 | tidytext lexicons (afinn, bing, nrc) | English only | various | No |
 | polVADER, Wawer's dictionary | Python, or research data without a package | various | No |
 
-From plWordNet-emo one polarity per lemma: positive when positive annotations are at least
-twice the negative ones, negative the other way round, otherwise none. That gives **16 829
-lemmas with a polarity** (5 516 positive, 11 313 negative) out of 60 159. The list holds
+From plWordNet-emo one polarity per lemma (D172): positive when the polar annotations are
+at least half of all the lemma's annotations and the positive ones at least twice the
+negative ones, negative the other way round, otherwise none. Polarity in plWordNet-emo is per
+word sense, so a lemma whose senses are mostly neutral ("wysoki", "złoty", "władza",
+"pamiętać") gets no sign. That gives **14 294 lemmas with a polarity** (4 402 positive,
+9 892 negative) out of 60 159. (The first rule, D159, ignored the neutral senses and gave
+16 829.) The column `jednostka_nacechowana` is inverted: rows with "Tak" never carry a
+polarity, so the polarity is read from `stopien_nacechowania`. The list holds
 base forms ("dobry"), not the forms in the text ("dobrych").
 
 ## 3. What the numbers show
 
 | Step | Words counted | Share of 40 899 tokens |
 |---|---|---|
-| Join on the word form as written | 1 455 | 3.6% |
-| Join on the lemma (udpipe, 12 seconds for all 133 speeches) | 4 683 | 11.5% |
-| Lemma, without forms of address and domain words | 3 298 | 8.1% |
+| Join on the word form as written | 1 052 | 2.6% |
+| Join on the lemma (udpipe, 12 seconds for all 133 speeches) | 2 759 | 6.7% |
 
-- **Nine words in ten are never counted.** `inner_join()` drops them without a word.
-- **Lemmas triple the coverage.** "dobrych", "dobrym" and "dobrymi" match "dobry" only
+- **Fourteen words in fifteen are never counted.** `inner_join()` drops them without a word.
+- **Lemmas more than double the coverage.** "dobrych", "dobrym" and "dobrymi" match "dobry" only
   through the lemma. Some words are missing from the list altogether ("kłamstwo",
   "sukces").
 - **The most "positive" words are forms of address.** Top positive lemmas: "pani" 245,
-  "wysoki" 180 (from "Wysoka Izbo"), "złoty" 111 (the currency), "szanowny" 95. Forms of
-  address are 16% of all positive hits. Without them the balance per 100 words falls from
-  4.5 to 3.3 in every debate.
+  "szanowny" 95; together 340 of the 1 817 positive hits (942 negative). Without them the
+  balance per 100 words of the whole day falls from 2.1 to 1.3. (Under the first rule
+  "wysoki" and "złoty", the currency, were positive too; their senses are mostly neutral.)
 - **The most "negative" words are the domain.** "wyrok" 82 (a court ruling, in the KRS
   debate), "poprawka" 19 (an amendment), and function words the list marks: "aby" 56, "raz"
   48, "gdzie" 21.
 - **All debates come out positive and alike.** Balance per 100 words (positive minus
-  negative), full list: Budżet 4.45, Energia 3.96, KRS 4.57. After removing address and
-  domain words: 2.97, 2.23, 2.52. The ordering is fragile; the level is mostly the list.
+  negative), full list: Budżet 2.10, Energia 2.08, KRS 2.13. The ordering is fragile; the
+  level is mostly the list.
 - **The translated NRC list is unusable for Polish.** By lemma it counts "nie" as negative
   616 times, "że" as positive 547 times, "pan" both positive and negative 396 times, and
   "Wysoka" as both. This is the strongest single argument for checking a lexicon before
@@ -74,7 +80,7 @@ base forms ("dobry"), not the forms in the text ("dobrych").
 |---|---|---|
 | A lexicon is a join | `inner_join()` keeps 1 word in 9; the rest vanish | `left_join()` beside it: NA where the list says nothing |
 | Form, not lemma | "dobrych" is not "dobry" | the same words joined by `slowo` and by `lemat` |
-| The list does not know the Sejm | "pani", "wysoki", "szanowny" positive; "wyrok" negative | the words behind the score, then an own exclusion list |
+| The list does not know the Sejm | "pani", "szanowny" positive; "wyrok", "aby" negative | the words behind the score, then an own exclusion list |
 | "nie" was removed | the stop list of lecture 7 drops it | one sentence scored with and without the stop list |
 | A translated list | "nie" negative, "że" positive | the top words of the NRC list on the same speeches |
 | Sum against rate | long speeches weigh more | the same rule as exercise 50: per 100 words |
@@ -88,8 +94,8 @@ them, and the polarity plWordNet-emo gives those lemmas. The engine has every jo
 | # | Title (draft) | One idea | Silent trap | Task (draft) |
 |---|---|---|---|---|
 | 56 | Słownik to złączenie | A score is a join of words to a list | `inner_join()` keeps only the words on the list; the rest vanish | What share of the words did the list count? (`left_join()`, `is.na()`) |
-| 57 | Forma czy lemat | Join on the lemma, not on the form | "dobrych" is not "dobry"; 3.6% against 11.5% of the words | Count the hits joined on `lemat` |
-| 58 | Kto tu jest pozytywny? | Look at the words behind a score | "pani", "wysoki", "szanowny" make the Sejm positive | The balance per 100 words without the forms of address |
+| 57 | Forma czy lemat | Join on the lemma, not on the form | "dobrych" is not "dobry"; 2.6% against 6.7% of the words | Count the hits joined on `lemat` |
+| 58 | Kto tu jest pozytywny? | Look at the words behind a score | "pani" and "szanowny" make the Sejm positive | The balance per 100 words without the forms of address |
 | 59 | Lista z tłumacza | A lexicon must be checked before it is trusted | the translated NRC list: "nie" negative, "że" positive | Which of two lists counts function words? (or: score one sentence with and without "nie") |
 
 **A picture, not code, where the stage would explain the scaffolding** (D157, D158): exercise
@@ -111,15 +117,15 @@ changes a word. Lecture 7 taught the cleaning steps (exercises 51-53); for senti
 steps are decided again, and each one moves the result.
 
 Balance per 100 words (positive minus negative lexicon hits), plWordNet-emo by lemma, measured
-in WSL (scratchpad clean8.R):
+in WSL (scratchpad recalc.R, rule of D172):
 
 | Step | Budżet | Energia | KRS |
 |---|---|---|---|
-| 1. Word form as written | 1.03 | 1.20 | 1.16 |
-| 2. Lemma (udpipe) | 4.45 | 3.96 | 4.57 |
-| 3. Lemma, stop words removed (stopwords-iso) | 6.61 | 6.15 | 6.88 |
-| 4. As 3, but "nie" kept and turning the next word's sign | 6.55 | 6.07 | 6.52 |
-| 5. As 4, without the forms of address | 5.89 | 4.99 | 5.55 |
+| 1. Word form as written | 0.69 | 0.95 | 0.81 |
+| 2. Lemma (udpipe) | 2.10 | 2.08 | 2.13 |
+| 3. Lemma, stop words removed (stopwords-iso) | 2.82 | 2.82 | 2.82 |
+| 4. As 3, but "nie" kept and turning the next word's sign | 2.80 | 2.84 | 2.70 |
+| 5. As 4, without the forms of address | 2.75 | 2.31 | 2.37 |
 
 - **The stop list changes the denominator.** Removing stop words leaves fewer words, so "per
   100 words" after step 3 measures something else than before it. A silent trap of its own.
@@ -149,7 +155,7 @@ Sejm and the trainer's ggplot already has what they need (`geom_col`, `position_
 |---|---|---|
 | Part II, top emotive words (`facet_wrap`, `coord_flip`) | The lemmas behind the score per debate, coloured by sign; the forms of address stand out at once | Trainer 61 |
 | Part III, polarity per text | Balance per debate before and after cleaning (`position_dodge`, fill = step) | Trainer 62 |
-| Part IV, change along the text | Speech after speech in the KRS debate, `geom_col` in order, fill by sign: 55 of 61 speeches come out positive after every cleaning step, which says more about the method than about the debate | Trainer 62, lab 5 |
+| Part IV, change along the text | Speech after speech in the KRS debate, `geom_col` in order, fill by sign: 48 of 61 speeches come out positive after every cleaning step, which says more about the method than about the debate | Trainer 62, lab 5 |
 | Part I, emotion profile | Share of words per emotion per debate, after merging the labels; "pani" (245) is the top word of joy and "bardzo" (190) is in joy, sadness and disgust at once | Lab 5, lecture |
 | Part V, context-aware scores (`sentimentr`) | English only; for Polish the hand rule "nie turns the sign" | Lecture, one slide |
 
@@ -159,7 +165,7 @@ lemmas per debate with their sign; the student draws `geom_col()` with `coord_fl
 
 **Trainer exercise 62, "Debaty i mowy na wykresie"** (proposed): the balance per debate after
 each cleaning step as dodged bars; then the 61 speeches of the KRS debate in order. The
-closing point: a method that calls 55 of 61 speeches of a heated debate positive has to be
+closing point: a method that calls 48 of 61 speeches of a heated debate positive has to be
 checked by reading, which is the last part of lab 5.
 
 ## 5c. From Text Mining with R, chapter 2 (added 2026-12-01, D169)
@@ -177,13 +183,13 @@ on Jane Austen's novels with AFINN, Bing and NRC. Five points carry over.
 
    | Lexicon | words + / − | Budżet | Energia | KRS |
    |---|---|---|---|---|
-   | plWordNet-emo | 5 516 / 11 313 | 4.45 | 3.96 | 4.57 |
+   | plWordNet-emo | 4 402 / 9 892 | 2.10 | 2.08 | 2.13 |
    | NRC (translated) | 1 944 / 2 599 | 4.66 | 2.50 | 4.12 |
 
    plWordNet-emo has twice as many negative words and the Sejm still comes out positive, so
    the level is set by the text (the forms of address), not by the lexicon's balance. The
    two agree on the debates but not on single speeches: the correlation of the two balances
-   over 125 speeches of at least 100 words is 0.41, and the sign agrees in 107 of them. A
+   over 125 speeches of at least 100 words is 0.49, and the sign agrees in 100 of them. A
    lecture slide and a lab question; the argument for exercise 62 and for reading.
 3. **The canonical tidytext pattern** for a trajectory:
    `count(index = ..., sentiment) |> pivot_wider(names_from = sentiment, values_from = n,

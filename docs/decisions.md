@@ -4805,3 +4805,60 @@ The last planned trainer exercise of lecture 8 (D166, plan section 5b; the patte
 
 Checks: all suites (lessons 1517/1517, plots 264/264, bundle 490 steps, 0 problems); captions
 read; browser check of the speech plot and its table.
+
+## D171 — Lecture 8 read as a student: numbers, terms and captions made consistent
+
+The author asked for a student walk of exercises 56-62 as one lecture. Fixed:
+
+- **Numbers that seemed to contradict each other.** Removing the forms of address lowers the
+  balance (58), yet all decisions raise it (60, 62): the stop list shrinks the denominator.
+  Exercise 60's last scene and exercise 62's first now say so.
+- **Exercise 62's debate plot:** the steps are "lemat" and "decyzje" (the lemma is already a
+  decision in 60), ordered by factor levels; alphabetically "po" had stood before "przed".
+- **Terms before use:** "lemat" is defined in exercise 56 where it first appears; "bilans" in
+  exercise 58 ("plusy minus minusy na 100 słów").
+- **`if_else()`** (taught in lecture 3) replaces `ifelse()` in exercise 60; a chip shows
+  `lag(tab$lemat)` as the dplyr way to the previous word.
+- **One `adres` list** in 58, 60 and 61: pani, pan, wysoki, szanowny, poseł (answers unchanged).
+- **Engine captions:** a join that both multiplies and drops rows no longer says "Było 12, jest
+  9" twice; a table shown by its name says what it holds ("Tabela «slowa»: 13 wierszy,
+  kolumny slowo, lemat.") instead of "R took it from memory", in every lesson.
+
+Left as is: in 62 `which.max(szer$bilans)` passes because the speech number equals the row
+number in this data. Checks: all suites (lessons 1517/1517, bundle 490 steps, 0 problems).
+
+## D172 — Lecture 8: polarity by word sense, and a real sample of the lexicon
+
+Read as an expert, lecture 8 had one error of method. plWordNet-emo annotates word senses, and
+most senses of many lemmas are neutral; the rule of D159 (positive when the positive
+annotations are at least twice the negative ones) looked only at the polar annotations. So
+"wysoki" (9 positive of 19), "złoty" (the currency), "władza", "postawić" and "pamiętać" (5 of
+13) counted as positive words. The column `jednostka_nacechowana` turned out to be inverted
+("Tak" rows never carry a polarity), which is a lesson in reading a lexicon's documentation.
+
+New rule: a lemma gets a sign only when its polar annotations are at least half of all its
+annotations and one sign is at least twice the other. The lexicon has 14 294 lemmas (4 402
+positive, 9 892 negative); by lemma it finds 6.7% of the 40 899 tokens, by form 2.6%.
+Everything was recomputed in WSL (scratchpad recalc.R, ~/sent8/lex2.rds):
+
+- **56:** the lexicon on screen is a real sample, as the author asked: the three polar lemmas
+  of the sentence and seven rows drawn at random (set.seed(56)) from the 14 294. The odd
+  rare words and the run of minuses show what the list is. The sentence: 3 words of 13, sum −1.
+- **57:** 2.6% against 6.7%; the second sentence scores one word, "skandal".
+- **58:** the first opening scores 0, without the address −2; the task opening is now Mateusz
+  Bochenek's ("Panie Ministrze stojący na czele przywracania podstawowych zasad"), 3 with the
+  address and 1 without. Whole day: 340 of 1 817 positive hits are address, the balance
+  falls from 2.1 to 1.3.
+- **60:** the task fragment is Sebastian Kaleta's "a nie praworządności" (−1 after the
+  decisions); the stop-word near miss no longer differs from the answer and was removed. The
+  decision steps: 0.69-0.95 by form, about 2.1 by lemma, 2.82 without stop words, 2.75 /
+  2.31 / 2.37 at the end.
+- **61:** the top word of the budget debate is "rozwiązanie", then "pani"; KRS without the
+  address is led by the pronoun "swój".
+- **62:** 15 of the first 20 KRS speeches are positive (48 of 61); the highest is still
+  speech 20, the lowest speech 7.
+- Plan document numbers updated (sections 2, 3, 5a, 5c); against NRC r = 0.49, the sign
+  agrees in 100 of 125 speeches.
+- **Engine:** a logical row mask longer than the table (`oceny[oceny$lemat != adres, ]` with 3
+  rows and a 5-word `adres`) now selects NA rows named "NA", "NA.1", as in R; before, it gave
+  broken rows and a sum of NaN. Three oracle cases added (eval 338/338).
