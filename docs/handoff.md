@@ -431,8 +431,8 @@ of exercise 21 in D70 by D74).
 | D168 | Exercise 61 "Słowa za wynikiem na wykresie": coord_flip, reorder, fill by sign on real word contributions; negative bars fixed in the engine | ac210a8 (2026-12-01) |
 | D169 | Lecture 8 plan takes five points from Text Mining with R ch. 2: "miss" = "pani", two lexicons on one text, the pivot_wider pattern, the most negative speech, word clouds | ac210a8 (2026-12-01) |
 | D170 | Exercise 62 "Debaty i mowy na wykresie": debates before/after cleaning, pivot_wider to speeches, 19 of 20 KRS speeches positive; signed values in the plot table | c4752a1 (2026-12-01) |
-| D171 | Lecture 8 read as a student: denominator explained, terms defined where first used, if_else, one adres list, clearer table and join captions | (pending) |
-| D172 | Lecture 8 recomputed under the sense-aware polarity rule (14 294 lemmas); exercise 56 shows a real random sample of the lexicon | (pending) |
+| D171 | Lecture 8 read as a student: denominator explained, terms defined where first used, if_else, one adres list, clearer table and join captions | 3f3e947 |
+| D172 | Lecture 8 recomputed under the sense-aware polarity rule (14 294 lemmas); exercise 56 shows a real random sample of the lexicon | 3f3e947 |
 
 ## 5. State on 2026-10-26
 
