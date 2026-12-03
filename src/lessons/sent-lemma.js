@@ -93,7 +93,7 @@ export const sentLemma = {
 
   scenes: [
     {
-      say: 'Połączmy po słowie, tak jak stoi w tekście. Słownik nie znajduje **żadnego** z 13 słów.',
+      say: '`by = c("slowo" = "lemat")`: `slowo` szuka pary w `lemat`. Żadne z 13 słów jej nie ma.',
       code: BY_FORM,
       pick: BY_FORM,
       tap: 'slownik',

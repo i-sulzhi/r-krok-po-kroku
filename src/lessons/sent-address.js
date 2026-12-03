@@ -140,6 +140,14 @@ export const sentAddress = {
       tap: 'caly$plus - caly$z_adresu - caly$minus',
     },
     {
+      say: '`c(NA, lemat[-n])` przesuwa kolumnę o jeden w dół. Każde słowo widzi teraz słowo przed sobą.',
+      code: `n <- nrow(przeczenie)
+przeczenie$przed <- c(NA, przeczenie$lemat[-n])
+przeczenie[, c("lemat", "przed")]`,
+      pick: 'przeczenie[, c("lemat", "przed")]',
+      tap: 'przeczenie$lemat[-n]',
+    },
+    {
       say: 'Słownik liczy plus w „a nie praworządności”. Przeczenia „nie” przed nim nie widzi.',
       code: `n <- nrow(przeczenie)
 przeczenie$przed <- c(NA, przeczenie$lemat[-n])

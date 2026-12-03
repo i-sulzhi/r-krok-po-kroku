@@ -4944,3 +4944,26 @@ numbers were computed differently from what the screen shows.
 
 Checked and correct: no chair's remarks among the 133 speeches, the KRS speeches are
 consecutive, and the negation never crosses a comma or a sentence.
+
+## D176 — Lecture 8 read as a student, an expert and a lecturer
+
+The whole lecture walked in order (scratchpad walk8.mjs), the two extreme speeches of
+exercise 63 read in full in WSL (read720.R, unk20.R).
+
+- **63, the main finding:** speech 20, the highest score, is one of the sharpest attacks of
+  the day; the lexicon has no "kolesiostwo", "nepotyzm" or "czekista", and "niezawisłość"
+  gives five pluses. The success message blamed the length of the speech; it now names the
+  topic words. Scene 6 shows the words behind speech 7 (`slowa7`: "wyrok" 12 times,
+  "nieważny" 8 times, real counts). The note now closes the lecture: a lexicon is a join and
+  decisions, checked by reading the extreme speeches.
+- **63:** a sandbox chip drops one row of `glosy` and pivots without `values_fill`, so the NA
+  that scene 3 talks about can be seen.
+- **56:** scene 1 opens with the question of the lecture (what tone do the speeches have).
+- **57:** scene 2 and the data comment say what plWordNet is.
+- **58:** scene 1 explains `by = c("slowo" = "lemat")`, first used here.
+- **59:** a new scene explains `c(NA, lemat[-n])`, the shift that the negation relies on.
+- **61:** scene 4 says why `%in% "nie"` and not `== "nie"` (the first `przed` is NA); scene 6
+  says why the balance after the decisions is about 2.5 here and 1.3 in 59 (the stop list
+  shrinks the denominator).
+- **Design doc:** the 90-minute plan rewritten to run from the trainer, with the material for
+  the validation block.

@@ -37,11 +37,12 @@ slowa <- data.frame(
             "szanowny", "państwo", "wasz",
             "haniebny", "działanie", "przy",
             "użyć", "gaz", "i", "pałka"))
-# Słownik zrobiony z ocen znaczeń słów w plWordNet
-# (CC BY 4.0). Lemat ma znak, gdy oceny z tym
-# znakiem to co najmniej połowa jego ocen i dwa
-# razy więcej niż z przeciwnym. Jednowyrazowych
-# lematów jest 12 225. Tu 3 z tego zdania i 7 losowych
+# plWordNet (CC BY 4.0) to polska baza słów. Każde
+# znaczenie słowa ma tam ocenę. Lemat ma znak, gdy
+# oceny z tym znakiem to co najmniej połowa jego
+# ocen i dwa razy więcej niż z przeciwnym.
+# Jednowyrazowych lematów jest 12 225. Tu 3 z tego
+# zdania i 7 losowych
 slownik <- data.frame(
   lemat = c("szanowny", "haniebny", "pałka",
             "wrzenie", "kpiarz", "ogólnikowy",
@@ -91,7 +92,7 @@ export const sentJoin = {
       pick: 'slowa',
     },
     {
-      say: '**Słownik** zrobiliśmy z ocen znaczeń w plWordNet. Tu 10 z 12 225 lematów, 7 z nich losowych.',
+      say: '**Słownik** z plWordNet, polskiej bazy słów z ocenami. Tu 10 z 12 225 lematów, 7 losowych.',
       code: 'slownik',
       pick: 'slownik',
     },

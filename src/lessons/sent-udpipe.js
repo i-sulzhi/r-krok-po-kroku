@@ -81,7 +81,7 @@ export const sentUdpipe = {
 
   scenes: [
     {
-      say: 'Mowa to na razie jeden napis. Słowniki znają tylko **lematy**, czyli formy słownikowe słów.',
+      say: 'Jaki ton mają mowy w Sejmie? Policzy go słownik, a on zna tylko **lematy**, formy słownikowe.',
       code: `${TEXT}
 print(tekst)`,
       pick: 'print(tekst)',

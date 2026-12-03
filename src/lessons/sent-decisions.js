@@ -132,7 +132,7 @@ export const sentDecisions = {
       tap: 'tab$lemat %in% adres',
     },
     {
-      say: 'Decyzja trzecia: słowo po „nie” liczymy odwrotnie. „nie lubi” to minus, nie plus.',
+      say: 'Decyzja trzecia: słowo po „nie” liczymy odwrotnie. `%in%`, nie `==`, bo pierwsze `przed` to NA.',
       code: `${JOIN}\n${FLIP}\ntab[tab$przed %in% "nie", ]`,
       pick: 'tab[tab$przed %in% "nie", ]',
       tap: 'tab$przed %in% "nie"',
@@ -144,7 +144,7 @@ export const sentDecisions = {
       tap: '!tab$stop & !tab$adres',
     },
     {
-      say: 'Cały dzień: lemat i lista stop podnoszą bilans, bo na 100 słów zostaje więcej ocen.',
+      say: 'Lista stop podnosi bilans, bo słów jest mniej. Na wszystkich słowach wyszło nam 1.3.',
       code: 'kroki',
       pick: 'kroki',
       show: { col: 'KRS', noSum: true },

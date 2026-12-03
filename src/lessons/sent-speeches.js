@@ -18,6 +18,14 @@
  *
  * `values_fill = 0`: `count()` gives no row for a sign a speech never hits, and three of the 61
  * KRS speeches have no minus; without the fill their balance would be NA.
+ *
+ * Reading the extremes (D176). Speech 7 (Michał Wawer, -3.1) gets its minuses from the topic
+ * of the debate: "wyrok" 12 times and "nieważny" 8 times, in the legal sense ("nieważne były
+ * też tysiące wyroków"). Speech 20 (Izabela Bodnar, 14.2, the highest) is one of the sharpest
+ * attacks of the day ("kolesiostwo", "nepotyzm", "koryto", "czekiści"): plWordNet-emo has no
+ * "kolesiostwo", "nepotyzm" or "czekista", and "koryto" has no sign, while "niezawisłość" (5
+ * times) and "niezależność" (2) give pluses. So the success message names the topic words,
+ * not the length of the speech.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -43,7 +51,15 @@ glosy <- data.frame(
   n = c(40, 27, 30, 35, 50, 19, 47, 17, 48, 26,
         38, 29, 22, 34, 12, 6, 21, 6, 10, 2,
         6, 2, 12, 5, 13, 5, 2, 1, 6, 6,
-        9, 5, 7, 6, 6, 6, 4, 6, 18, 2))`;
+        9, 5, 7, 6, 6, 6, 4, 6, 18, 2))
+# Mowa 7: słowa, które dały jej ocenę. Z tekstu:
+# „nieważne były też tysiące wyroków”
+slowa7 <- data.frame(
+  lemat = c("wyrok", "nieważny", "chaos", "dobry",
+            "dokładnie", "precyzyjny"),
+  znak = c("minus", "minus", "minus", "plus", "plus",
+           "plus"),
+  ile = c(12, 8, 2, 3, 2, 2))`;
 
 const DODGE = `ggplot(debaty, aes(x = debata, y = bilans,
                    fill = krok)) +
@@ -116,9 +132,9 @@ export const sentSpeeches = {
       pick: BARS,
     },
     {
-      say: 'To mówi więcej o metodzie niż o debacie. Najniższą mowę, numer **7**, trzeba przeczytać.',
-      code: `${WIDE}\n${RATE}\nszer[which.min(szer$bilans), ]`,
-      pick: 'szer[which.min(szer$bilans), ]',
+      say: 'Najniższa mowa, **7**. Minus dają jej „wyrok” 12 razy i „nieważny”: to temat sądów, nie ton.',
+      code: `${WIDE}\n${RATE}\nszer[which.min(szer$bilans), ]\nslowa7`,
+      pick: 'slowa7',
       tap: 'which.min(szer$bilans)',
     },
   ],
@@ -129,7 +145,7 @@ export const sentSpeeches = {
     code: 'sum(szer$bilans < 0)',
     chips: [
       'sum(szer$bilans > 0)',
-      'szer[szer$slowa > 300, ]',
+      'pivot_wider(glosy[-40, ], names_from = wydzwiek, values_from = n)',
       'ggplot(szer, aes(x = mowa, y = bilans, fill = bilans > 0)) + geom_col()',
       'szer[which.max(szer$plus), ]',
     ],
@@ -151,8 +167,8 @@ export const sentSpeeches = {
       value: 'To sam bilans, a nie numer mowy. Wybierz `szer$mowa` w tym wierszu.',
       general: 'Jeszcze nie to. Znajdź wiersz z najwyższym `bilans` i pokaż jego `mowa`.',
     },
-    success: 'Dobrze. To mowa numer 20, krótka: ma 113 słów.',
-    note: 'W krótkiej mowie każde słowo waży więcej. Wynik na 100 słów trzeba czytać razem z długością mowy.',
+    success: 'Dobrze. Mowa 20 to ostry atak, a plus daje „niezawisłość”.',
+    note: 'Słownik to złączenie i decyzje. Wynik sprawdzaj, czytając skrajne mowy: tu plusy i minusy dają słowa tematu.',
 
     nearMisses: [
       { name: 'the most plus hits', expect: 'plus', code: `${WIDE}\n${RATE}\nszer$mowa[which.max(szer$plus)]` },

@@ -79,7 +79,7 @@ base forms ("dobry"), not the forms in the text ("dobrych").
 
 | Trap | What happens | How it can be shown |
 |---|---|---|
-| A lexicon is a join | `inner_join()` keeps 1 word in 9; the rest vanish | `left_join()` beside it: NA where the list says nothing |
+| A lexicon is a join | `inner_join()` keeps 1 word in 15 (by lemma, the whole day); the rest vanish | `left_join()` beside it: NA where the list says nothing |
 | Form, not lemma | "dobrych" is not "dobry" | the same words joined by `slowo` and by `lemat` |
 | The list does not know the Sejm | "pani", "szanowny" positive; "wyrok", "aby" negative | the words behind the score, then an own exclusion list |
 | "nie" was removed | the stop list of lecture 7 drops it | one sentence scored with and without the stop list |
@@ -237,16 +237,37 @@ Homework handed in as `.Rmd` and `.html`, like labs 2-4, on the lab 4 table.
    comparison word cloud.
 10. One paragraph: what this method can and cannot say about a parliamentary debate.
 
-## 7. The session, 90 minutes (proposed)
+## 7. The session, 90 minutes, run from the trainer (D176)
 
-| Minutes | Part |
-|---|---|
-| 10 | Why sentiment, and what a lexicon is; dictionary against model |
-| 10 | The join and coverage: 1 word in 9; lemmas with udpipe, live on one speech |
-| 20 | The cleaning decisions and their effect (section 5a): stop words, "nie", forms of address |
-| 25 | The analysis on plots (section 5b): words behind the score, debates, speech after speech, emotions |
-| 10 | Validation: read the extreme speeches; what the method cannot see (context, irony) |
-| 15 | Lab 5 start; project milestone "topic and data" (lecture 7, section 11) |
+The lecture can be given straight from exercises 56-63; each opens with its scenes on the
+projector, the sandbox for a question from the room, and the task for the students.
+
+| Minutes | Exercises | Part |
+|---|---|---|
+| 5 | 56, scene 1 | The question: what tone do the Sejm speeches have? A lexicon knows only lemmas |
+| 10 | 56 | From text to lemmas with udpipe; the contracted words and their NA rows |
+| 15 | 57-58 | A lexicon is a join; coverage 1 word in 15 by lemma, 1 in 38 by form |
+| 15 | 59-60 | Who is positive here: the forms of address, "nie", a list from the translator |
+| 15 | 61 | The decisions before counting, one column each; why 2.49 here and 1.3 in 59 |
+| 15 | 62-63 | The words behind the score on a plot; debates and speeches |
+| 10 | 63, scene 6 and the task | Validation: read the two extreme speeches (below) |
+| 5 | | The lesson of the lecture: a lexicon is a join plus decisions, checked by reading; lab 5 |
+
+Exercise 62 shows the contributions before the decisions of 61 on purpose: it is the check
+that says which decisions a new corpus needs. In class it can also be shown before 61.
+
+**Material for the validation block** (KRS debate of 2023-12-20, after all decisions):
+
+- **Speech 7, the lowest (-3.1).** Its minuses are the topic of the debate, not its tone:
+  "wyrok" 12 times and "nieważny" 8 times in the legal sense ("nieważne były też tysiące
+  wyroków"). The speech is critical, but the score measures how often it names court rulings.
+- **Speech 20, the highest (14.2).** One of the sharpest attacks of the day ("kolesiostwo",
+  "nepotyzm", "koryto", "czekiści"). plWordNet-emo has no "kolesiostwo", "nepotyzm" or
+  "czekista", and "koryto" has no sign; its pluses are "niezawisłość" (5), "niezależność" (2)
+  and "prawdziwy" (2), the vocabulary of the debate.
+- **The question for the room:** what would a reader score these two speeches? What would a
+  lexicon need to see what the reader sees? (A list of the corpus' own topic words to set
+  aside, as with the forms of address; a check against a hand-coded sample in lab 5.)
 
 ## 8. Installation and hosting
 
