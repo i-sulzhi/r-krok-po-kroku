@@ -20,7 +20,9 @@ for it: students do the real work in RStudio. What the trainer covers is the lay
 | 6. caret (machine learning) | **Covered as a hybrid** (lecture 6, D109-D121): an interactive intro and four exercises on the site show the mechanism (a split, the error on new people, overfitting, cross-validation); caret itself is trained in RStudio in lab 2. Plan: `docs/lecture-6-design.md` |
 | Text cleaning, keywords, collocations | **Covered in lecture 7** (D145-D147): exercises 51-53 on Sejm words, and lecture parts 10-12 on tf-idf and collocations. Plan: `docs/lecture-8-design.md` |
 | 9. rvest (RCrawler left CRAN in 2025) | **Planned for session 7 with stringr**, in RStudio: `docs/lecture-7-design.md` |
-| 7. QCA · 8. Shiny · 11. sentiment · 12. topic modelling | **Out of the trainer, deliberately.** Real RStudio work; simulating them would teach a fiction |
+| 7. QCA · 8. Shiny | **Out of the trainer, deliberately.** Real RStudio work; simulating them would teach a fiction |
+| 11. sentiment | **Covered:** lecture 8, module 14 (exercises 56-64) |
+| 12. topic modelling | **Hybrid, planned (D178):** lecture 9, module 15 (exercises 65-72) shows the preparation and the inside of the model; the model itself is trained in RStudio in lab 6 (`docs/lecture-9-topics-design.md`) |
 
 The failures the trainer exists to prevent are the ones that surface *inside*
 packages but originate in base R:

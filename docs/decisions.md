@@ -4991,3 +4991,27 @@ q14c.R, q14d.R, q64.R, q64b.R); the table is in the design doc, section 7a.
   rest is harmless, no tone either way) and that verbal nouns get the verb's lemma.
 - **Design doc:** section 7a, the fourteen questions with answers and where each is shown;
   the 90-minute plan gives 20 minutes to validation (63 scene 6 and 64).
+## D178 — Lecture 9 planned: topic modelling as a hybrid
+
+The author asked for the next syllabus topic, 12, topic modelling, as a hybrid like lecture
+6 (D109): in the lecture, what happens inside the model and the preparation of the text
+(stop words, collocations, n-grams); at home, the student's own model on the whole corpus.
+Plan: `docs/lecture-9-topics-design.md`. topicmodels 0.2.17 was built in WSL (after
+`libgsl-dev`) and LDA run on the 133 speeches of 2023-12-20 (scratchpad lda1-3.R).
+
+- **What the corpus shows:** without stop words the topics are grammar; with stopwords-iso
+  alone a politeness topic takes 21 of 31 coal speeches; on lemmas a topic of speaking
+  verbs takes 27 KRS speeches; nouns and adjectives give the agenda (k = 3: budget 25 of
+  27, KRS 52 of 61, coal 30 of 31). Perplexity falls at every k from 2 to 8; the two budget
+  debates always share a topic; seed 7 renumbers and resplits the topics.
+- **Site, exercises 65-72, module 15 "Tematy":** an introduction; the document-term matrix
+  with `pivot_wider()`; the corpus' stop list by document frequency; parts of speech;
+  n-grams with `lead()` and lecture 7's O/E; one Gibbs step by hand on real fragments with
+  `set.seed()` and `runif()`; reading beta and gamma against the agenda; k and seed. Model
+  results are stored real output, as `udpipe()` is (D173); no sampler in the browser.
+- **Lab 6, at home only:** topicmodels with tidytext on `sejm_mowy.csv`, the student's own
+  preparation, topics named and checked against `punkt`, k = 3/4/6 and two seeds.
+- **Decisions of the author:** one day, 133 speeches; lab at home; real fragments for the
+  Gibbs step; topicmodels only, no stm; only `pivot_wider()` on the site; eight exercises.
+
+Nothing is built; nothing changes for students.
