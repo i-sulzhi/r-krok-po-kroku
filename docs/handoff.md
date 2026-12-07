@@ -437,6 +437,7 @@ of exercise 21 in D70 by D74).
 | D174 | Lecture 8 read as a student after D172-D173: terms before use, no repeated lemma example, the 2.82 coincidence explained, no ranking on a 0.03 difference | e0cd21d |
 | D175 | Lecture 8 read by an expert: udpipe's contracted-word rows, stop list by lemma or form, "nie" out of the count, ten forms of address, `values_fill = 0`; 61 and 63 recomputed | 361dde0 |
 | D176 | Lecture 8 read as a student, an expert and a lecturer: the extreme speeches of 63 read (topic words, not length), the opening question and the closing lesson, join and shift syntax explained, the 90-minute plan from the trainer | fc719ad |
+| D177 | Lecture 8 answers the questions the trainer leaves: new exercise 64 "Czy wynik mówi prawdę?" (frequency, senses, length, speakers, NRC, topic words), the ranking moving in 61, design doc 7a | (pending) |
 
 ## 5. State on 2026-10-26
 

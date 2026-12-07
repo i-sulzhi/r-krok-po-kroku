@@ -4967,3 +4967,27 @@ exercise 63 read in full in WSL (read720.R, unk20.R).
   shrinks the denominator).
 - **Design doc:** the 90-minute plan rewritten to run from the trainer, with the material for
   the validation block.
+
+## D177 — Lecture 8 answers the questions the trainer leaves
+
+The author asked for the questions a student meets by clicking through 56-63, and then for
+all of them to be answered. Fourteen questions, each recomputed in WSL (scratchpad q14b.R,
+q14c.R, q14d.R, q64.R, q64b.R); the table is in the design doc, section 7a.
+
+- **New exercise 64, "Czy wynik mówi prawdę?"** (`sent-check`), the last of lecture 8. Seven
+  scenes, each one check a student can run in R: frequency of hits (1 404 plus, 806 minus,
+  though the lexicon is two-thirds minuses), senses ("rozwiązanie" plus in 3 senses of 6),
+  length (short speeches from -7.4 to 14.2), speakers (61 speeches, 46 people, two Bodnars),
+  a second lexicon (NRC, r = 0.57), the topic words (speech 7 from -3.1 to 1.8 without them).
+  The task counts the speeches positive in both lexicons, 46; since 46 is also the number of
+  speakers and of positive speeches without the topic words, the check wants both columns
+  in the code. The note sends the student to a hand-coded sample (lab 5).
+- **61:** scene 7 shows that the ranking of the debates moves along the decisions (Energia
+  first after the negation, last at the end). The header records the two-word negation
+  window (45 turned words instead of 16, KRS 2.29) and the order effect of the forms of
+  address (0.77 on the lemma step, 0.33 after the stop list). "ktoś" has 3 positive senses
+  of 5, not 3 of 3.
+- **59, 58:** headers record that only 216 of 641 "pan"/"pani" are vocative (dropping the
+  rest is harmless, no tone either way) and that verbal nouns get the verb's lemma.
+- **Design doc:** section 7a, the fourteen questions with answers and where each is shown;
+  the 90-minute plan gives 20 minutes to validation (63 scene 6 and 64).

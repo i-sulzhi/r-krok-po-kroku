@@ -20,6 +20,12 @@
  * The forms of address are the ten lemmas of the whole-day pipeline (D175), "izbo" among
  * them: udpipe lemmatises the vocative "Izbo" as "izbo" 96 times on that day and as "izba"
  * only 26 times. Only "pani" and "szanowny" carry a sign.
+ *
+ * D177: not every "pan" is an address. On the day udpipe tags 641 "pan" and "pani", and only
+ * 216 of them are vocative (74 "panie", 142 "pani"); the rest name a person ("pan minister
+ * chce", nominative 298). The filter by lemma drops both, and that is right here: neither
+ * carries tone, the plus of "pani" comes from plWordNet's senses (a lady, a teacher). Counting
+ * politeness itself would need the case, `feats` has it ("Case=Voc").
  */
 
 import { typedIn, oneCell } from './schema.js';

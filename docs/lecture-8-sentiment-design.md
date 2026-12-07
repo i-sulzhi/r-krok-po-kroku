@@ -239,19 +239,19 @@ Homework handed in as `.Rmd` and `.html`, like labs 2-4, on the lab 4 table.
 
 ## 7. The session, 90 minutes, run from the trainer (D176)
 
-The lecture can be given straight from exercises 56-63; each opens with its scenes on the
+The lecture can be given straight from exercises 56-64; each opens with its scenes on the
 projector, the sandbox for a question from the room, and the task for the students.
 
 | Minutes | Exercises | Part |
 |---|---|---|
 | 5 | 56, scene 1 | The question: what tone do the Sejm speeches have? A lexicon knows only lemmas |
 | 10 | 56 | From text to lemmas with udpipe; the contracted words and their NA rows |
-| 15 | 57-58 | A lexicon is a join; coverage 1 word in 15 by lemma, 1 in 38 by form |
+| 10 | 57-58 | A lexicon is a join; coverage 1 word in 15 by lemma, 1 in 38 by form |
 | 15 | 59-60 | Who is positive here: the forms of address, "nie", a list from the translator |
-| 15 | 61 | The decisions before counting, one column each; why 2.49 here and 1.3 in 59 |
-| 15 | 62-63 | The words behind the score on a plot; debates and speeches |
-| 10 | 63, scene 6 and the task | Validation: read the two extreme speeches (below) |
-| 5 | | The lesson of the lecture: a lexicon is a join plus decisions, checked by reading; lab 5 |
+| 15 | 61 | The decisions before counting, one column each; why 2.49 here and 1.3 in 59; the ranking moves |
+| 10 | 62-63 | The words behind the score on a plot; debates and speeches |
+| 20 | 63 scene 6, 64 | Validation: the extreme speeches (below), then does the score tell the truth |
+| 5 | | The lesson of the lecture: a lexicon is a join plus decisions, checked against something else; lab 5 |
 
 Exercise 62 shows the contributions before the decisions of 61 on purpose: it is the check
 that says which decisions a new corpus needs. In class it can also be shown before 61.
@@ -268,6 +268,29 @@ that says which decisions a new corpus needs. In class it can also be shown befo
 - **The question for the room:** what would a reader score these two speeches? What would a
   lexicon need to see what the reader sees? (A list of the corpus' own topic words to set
   aside, as with the forms of address; a check against a hand-coded sample in lab 5.)
+
+## 7a. Questions a student meets in the trainer, and their answers (D177)
+
+Fourteen questions that come from clicking through 56-63 rather than from reading the
+slides. Numbers from WSL (scratchpad q14b.R, q14c.R, q14d.R, q64.R, q64b.R), the pipeline of
+D175 on the day's 133 speeches. "64" means exercise 64, "Czy wynik mówi prawdę?".
+
+| # | Question (where it arises) | Answer | Where |
+|---|---|---|---|
+| 1 | The lexicon is two-thirds minuses; why are 48 of 61 speeches positive? (57, 63) | Frequency, not size: 1 404 plus hits against 806. 313 positive lemmas are hit 4.5 times each, 303 negative ones 2.7 times; the pluses are common words ("rozwiązanie" 68, "swój" 66, "zasada" 52) | 64, scenes 1-2 |
+| 2 | Why 1.3 in 59 and 2.5 in 61? (59, 61) | The stop list shrinks the denominator: each decision changes what a word is | 61, scene 6 |
+| 3 | Which debate is most positive, if the order changes? (61) | It depends on the decisions: Energia is first after the negation, last at the end. Differences of 0.1-0.4 are not a finding | 61, scene 7 |
+| 4 | Are short speeches too unstable? (63) | Yes: 45 speeches under 150 words run from -7.4 to 14.2 (sd 4.3), 16 longer ones from -3.5 to 5.8 (sd 2.8). One word in a 100-word speech is a whole point | 64, scene 4 |
+| 5 | Why drop "szanowny" and keep "niezawisłość"? (59, 63) | Without the five polar topic words 46 speeches stay positive instead of 48, so they do not make the overall tilt, but they make the extremes: speech 7 goes from -3.1 to 1.8, speech 20 from 14.2 to 7.1. Dropping them to fit an expectation is a forking path; reporting with and without is honest | 64, scene 7 |
+| 6 | Is the negation worth it? (61) | A two-word window turns 45 words, not 16; most new ones are right ("nie jest rzetelny"), some wrong ("nie szanować wyroku", "nikt"). KRS 2.49 to 2.29, the order of debates unchanged. One word is kept as the simpler rule | 61, header and note |
+| 7 | Why does "ktoś" have a plus? (61) | plWordNet scores senses: "ktoś" has 3 positive senses of 5 (an important person). Only 45% of the day's hits come from a lemma whose every sense has that sign; "rozwiązanie" has 3 of 6 | 64, scene 3 |
+| 8 | Does the order of decisions matter? (61) | Yes: the forms of address lower KRS by 0.77 on the lemma step and by 0.33 after the stop list, which already holds "pan" and "pani" | 61, header |
+| 9 | Do we drop "pani" that names a person? (59) | Yes, and it is harmless: of 641 "pan"/"pani" only 216 are vocative, but neither use carries tone. Politeness itself could be counted from `feats` ("Case=Voc") | 59, header |
+| 10 | How many lemma errors like "klimatyczć"? (58) | Outright errors are rare and unmarked; `anti_join()` and the frequent unpaired words find them. A systematic case is a convention: verbal nouns get the verb's lemma ("łamania" is "łamać") | 58, header and note |
+| 11 | Compared with what? (60, 63) | A second lexicon agrees only moderately: NRC against plWordNet, r = 0.57 over 61 speeches; NRC makes 56 positive. Agreement of two lexicons with the same bias is not validity; a hand-coded sample is (lab 5) | 64, scene 6, task, note |
+| 12 | What does the balance measure? (63) | Mostly the topic vocabulary and politeness: the insults of speech 20 are not in the lexicon ("nepotyzm" 4 times on the day, "kolesiostwo" and "czekista" once) | 63, 64 note |
+| 13 | Why is irony invisible? (all) | The lexicon scores words, not intent. The only "brawo" of the day is ironic and conditional ("Wtedy bym brawo bił, jakby pan mówił o demokracji") and has no sign anyway; "dziękować", 128 times, has none either | 64 note, here |
+| 14 | Speeches or speakers? (63) | 61 speeches by 46 people, ten speak more than once; two Bodnars (Izabela, speech 20, and the minister Adam, speech 48). A surname is not an id | 64, scene 5 |
 
 ## 8. Installation and hosting
 

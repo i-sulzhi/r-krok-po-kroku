@@ -8,6 +8,11 @@
  *
  * The price: the lemmatiser makes mistakes too. udpipe turned "klimatyczne" into
  * "klimatyczć" and "zwykli" into "zwyc", so "klimatyczny", which is in the lexicon, is lost.
+ * How often, on the whole day? Outright errors like these are rare and have no mark, so the
+ * way to find them is the one of the note: `anti_join()` and a look at the frequent words left
+ * without a pair. A systematic case is not an error but a convention of the model (D177): a
+ * verbal noun gets the verb's lemma ("łamania" is "łamać" 12 times, "przyjęciem" "przyjąć"),
+ * so the lexicon scores it as the verb.
  *
  * Sentences verbatim from the Sejm transcript of 2023-12-20; lemmas are udpipe's (model
  * polish-pdb-ud-2.5); scores are plWordNet-emo's (CC BY 4.0) by the sense-aware rule of

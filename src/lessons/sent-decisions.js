@@ -10,7 +10,7 @@
  *
  * Fragments verbatim from the Sejm transcript of 2023-12-20: Marcin Horała (scenes) and
  * Sebastian Kaleta (task), both in the KRS debate. Lemmas are udpipe's, lowered; polarities
- * plWordNet-emo's by the sense-aware rule of D172 (szanowny 2 positive of 2, ktoś 3 of 3,
+ * plWordNet-emo's by the sense-aware rule of D172 (szanowny 2 positive of 2, ktoś 3 of 5,
  * lubić 7 of 7, pani 2 of 4, praworządność positive; the other lemmas of both fragments have
  * no sign); stop words a slice of stopwords-iso, each checked. Whole-day balances from WSL
  * (scratchpad recalc3.R).
@@ -20,6 +20,19 @@
  * list. "nie" turns the next word over and then leaves the count, so it does not swell the
  * number of words (616 "nie" on the day, 16 turned words). The negation sees one word back:
  * it turns 16 words and misses 35 polar words two places after "nie" ("nie jest rzetelny").
+ *
+ * D177, the questions the trainer leaves (scratchpad q14c.R):
+ * - A window of two words turns 45 words instead of 16. Most of the new ones are right ("nie
+ *   jest rzetelny", "nie ma szansy"), some are wrong: "nie szanować wyroku" turns the minus of
+ *   "wyrok" into a plus, "nikt" and "nigdzie" are a double negation. The KRS balance moves from
+ *   2.49 to 2.29, budget 2.86 to 2.94; the order of the debates does not change. One word is
+ *   kept as the simpler rule, and the note says what it misses.
+ * - The order of decisions is a decision too. The forms of address taken off the lemma step
+ *   lower KRS by 0.77 (2.13 to 1.36); taken off after the stop list, by 0.33 (2.88 to 2.54),
+ *   because the list already holds "pan" and "pani". So scene 7 shows that the ranking of the
+ *   debates changes along the steps, not only the level.
+ * - "ktoś" has 3 positive senses of 5 in plWordNet-emo (a somebody, an important person);
+ *   the rule of D172 gives it a plus.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -148,6 +161,12 @@ export const sentDecisions = {
       code: 'kroki',
       pick: 'kroki',
       show: { col: 'KRS', noSum: true },
+    },
+    {
+      say: 'Ranking też zależy od decyzji: po „nie odwraca” Energia jest pierwsza, na końcu ostatnia.',
+      code: 'kroki',
+      pick: 'kroki',
+      show: { col: 'Energia', noSum: true },
     },
   ],
 
