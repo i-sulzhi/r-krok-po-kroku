@@ -1,7 +1,7 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Being built: exercise 65 is done (D179, section 11). A hybrid like lecture 6
+Being built: exercises 65-66 are done (D179-D180, section 11). A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
 (stop words, collocations, n-grams), and the student trains a model on the whole corpus
 at home in RStudio. Every number below was computed in WSL R 4.5.2 with topicmodels
@@ -359,4 +359,13 @@ mixture bars with gamma = (n + alpha) / (length + k·alpha), terms); exercise 65
 `topic-intro` on the six sentences of this section, with `temat` as stored in the setup.
 Tests check the picture's counts and gammas against R.
 
-**Next:** exercise 66, the document-term matrix with `pivot_wider()`.
+**Built (D180, 2026-12-08):** exercise 66 `topic-dtm`. It uses the six sentences of 65,
+not six whole speeches as section 4 planned: six speeches are hundreds of lemmas wide, the
+sentences give a 6 × 19 table that fits the screen. Share of zeros 91 / 114 = 0.798
+through `mean(unlist(dtm[, -1]) == 0)`; without `values_fill = 0` it is NA; 16 of 19
+lemmas in one sentence only. The whole day, recomputed (scratchpad dtm66b.R): 133 × 3 091
+= 411 103 cells, 10 430 non-zero, 97.46% zeros, 1 753 lemmas in one speech. The engine
+cannot compare a whole data frame (`dtm == 0`) or run `is.na()` on one, because R answers
+with a logical matrix; both now say to use `unlist()` (`err.cmpFrame`, `err.naFrame`).
+
+**Next:** exercise 67, the corpus stop list by document frequency.

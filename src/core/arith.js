@@ -13,7 +13,7 @@
  *   the missing one no longer matters.
  */
 
-import { NA, isNA, mkAtomic, mkLogical, isAtomic, isNull, rLength, getAttr, isFactor } from './rvalue.js';
+import { NA, isNA, mkAtomic, mkLogical, isAtomic, isNull, rLength, getAttr, isFactor, isDataFrame } from './rvalue.js';
 import { unifyTypes, coerceVector, RError, doubleToString } from './coerce.js';
 import { EV } from '../trace/events.js';
 import { t } from '../i18n/index.js';
@@ -183,6 +183,9 @@ function comparison(op, left, right, { trace = null, node = null } = {}) {
   // Comparing a factor uses its labels, not the integer codes behind them.
   if (isFactor(a)) a = factorToCharacter(a);
   if (isFactor(b)) b = factorToCharacter(b);
+  // R compares a whole data frame cell by cell into a logical matrix; the engine has no
+  // matrices, so it says how to get the same cells as one vector (D180).
+  if (isDataFrame(a) || isDataFrame(b)) throw new RError('err.cmpFrame', node, {});
   if (!isAtomic(a) && !isNull(a)) throw new RError('err.cmpBadKind', node, { kind: a.kind });
   if (!isAtomic(b) && !isNull(b)) throw new RError('err.cmpBadKind', node, { kind: b.kind });
 

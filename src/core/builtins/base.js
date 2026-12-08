@@ -283,9 +283,12 @@ export function registerBase(reg) {
   reg('as.character', conversion('character', 'as.character'));
   reg('as.logical', conversion('logical', 'as.logical'));
 
-  reg('is.na', ({ args }) => {
+  reg('is.na', ({ args, node }) => {
     const x = arg(args, 0) ?? R_NULL;
     if (isNull(x)) return mkLogical([]);
+    // R answers a data frame with a logical matrix of its cells; the engine has no
+    // matrices, so it says how to get the same cells as one vector (D180).
+    if (isDataFrame(x)) throw new RError('err.naFrame', node);
     if (isList(x)) return mkLogical(x.values.map((el) => isAtomic(el) && rLength(el) === 1 && isNA(el.values[0])));
     return mkLogical(x.values.map(isNA));
   });

@@ -71,6 +71,7 @@ import { sentPlotWords } from './sent-plot-words.js';
 import { sentSpeeches } from './sent-speeches.js';
 import { sentCheck } from './sent-check.js';
 import { topicIntro } from './topic-intro.js';
+import { topicDtm } from './topic-dtm.js';
 
 export const LESSONS = [
   vectors,
@@ -138,6 +139,7 @@ export const LESSONS = [
   sentSpeeches,
   sentCheck,
   topicIntro,
+  topicDtm,
 ];
 
 /**

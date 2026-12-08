@@ -159,6 +159,13 @@ for (const l of LESSONS) {
         if (!text) failures.push(`${where}: no caption`);
         if (RAW_KEY.test(text) || /\{[a-z0-9|]+\}|undefined|NaN|Infinity/.test(text)) failures.push(`${where}: caption shows "${text}"`);
         const toks = byClass(v.stage, 'wn-tok');
+        if (scene.picture.step === 'examples') {
+          // Real collocations before the counting (D181): every word of every pair drawn.
+          const want = (scene.picture.examples || []).reduce((s, x) => s + x.text.split(' ').length, 0);
+          if (!want || toks.length !== want) failures.push(`${where}: ${toks.length} words drawn, the examples hold ${want}`);
+          v.play();
+          return;
+        }
         if (toks.length !== d.n) failures.push(`${where}: ${toks.length} words drawn, the table has ${d.n}`);
         if (scene.picture.step !== 'windows') {
           const cells = byClass(v.stage, 'wn-cell');

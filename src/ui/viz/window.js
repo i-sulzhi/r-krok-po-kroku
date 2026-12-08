@@ -5,6 +5,7 @@
  * used to build the 2x2 table out of four sums in a data.frame, and its stage then
  * explained c() and data.frame() instead of the table. Here every word is a chip:
  *
+ *   examples real collocations of the transcript as chip pairs, before any counting
  *   windows  the words in order, each window around the centre word in its colour
  *            (the first green, the second blue, a word in both carries both)
  *   cells    the same chips fly into four cells: the word asked about or another,
@@ -22,7 +23,7 @@ import { RSession } from '../../core/session.js';
 import { getNames } from '../../core/rvalue.js';
 import { t } from '../../i18n/index.js';
 
-export const WINDOW_STEPS = ['windows', 'cells', 'o11', 'margins', 'e11'];
+export const WINDOW_STEPS = ['examples', 'windows', 'cells', 'o11', 'margins', 'e11'];
 
 const round1 = (x) => String(Math.round(x * 10) / 10);
 
@@ -46,7 +47,8 @@ export function windowData(setup, p) {
   const span = p.span ?? 2;
   const cores = words.map((w, i) => (w === p.center ? i : -1)).filter((i) => i >= 0);
   if (!cores.length) throw new Error(`the window picture's centre ${p.center} is not in ${p.words}`);
-  const tag = (k) => (k === 0 ? 'a' : 'b');
+  // Windows alternate green and blue, so neighbouring windows are told apart.
+  const tag = (k) => (k % 2 === 0 ? 'a' : 'b');
   const items = words.map((w, i) => {
     const core = cores.indexOf(i);
     const wins = flags[i] ? [...new Set(cores.map((c, k) => (Math.abs(c - i) <= span ? tag(k) : null)).filter(Boolean))] : [];
@@ -75,7 +77,8 @@ export function windowData(setup, p) {
 export function renderWindow(picture, setup) {
   const d = windowData(setup, picture);
   const step = picture.step;
-  const at = WINDOW_STEPS.indexOf(step);
+  // 'examples' comes before the counting; the other steps keep their old positions.
+  const at = WINDOW_STEPS.indexOf(step) - 1;
   // Window colours only while the windows explain where a chip goes; after that the
   // column says it, and the colours would be noise.
   const ringed = at <= 1;
@@ -91,11 +94,16 @@ export function renderWindow(picture, setup) {
   const chips = d.items.map(chip);
   let pic;
   let caption;
-  if (step === 'windows') {
+  if (step === 'examples') {
+    // Each collocation is a pair of chips held together, with how often it occurs.
+    pic = el('div.wn-line', (picture.examples || []).map((x) => el('span.wn-pair',
+      x.text.split(' ').map((w) => el('span.wn-tok.wn-a', w)), el('span.wn-times', `×${x.n}`))));
+    caption = t('wn.cap.examples');
+  } else if (step === 'windows') {
     pic = el('div.wn-line', chips);
     caption = d.both
       ? t('wn.cap.windowsBoth', { center: d.center, both: d.both })
-      : t('wn.cap.windows', { center: d.center });
+      : t('wn.cap.windows', { center: d.center, c1: d.c1, n: d.n });
   } else {
     // O11 is one cell; on the margins step row 1 (R1) is tinted and column 1 (C1)
     // framed, so the two sums are told apart where they cross.

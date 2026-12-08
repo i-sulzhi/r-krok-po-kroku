@@ -5036,3 +5036,46 @@ First piece of the plan in D178 (`docs/lecture-9-topics-design.md`, section 11).
   now ends with lecture 9; Polish plurals in the captions use `{n|one|few|many}`.
 
 Students see a new exercise 65 at the end of the list.
+
+## D180 — Exercise 66: the table of documents by words
+
+Second exercise of lecture 9 (plan: `docs/lecture-9-topics-design.md`, section 4, item 66).
+
+- **Exercise 66 "Tabela dokument × słowo"** (`topic-dtm`): `count(zdania, zdanie, lemat)`,
+  then `pivot_wider(names_from = lemat, values_from = n, values_fill = 0)`; the long table
+  holds only the non-zero cells (23 of 114); 80% of the cells are zeros; without
+  `values_fill = 0` the share is NA; 16 of 19 lemmas occur in one sentence only; the whole
+  day of 133 speeches is 97.5% zeros. Task: the share of zeros, 91 / 114. `cast_dtm()` is
+  named in the note, not run (D178, decision 4).
+- **Changed from the plan:** the six sentences of 65 instead of six whole speeches, so the
+  table fits on the screen (6 × 19 instead of hundreds of columns).
+- **Engine:** R compares a whole data frame (`dtm == 0`) and runs `is.na()` on one into a
+  logical matrix. The engine has no matrices; it used to refuse the comparison with a bare
+  "list" message and to answer `is.na(df)` with one FALSE per column, which is wrong. Both
+  now raise a message pointing to `unlist()` (`err.cmpFrame`, `err.naFrame`), which gives
+  the same cells as one vector and the same mean as R.
+
+Students see a new exercise 66 at the end of the list.
+
+## D181 — Exercise 54 rebuilt on "Trybunał Konstytucyjny"
+
+The author reported that students saw no sense in the hand example of exercise 54, "w" next
+to "krs", and asked to open with real collocations and to count on a pair that means
+something.
+
+- **Scene 1, new:** real collocations of the transcript of 2023-12-20 with how often each
+  pair occurs, all forms, lower case (WSL R, scratchpad pairs54.R): "trybunał
+  konstytucyjny" 60, "krajowa rada sądownictwa" 109, "wymiar sprawiedliwości" 43, "neo-krs"
+  33, "media publiczne" 26, "węgiel kamienny" 12. A new step `examples` of the window
+  picture draws them as chip pairs.
+- **The hand table:** four real sentences of that day (N = 33), a window of two words
+  either side of "trybunał" within the sentence (C1 = 9). "konstytucyjny": R1 3, O11 3,
+  E11 0.82, a collocation. The task asks E11 for "krs" (R1 2, O11 0, E11 0.55), a word of the
+  debate that does not stand next to "trybunał". The old scene of the windows as a line is
+  dropped; the rings on the table show them.
+- **Why E11 is R1 · C1 / N** is now said: the windows are 9 of 33 words, so a word placed
+  at random lands there in 9 cases of 33. The English names (observed, expected) are plain
+  text; the old `*observed*` showed its asterisks.
+- "w" as the frequent word that is not a collocation stays in exercise 55.
+
+Students see the new version of exercise 54.

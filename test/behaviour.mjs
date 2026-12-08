@@ -449,6 +449,17 @@ check('a failure inside the trainer becomes an error on screen, never a crash', 
   return null;
 });
 
+check('a whole data frame compared or tested for NA points to unlist() (D180)', () => {
+  const s = new RSession();
+  s.run('d <- data.frame(a = c(0, 1), b = c(NA, 0))');
+  for (const [code, key] of [['d == 0', 'err.cmpFrame'], ['0 < d', 'err.cmpFrame'], ['is.na(d)', 'err.naFrame']]) {
+    const r = s.run(code);
+    if (r.ok || r.error.key !== key || !r.error.message.includes('unlist')) return `${code}: ${r.ok ? 'ran' : r.error.key}`;
+  }
+  const v = s.run('mean(unlist(d) == 0)');
+  return v.ok ? null : `unlist() route failed: ${v.error.key}`;
+});
+
 check('a table of two variables is refused, not counted by the first one alone', () => {
   const code = 'a <- c("K", "M", "K")\nb <- c(1, 2, 1)\ntable(a, b)';
   const r = run(code);
