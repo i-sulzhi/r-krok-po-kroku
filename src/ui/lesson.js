@@ -25,6 +25,7 @@ import { renderMlIntro } from './viz/ml-intro.js';
 import { renderWindow } from './viz/window.js';
 import { renderRatio } from './viz/ratio.js';
 import { renderLexicon } from './viz/lexicon.js';
+import { renderTopics } from './viz/topics.js';
 import { highlightCode } from './codebox.js';
 import { renderPythonCompare } from './python.js';
 import { valuesEqual, withKeep } from '../lessons/schema.js';
@@ -218,10 +219,10 @@ export class LessonView {
       view.play();
       return el('div.ls-step', el('p.ls-say', { html: markup(scene.say) }), view.left);
     }
-    if (['window', 'ratio', 'lexicon'].includes(scene.picture.kind)) {
+    if (['window', 'ratio', 'lexicon', 'topics'].includes(scene.picture.kind)) {
       // A collocation's window and its 2x2 table (D157), observed against expected (D158):
       // diagrams, no code.
-      const render = { window: renderWindow, ratio: renderRatio, lexicon: renderLexicon }[scene.picture.kind];
+      const render = { window: renderWindow, ratio: renderRatio, lexicon: renderLexicon, topics: renderTopics }[scene.picture.kind];
       const view = render(scene.picture, this.lesson.setup);
       this.picture = view;
       this.opts.stage?.node(view.stage);

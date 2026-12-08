@@ -70,6 +70,7 @@ import { sentDecisions } from './sent-decisions.js';
 import { sentPlotWords } from './sent-plot-words.js';
 import { sentSpeeches } from './sent-speeches.js';
 import { sentCheck } from './sent-check.js';
+import { topicIntro } from './topic-intro.js';
 
 export const LESSONS = [
   vectors,
@@ -136,6 +137,7 @@ export const LESSONS = [
   sentPlotWords,
   sentSpeeches,
   sentCheck,
+  topicIntro,
 ];
 
 /**

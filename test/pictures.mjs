@@ -13,6 +13,7 @@ import { renderMlIntro } from '../src/ui/viz/ml-intro.js';
 import { renderWindow, windowData } from '../src/ui/viz/window.js';
 import { renderRatio, ratioData } from '../src/ui/viz/ratio.js';
 import { renderLexicon, lexiconData } from '../src/ui/viz/lexicon.js';
+import { renderTopics, topicsData } from '../src/ui/viz/topics.js';
 import { installDom } from './dom-shim.mjs';
 installDom();
 
@@ -185,6 +186,25 @@ for (const l of LESSONS) {
         if (toks.length !== d.n) failures.push(`${where}: ${toks.length} words drawn, the table has ${d.n}`);
         const none = byClass(v.stage, 'lx-none').length;
         if (none !== d.n - d.k) failures.push(`${where}: ${none} words drawn as NA, ${d.n - d.k} are not in the lexicon`);
+        v.play();
+      } catch (e) {
+        failures.push(`${where}: threw ${e.message}`);
+      }
+      return;
+    }
+    // What a topic model is (D179): every word drawn once, each sentence with one bar.
+    if (scene.picture.kind === 'topics') {
+      try {
+        surveys++;
+        const v = renderTopics(scene.picture, l.setup);
+        const d = topicsData(l.setup, scene.picture);
+        const text = captionOf(v);
+        if (!text) failures.push(`${where}: no caption`);
+        if (RAW_KEY.test(text) || /\{[a-z0-9|]+\}|undefined|NaN|Infinity/.test(text)) failures.push(`${where}: caption shows "${text}"`);
+        const step = scene.picture.step;
+        if ((step === 'docs' || step === 'words') && byClass(v.stage, 'tp-tok').length !== d.n) failures.push(`${where}: ${byClass(v.stage, 'tp-tok').length} words drawn, the table has ${d.n}`);
+        if (step === 'topics' && byClass(v.stage, 'tp-tok').length !== d.lists.reduce((a, l2) => a + l2.length, 0)) failures.push(`${where}: the topic lists do not hold every distinct word once per topic`);
+        if (step === 'mix' && byClass(v.stage, 'tp-mix-row').length !== d.sentences.length) failures.push(`${where}: ${byClass(v.stage, 'tp-mix-row').length} bars for ${d.sentences.length} sentences`);
         v.play();
       } catch (e) {
         failures.push(`${where}: threw ${e.message}`);

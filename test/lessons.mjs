@@ -22,6 +22,7 @@ import { surveyData, PICTURE_KINDS } from '../src/ui/viz/survey.js';
 import { windowData, WINDOW_STEPS } from '../src/ui/viz/window.js';
 import { ratioData, RATIO_STEPS } from '../src/ui/viz/ratio.js';
 import { lexiconData, LEXICON_STEPS } from '../src/ui/viz/lexicon.js';
+import { topicsData, TOPIC_STEPS } from '../src/ui/viz/topics.js';
 import { verbStages } from '../src/ui/viz/before-after.js';
 import { numbersMatch } from './numbers.mjs';
 
@@ -200,6 +201,13 @@ const FACTS = {
     ['Mowa 20 to', 'p <- glosy$n[glosy$wydzwiek == "plus"]; m <- glosy$n[glosy$wydzwiek == "minus"]; s <- glosy$slowa[glosy$wydzwiek == "plus"]; which.max((p - m) / s)', 20],
     ['„wyrok” 12 razy', 'slowa7$ile[slowa7$lemat == "wyrok"]', 12],
     ['na 100 słów', '100', 100]],
+  'topic-intro': [['sześć prawdziwych zdań', 'length(unique(zdania$zdanie))', 6],
+    ['tu **k = 2**', 'max(zdania$temat)', 2],
+    ['w 43%', 'round(100 * (sum(zdania$zdanie == 1 & zdania$temat == 1) + 1) / (sum(zdania$zdanie == 1) + 2))', 43],
+    ['Zdanie 1', '1', 1],
+    ['14 słów z 24', 'sum(zdania$temat == 1)', 14],
+    ['z 24', 'nrow(zdania)', 24],
+    ['laboratorium 6', '6', 6]],
   'sent-check': [['trafiają **1404** razy', 'trafienia$razy[trafienia$znak == "plus"]', 1404],
     ['minusy 806', 'trafienia$razy[trafienia$znak == "minus"]', 806],
     ['średnio **4.5** razy', 'round(trafienia$razy[1] / trafienia$lematy[1], 1)', 4.5],
@@ -438,6 +446,23 @@ for (const lesson of LESSONS) {
           if (!r.ok || Number(r.value.values[0]) !== d.k) return `scene ${i + 1}: the lexicon picture knows ${d.k} words, inner_join keeps ${r.ok ? r.value.values[0] : 'an error'}`;
           const tot = live(lesson, `sum(inner_join(${p.words}, ${p.lexicon}, by = "${p.by}")$${p.score})`);
           if (Number(tot.value.values[0]) !== d.total) return `scene ${i + 1}: the lexicon picture sums to ${d.total}, R to ${tot.value.values[0]}`;
+          continue;
+        }
+        // What a topic model is (D179): the counts and shares drawn must be R's on the same table.
+        if (p.kind === 'topics') {
+          if (!TOPIC_STEPS.includes(p.step)) return `scene ${i + 1}: unknown topics step ${p.step}`;
+          if (p.step === 'terms' && !(p.terms || []).every((x) => x.name && x.say)) return `scene ${i + 1}: a term needs a name and a sentence`;
+          let d;
+          try { d = topicsData(lesson.setup, p); } catch (e) { return `scene ${i + 1}: ${e.message}`; }
+          const tab = `${p.words}`;
+          const r = (code) => { const x = live(lesson, code); return x.ok ? x.value.values.map(Number) : []; };
+          const n1 = r(`sum(${tab}$${p.topic} == 1)`)[0];
+          if (d.sentences.reduce((a, s) => a + s.counts[0], 0) !== n1) return `scene ${i + 1}: the topics picture puts a different number of words in topic 1 than R (${n1})`;
+          const a = p.alpha ?? 1;
+          const g = d.sentences.map((s) => r(`(sum(${tab}$${p.doc} == "${s.doc}" & ${tab}$${p.topic} == 1) + ${a}) / (sum(${tab}$${p.doc} == "${s.doc}") + ${d.k} * ${a})`)[0]);
+          if (g.length !== d.sentences.length) return `scene ${i + 1}: R gives ${g.length} shares, the picture ${d.sentences.length}`;
+          const bad = d.sentences.findIndex((s, k) => Math.abs(s.gamma[0] - g[k]) > 1e-9);
+          if (bad >= 0) return `scene ${i + 1}: the topics picture draws gamma ${d.sentences[bad].gamma[0]} for sentence ${d.sentences[bad].doc}, R gives ${g[bad]}`;
           continue;
         }
         // Observed against expected (D158): the ratios drawn must be R's.
@@ -1174,12 +1199,12 @@ for (const lesson of LESSONS.filter((l) => l.play?.python)) {
 
 // D33, D34, D45, D91, D110: lecture 1 is everything before dplyr, lecture 2 the verbs, lecture 3
 // the quick analyses, lecture 4 the plots, lecture 5 the linear models, lecture 6 prediction,
-// lecture 7 text from the web, lecture 8 sentiment.
+// lecture 7 text from the web, lecture 8 sentiment, lecture 9 topics.
 check('the contents list splits into lectures, in walking order', () => {
   const lectures = lessonsByLecture();
   const ids = (modules) => modules.flatMap(([, lessons]) => lessons.map((l) => l.id));
-  if (lectures.map(([n]) => n).join() !== '1,2,3,4,5,6,7,8') return `lectures: ${lectures.map(([n]) => n).join()}`;
-  const [first, second, third, fourth, fifth, sixth, seventh, eighth] = lectures.map(([, modules]) => ids(modules));
+  if (lectures.map(([n]) => n).join() !== '1,2,3,4,5,6,7,8,9') return `lectures: ${lectures.map(([n]) => n).join()}`;
+  const [first, second, third, fourth, fifth, sixth, seventh, eighth, ninth] = lectures.map(([, modules]) => ids(modules));
   if (first.length !== 10 || second[0] !== 'filtering') return `lecture 1 has ${first.length}, lecture 2 starts with ${second[0]}`;
   if (second.length !== 7 || third[0] !== 'recoding') return `lecture 2 has ${second.length}, lecture 3 starts with ${third[0]}`;
   if (LESSONS.some((l) => (l.module === 7) !== (l.lecture === 2))) return 'a dplyr exercise outside lecture 2, or the reverse';
@@ -1196,7 +1221,10 @@ check('the contents list splits into lectures, in walking order', () => {
   // Lecture 8 is sentiment (module 14, D159).
   if (eighth[0] !== 'sent-udpipe') return `lecture 8 starts with ${eighth[0]}`;
   if (LESSONS.some((l) => (l.module === 14) !== (l.lecture === 8))) return 'a sentiment exercise outside lecture 8, or the reverse';
-  const flat = [...first, ...second, ...third, ...fourth, ...fifth, ...sixth, ...seventh, ...eighth].join();
+  // Lecture 9 is topic modelling (module 15, D178).
+  if (ninth[0] !== 'topic-intro') return `lecture 9 starts with ${ninth[0]}`;
+  if (LESSONS.some((l) => (l.module === 15) !== (l.lecture === 9))) return 'a topics exercise outside lecture 9, or the reverse';
+  const flat = [...first, ...second, ...third, ...fourth, ...fifth, ...sixth, ...seventh, ...eighth, ...ninth].join();
   return flat === LESSONS.map((l) => l.id).join() ? null : `menu order differs from walking order: ${flat}`;
 });
 

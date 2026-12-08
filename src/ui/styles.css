@@ -2013,3 +2013,26 @@ button.gl-anat:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--
 .lx-minus .lx-score { color: var(--lx-minus); }
 .lx-none { opacity: .6; border-style: dashed; }
 .lx-none .lx-score { color: var(--ink-faint); font-weight: 500; }
+
+/* The topics picture (D179): words coloured by topic, topic word lists, sentence mixtures. */
+.tp-stage { --tp1: var(--tk-fn); --tp2: var(--accent); }
+.tp-docs, .tp-mix { display: grid; gap: 8px; }
+.tp-doc, .tp-mix-row { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; align-items: center; }
+.tp-doc-name { font-size: 12px; color: var(--ink-soft); }
+.tp-doc-words, .tp-list-body { display: flex; flex-wrap: wrap; gap: 6px; }
+.tp-tok {
+  display: inline-flex; gap: 4px; align-items: baseline; padding: 3px 7px; border-radius: 6px;
+  border: 1px solid var(--line-strong); background: var(--bg-panel); font: 500 13px var(--mono); color: var(--ink);
+}
+.tp-tok.tp-t1 { border-color: var(--tp1); background: color-mix(in srgb, var(--tp1) 14%, var(--bg-panel)); }
+.tp-tok.tp-t2 { border-color: var(--tp2); background: color-mix(in srgb, var(--tp2) 14%, var(--bg-panel)); }
+.tp-n { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+.tp-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.tp-list { border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px; }
+.tp-list-head { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+.tp-list-head.tp-t1 { color: var(--tp1); }
+.tp-list-head.tp-t2 { color: var(--tp2); }
+.tp-bar { display: flex; height: 22px; border-radius: 5px; overflow: hidden; border: 1px solid var(--line-strong); }
+.tp-seg { display: flex; align-items: center; justify-content: center; font: 600 11px var(--mono); color: var(--accent-ink); white-space: nowrap; overflow: hidden; }
+.tp-seg.tp-t1 { background: var(--tp1); }
+.tp-seg.tp-t2 { background: var(--tp2); }

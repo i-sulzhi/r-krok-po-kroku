@@ -211,6 +211,7 @@ export const pl = {
   'unsup.install': 'Instalowanie pakietów nie jest w trenażerze potrzebne',
   'unsup.packages': 'Nie trzeba dołączać pakietów: wszystko, co jest w trenażerze, jest już dostępne',
   'unsup.caret': 'To funkcja pakietu caret, a caret działa w RStudio, nie w trenażerze. Tutaj liczysz to samo krok po kroku: podział, błąd w minutach, sprawdzian na pięciu częściach',
+  'unsup.topicmodels': 'To funkcja pakietu topicmodels albo tidytext, a model tematów trenujesz w RStudio, w laboratorium 6. Tutaj liczysz to, co robi w środku: tabelę dokument × słowo, jeden krok losowania, beta i gamma',
   'unsup.plot': 'plot() z bazowego R tu nie działa. Wykresy rysuje ggplot(), w wykładzie 4',
   'unsup.ggMissing': 'W ggplot2 jest, w trenażerze jeszcze nie. Tutaj są geom_col(), geom_bar(), geom_text(), geom_histogram(), geom_boxplot(), geom_point(), geom_line(), geom_smooth(method = "lm") i facet_wrap()',
   'unsup.ggScale': 'Jest w ggplot2, w RStudio zadziała. Osie i kolory zostają tu domyślne',

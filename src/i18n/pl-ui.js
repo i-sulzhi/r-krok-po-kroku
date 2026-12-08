@@ -648,6 +648,13 @@ export const plUI = {
   'lx.known': 'W słowniku: {k}',
   'lx.unknown': 'Poza słownikiem, NA: {m}',
   'lx.cap.join': 'Tylko {k} z {n|słowa|słów|słów} ma ocenę w słowniku. Pozostałe {m} nie dostaje żadnej, czyli NA.',
+  'tp.doc': 'zdanie {d}',
+  'tp.topic': 'Temat {j}',
+  'tp.cap.docs': 'Model dostaje {docs|zdanie|zdania|zdań}: {n|słowo|słowa|słów}, {v} różnych. Nie wie, z której debaty jest zdanie.',
+  'tp.cap.words': 'Każde słowo ma jeden z {k|tematu|tematów|tematów}. Do tematu 1 trafiło {n1} z {n|słowa|słów|słów}. Liczbę tematów, k = {k}, podaliśmy my.',
+  'tp.cap.topics': 'W temacie 1 najczęściej jest „{w1}” (×{n1}), w temacie 2 „{w2}” (×{n2}). Nazwę tematom daje badacz.',
+  'tp.cap.mix': 'Zdanie {d} to {g1} tematu 1 i {g2} tematu 2. Zdanie jest mieszanką tematów.',
+  'tp.cap.terms': 'Te słowa wrócą w ćwiczeniach i w laboratorium 6.',
   'rt.expected': 'E11, przypadek',
   'rt.cap.expected': 'Przy „{word}” obie belki są prawie równe: stoi {o|raz|razy|razy}, a przypadek dałby {e}.',
   'rt.cap.ratio': 'Wiersze ułożone po ilorazie. „{first}” ma {r}, a częste „{freq}” tylko {rf}.',
@@ -714,6 +721,7 @@ export const plUI = {
   'lecture.6': 'Wykład 6. Prognoza i caret',
   'lecture.7': 'Wykład 7. Tekst z internetu',
   'lecture.8': 'Wykład 8. Wydźwięk tekstu',
+  'lecture.9': 'Wykład 9. Tematy w tekście',
 
   // --- curriculum modules ---
   'module.1': 'Jak myśli R',
@@ -730,6 +738,7 @@ export const plUI = {
   'module.12': 'Prognoza dla nowych ludzi',
   'module.13': 'Od tekstu do słów',
   'module.14': 'Wydźwięk',
+  'module.15': 'Tematy',
 
   // --- the glossary panel ("Ściąga"): pieces of R found in the code on screen ---
   'gl.title': 'Ściąga',

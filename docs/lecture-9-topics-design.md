@@ -1,7 +1,7 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Nothing is built. A hybrid like lecture 6
+Being built: exercise 65 is done (D179, section 11). A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
 (stop words, collocations, n-grams), and the student trains a model on the whole corpus
 at home in RStudio. Every number below was computed in WSL R 4.5.2 with topicmodels
@@ -325,3 +325,38 @@ and udpipe 0.8.16 are already in use (lab 4, lecture 8).
 4. Exercises 65-72 one by one, each walked in the browser as a student.
 5. Lab 6: starter, key, numbers recomputed on the starter's exact preparation.
 6. A student, expert and lecturer read of the whole lecture, as D176 did for lecture 8.
+
+## 11. Build notes (2026-12-07)
+
+**Toy corpus for 70, chosen** (scratchpad toy2.R, toy3.R): six real sentences, nouns and
+adjectives as udpipe's lemmas. KRS: "sędzia mandat demokratyczny kolejny sędzia" (speech
+doc 37), "niezawisły niezależny sąd sędzia czas" (94), "krajowy rada sądownictwo" (53).
+Coal: "polski górnictwo ustawa" (8), "katastrofa polski górnictwo" (20), "pomoc polski
+spółka wydobywczy sytuacja" (6; udpipe gave the lemma "pomocy", corrected by hand). 24
+tokens, 19 words. Of 100 combinations of candidate sentences this one is the only set that
+LDA (k = 2, Gibbs, alpha = 1, delta = 0.1) splits into the two debates under all of seeds
+2026, 7 and 1. Seed 2026: topic 1 "polski górnictwo" (beta 0.195, 0.132), topic 2 "sędzia"
+(0.261); gamma of the coal sentences 0.80-0.86 on topic 1, of k40 0.86 on topic 2, while
+k9 (0.43/0.57) and k21 (0.40/0.60) stay mixed.
+
+**The hand step** uses the model's final word assignments (`m@wordassignments`) as the
+current state. Example for "ustawa" in "polski górnictwo ustawa": without the token, topic
+1 has 2 tokens of the sentence, 0 uses of "ustawa", 13 tokens; topic 2 has 0, 0, 10. With
+alpha 1, delta 0.1, V 19: (2+1)(0+0.1)/(13+1.9) = 0.0201 and (0+1)(0+0.1)/(10+1.9) =
+0.0084, so 0.71 and 0.29: a word the topics have never seen is placed by its sentence
+alone. "sędzia" in k40 gives 0.99 for topic 2. `set.seed(2026); runif(1)` is 0.6987, which
+draws topic 1 for "ustawa" (0.6987 < 0.7055).
+
+**Simplification of section 5:** the stored results of 71-72 can be data frames in the
+setup ("policzone w RStudio"), as lecture 8 did with `kroki` and `glosy`; no stored `LDA`
+objects. The engine then needs only the topicmodels names answering with one message (as
+caret's do) and the two new pictures (65, 70).
+
+**Built (D179, 2026-12-08):** the `unsup.topicmodels` message (`LDA`, `CTM`, `cast_dtm`,
+`DocumentTermMatrix`, `perplexity`, `posterior`, `terms`, `topics`, `tidy`); the `topics`
+picture (`src/ui/viz/topics.js`: sentences, words coloured by topic, the topic lists, the
+mixture bars with gamma = (n + alpha) / (length + k·alpha), terms); exercise 65
+`topic-intro` on the six sentences of this section, with `temat` as stored in the setup.
+Tests check the picture's counts and gammas against R.
+
+**Next:** exercise 66, the document-term matrix with `pivot_wider()`.

@@ -72,6 +72,17 @@ const KNOWN_UNSUPPORTED = {
   'confusionMatrix': 'unsup.caret',
   'preProcess': 'unsup.caret',
   'varImp': 'unsup.caret',
+  // topicmodels and its tidytext helpers run in RStudio only (lecture 9, lab 6, D178): the
+  // trainer shows the document-term table, one step of the sampler, beta and gamma.
+  'LDA': 'unsup.topicmodels',
+  'CTM': 'unsup.topicmodels',
+  'cast_dtm': 'unsup.topicmodels',
+  'DocumentTermMatrix': 'unsup.topicmodels',
+  'perplexity': 'unsup.topicmodels',
+  'posterior': 'unsup.topicmodels',
+  'terms': 'unsup.topicmodels',
+  'topics': 'unsup.topicmodels',
+  'tidy': 'unsup.topicmodels',
 };
 
 export function makeBaseEnv() {

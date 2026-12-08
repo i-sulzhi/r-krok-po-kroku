@@ -5015,3 +5015,24 @@ Plan: `docs/lecture-9-topics-design.md`. topicmodels 0.2.17 was built in WSL (af
   Gibbs step; topicmodels only, no stm; only `pivot_wider()` on the site; eight exercises.
 
 Nothing is built; nothing changes for students.
+
+## D179 — Lecture 9 begins: exercise 65 and the topics picture
+
+First piece of the plan in D178 (`docs/lecture-9-topics-design.md`, section 11).
+
+- **Engine:** `LDA`, `CTM`, `cast_dtm`, `DocumentTermMatrix`, `perplexity`, `posterior`,
+  `terms`, `topics` and `tidy` answer with one message, `unsup.topicmodels`: the model is
+  trained in RStudio in lab 6, and the site counts what it does inside.
+- **New picture kind `topics`** (`src/ui/viz/topics.js`), steps docs, words, topics, mix,
+  terms: the sentences as the model gets them, each word coloured by its topic, the word
+  lists of each topic, and each sentence as a bar of its topic shares, gamma =
+  (n + alpha) / (length + k·alpha). Segment text uses `--accent-ink`, so it stays readable
+  on the light dark-mode colours.
+- **Exercise 65 "Czym jest model tematów?"** (module 15 "Tematy", lecture 9): six real
+  sentences, three from the KRS debate and three from the coal debate, k = 2, topics from
+  LDA (Gibbs, alpha = 1, seed 2026) stored as the column `temat`. Task: words in topic 1
+  (14 of 24).
+- **Tests:** the picture's topic counts and gammas are checked against R; the lecture order
+  now ends with lecture 9; Polish plurals in the captions use `{n|one|few|many}`.
+
+Students see a new exercise 65 at the end of the list.

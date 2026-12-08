@@ -439,6 +439,7 @@ of exercise 21 in D70 by D74).
 | D176 | Lecture 8 read as a student, an expert and a lecturer: the extreme speeches of 63 read (topic words, not length), the opening question and the closing lesson, join and shift syntax explained, the 90-minute plan from the trainer | fc719ad |
 | D177 | Lecture 8 answers the questions the trainer leaves: new exercise 64 "Czy wynik mówi prawdę?" (frequency, senses, length, speakers, NRC, topic words), the ranking moving in 61, design doc 7a | a979532 |
 | D178 | Lecture 9 planned: topic modelling as a hybrid, exercises 65-72 on the site, lab 6 at home with topicmodels on the 133 speeches; plan in docs/lecture-9-topics-design.md | 774c04c |
+| D179 | Lecture 9 begins: exercise 65 "Czym jest model tematów?" (six real sentences, k = 2, topics and mixtures), the new `topics` picture, the topicmodels functions answer with one message | (pending) |
 
 ## 5. State on 2026-10-26
 
