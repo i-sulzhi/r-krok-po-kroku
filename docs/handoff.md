@@ -440,8 +440,8 @@ of exercise 21 in D70 by D74).
 | D177 | Lecture 8 answers the questions the trainer leaves: new exercise 64 "Czy wynik mówi prawdę?" (frequency, senses, length, speakers, NRC, topic words), the ranking moving in 61, design doc 7a | a979532 |
 | D178 | Lecture 9 planned: topic modelling as a hybrid, exercises 65-72 on the site, lab 6 at home with topicmodels on the 133 speeches; plan in docs/lecture-9-topics-design.md | 774c04c |
 | D179 | Lecture 9 begins: exercise 65 "Czym jest model tematów?" (six real sentences, k = 2, topics and mixtures), the new `topics` picture, the topicmodels functions answer with one message | 5779589 |
-| D180 | Exercise 66 "Tabela dokument × słowo": `count()` and `pivot_wider(values_fill = 0)` on the six sentences, 80% zeros (97.5% on the whole day), the NA trap; comparing a whole data frame or `is.na()` on one points to `unlist()` | (pending) |
-| D181 | Exercise 54 rebuilt: opens with real collocations of the day, counts O11 and E11 for "trybunał konstytucyjny" on four real sentences, the task asks E11 for "krs"; why E11 = R1 · C1 / N is said | (pending) |
+| D180 | Exercise 66 "Tabela dokument × słowo": `count()` and `pivot_wider(values_fill = 0)` on the six sentences, 80% zeros (97.5% on the whole day), the NA trap; comparing a whole data frame or `is.na()` on one points to `unlist()` | 0c5070e |
+| D181 | Exercise 54 rebuilt: opens with real collocations of the day, counts O11 and E11 for "trybunał konstytucyjny" on four real sentences, the task asks E11 for "krs"; why E11 = R1 · C1 / N is said | 0c5070e |
 
 ## 5. State on 2026-10-26
 
