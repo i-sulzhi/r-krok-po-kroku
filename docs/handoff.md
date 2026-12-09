@@ -442,7 +442,7 @@ of exercise 21 in D70 by D74).
 | D179 | Lecture 9 begins: exercise 65 "Czym jest model tematów?" (six real sentences, k = 2, topics and mixtures), the new `topics` picture, the topicmodels functions answer with one message | 5779589 |
 | D180 | Exercise 66 "Tabela dokument × słowo": `count()` and `pivot_wider(values_fill = 0)` on the six sentences, 80% zeros (97.5% on the whole day), the NA trap; comparing a whole data frame or `is.na()` on one points to `unlist()` | 0c5070e |
 | D181 | Exercise 54 rebuilt: opens with real collocations of the day, counts O11 and E11 for "trybunał konstytucyjny" on four real sentences, the task asks E11 for "krs"; why E11 = R1 · C1 / N is said | 0c5070e |
-| D182 | Exercise 56 "Kolokacje z pakietu": quanteda `tokens_keep(window =)` around "krs" and `textstat_keyness()`, stored real output for 18 settings (split_hyphens × window 2/5/10 × lr/chi2/pmi); later exercises move up by one | (pending) |
+| D182 | Exercise 56 "Kolokacje z pakietu": quanteda `tokens_keep(window =)` around "krs" and `textstat_keyness()`, stored real output for 18 settings (split_hyphens × window 2/5/10 × lr/chi2/pmi); later exercises move up by one | 2ebad42 |
 
 ## 5. State on 2026-10-26
 
