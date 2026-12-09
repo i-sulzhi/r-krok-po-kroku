@@ -28,6 +28,8 @@ const PACKAGES = {
     'scale_colour_manual', 'scale_color_manual', 'xlim', 'ylim', 'scale_x_discrete', 'scale_y_discrete', 'ggsave', 'after_stat',
     'element_text', 'element_blank', 'element_line', 'element_rect', 'geom_violin'],
   udpipe: ['udpipe'],
+  quanteda: ['tokens', 'tokens_tolower', 'tokens_keep', 'tokens_remove', 'dfm', 'ndoc'],
+  'quanteda.textstats': ['textstat_keyness'],
   forcats: ['fct_reorder', 'fct_infreq', 'fct_rev', 'fct_inorder', 'fct_relevel'],
 };
 

@@ -20,6 +20,7 @@ import { registerModels } from './models.js';
 import { registerDistributions } from './distributions.js';
 import { registerRandom } from './random.js';
 import { registerUdpipe } from './udpipe.js';
+import { registerQuanteda } from './quanteda.js';
 import { ReturnSignal } from '../eval.js';
 import { t } from '../../i18n/index.js';
 
@@ -100,6 +101,7 @@ export function makeBaseEnv() {
   registerDistributions(reg, { arg, namedArg, asFlag });
   registerRandom(reg);
   registerUdpipe(reg);
+  registerQuanteda(reg);
 
   // T and F are ordinary variables holding TRUE and FALSE in R, and many tutorials
   // write `na.rm = T`: without them the trainer would call valid R an error.

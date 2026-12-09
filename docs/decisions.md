@@ -5079,3 +5079,30 @@ something.
 - "w" as the frequent word that is not a collocation stays in exercise 55.
 
 Students see the new version of exercise 54.
+## D182 — Exercise 56: collocations from quanteda, with window and parameters
+
+The author asked for an exercise that counts collocations "out of the box" with a package
+and lets students set the window and the other parameters. It is placed after exercise 55
+in lecture 7; every later exercise moves up by one (lecture 9 now starts at 66).
+
+- **Package:** quanteda with quanteda.textstats. The recipe: `tokens()` without punctuation,
+  lower case, `tokens_keep(..., window = k)` around "krs" with "krs" itself removed, the rest
+  of the text as reference, `rbind(dfm(w_oknie), dfm(poza))`, then `textstat_keyness()` with
+  the first 133 documents as target. `c()` of two tokens objects fails in quanteda on
+  duplicated document names, hence `rbind()` of the two dfm.
+- **Stubs with stored output:** the transcript is not published, so `mowy$tekst` on the page
+  holds labels ("mowa 1" ... "mowa 133") and `tokens()` refuses anything else. The page
+  stores the first 60 rows of the real result for 18 settings: `split_hyphens` TRUE/FALSE ×
+  window 2/5/10 × measure "lr"/"chi2"/"pmi" (`src/core/builtins/quanteda-data.js`, made in
+  WSL R from scratchpad q56b.R). Any other recipe gets a message saying what the page can
+  do and that the full run belongs in RStudio, as with udpipe (D173).
+- **What the scenes show:** at window 5 "neo" tops G2 (218.7), followed by "u" and "ie", the
+  endings of "KRS-u" and "KRS-ie"; with `split_hyphens = FALSE` "neo-krs" stays one word and
+  "wyboru" is on top; window 10 lifts the topic of the debate ("sędziów", "sądu",
+  "konstytucji"); "pmi" puts words seen 3 times or once on top. The task: window 10, how
+  often "sędziów" stands in the windows (20).
+- **Install on Linux:** quanteda needs proxyC, which needs a recent RcppArmadillo, which
+  needs `liblapack-dev libblas-dev gfortran`. Lab machines need quanteda and
+  quanteda.textstats too.
+
+Students see a new exercise 56; the exercises after it are renumbered.

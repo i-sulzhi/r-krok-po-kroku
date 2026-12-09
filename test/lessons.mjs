@@ -255,6 +255,12 @@ const FACTS = {
     ['wiersz NA', 'a <- udpipe(tekst3, "polish-pdb"); sum(is.na(a[a$upos != "PUNCT", ]$token))', 1]],
   'sent-join': [['**3** słowa', 'sum(slowa$lemat %in% slownik$lemat)', 3], ['**−1**', 'sum(inner_join(slowa, slownik, by = "lemat")$wydzwiek)', -1], ['Tu 10 z', 'nrow(slownik)', 10], ['słowa z 13', 'nrow(slowa)', 13],
     ['tylko 3 słowa', 'sum(slowa$lemat %in% slownik$lemat)', 3]],
+  'txt-quanteda': [['tnie 133 mowy', 'nrow(mowy)', 133],
+    ['okna pięciu słów', '5', 5],
+    ['padły 3 razy albo raz', 'max(textstat_keyness(rbind(dfm(tokens_remove(tokens_keep(tokens_tolower(tokens(mowy$tekst, remove_punct = TRUE, split_hyphens = TRUE)), "krs", window = 5), "krs")), dfm(tokens_remove(tokens_tolower(tokens(mowy$tekst, remove_punct = TRUE, split_hyphens = TRUE)), "krs", window = 5))), target = 1:133, measure = "pmi")$n_target[1:8])', 3],
+    ['Okno 10 słów', '10', 10],
+    ['stoi tam 20 razy', 'k <- textstat_keyness(rbind(dfm(tokens_remove(tokens_keep(tokens_tolower(tokens(mowy$tekst, remove_punct = TRUE, split_hyphens = TRUE)), "krs", window = 10), "krs")), dfm(tokens_remove(tokens_tolower(tokens(mowy$tekst, remove_punct = TRUE, split_hyphens = TRUE)), "krs", window = 10))), target = 1:133, measure = "lr"); k$n_target[k$feature == "sędziów"]', 20],
+    ['60 pierwszych wierszy', '60', 60]],
   'txt-pairs': [['„w” (45 razy)', 'max(sasiedzi$O11)', 45], ['N = 40 508', 'N', 40508], ['C1 = 1 182', 'C1', 1182],
     ['aż 45 razy', 'max(sasiedzi$O11)', 45],
     ['tylko **1.3**', 'round(45 / (1193 * C1 / N), 1)', 1.3], ['z 33.3', 'round(33 / (34 * C1 / N), 1)', 33.3],
@@ -1230,7 +1236,7 @@ check('the contents list splits into lectures, in walking order', () => {
   if (seventh[0] !== 'str-detect') return `lecture 7 starts with ${seventh[0]}`;
   // Lecture 7 holds stringr (module 8) and, since D147, text cleaning (module 13).
   if (LESSONS.some((l) => (l.module === 8 || l.module === 13) !== (l.lecture === 7))) return 'a text exercise outside lecture 7, or the reverse';
-  if (seventh[seventh.length - 1] !== 'txt-pairs') return `lecture 7 ends with ${seventh[seventh.length - 1]}`;
+  if (seventh[seventh.length - 1] !== 'txt-quanteda') return `lecture 7 ends with ${seventh[seventh.length - 1]}`;
   // Lecture 8 is sentiment (module 14, D159).
   if (eighth[0] !== 'sent-udpipe') return `lecture 8 starts with ${eighth[0]}`;
   if (LESSONS.some((l) => (l.module === 14) !== (l.lecture === 8))) return 'a sentiment exercise outside lecture 8, or the reverse';

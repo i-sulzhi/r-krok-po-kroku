@@ -1,7 +1,9 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Being built: exercises 65-66 are done (D179-D180, section 11). A hybrid like lecture 6
+Being built: exercises 65-66 are done (D179-D180, section 11). Since D182 (a new exercise 56
+in lecture 7) every number of this plan is one lower than on the site: 65-66 are 66-67 there,
+and the planned 67-72 become 68-73. A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
 (stop words, collocations, n-grams), and the student trains a model on the whole corpus
 at home in RStudio. Every number below was computed in WSL R 4.5.2 with topicmodels
@@ -368,4 +370,5 @@ lemmas in one sentence only. The whole day, recomputed (scratchpad dtm66b.R): 13
 cannot compare a whole data frame (`dtm == 0`) or run `is.na()` on one, because R answers
 with a logical matrix; both now say to use `unlist()` (`err.cmpFrame`, `err.naFrame`).
 
-**Next:** exercise 67, the corpus stop list by document frequency.
+**Next:** exercise 67 of this plan (68 on the site since D182), the corpus stop list by
+document frequency.

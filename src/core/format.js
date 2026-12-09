@@ -130,6 +130,8 @@ export function formatValue(v, { width = CONSOLE_WIDTH } = {}) {
   if (v.part) return [`<${v.part.fname || v.part.kind}>`];
   if (v.formula) return [deparseAes(v.formula.node)];
   if (v.callText) return [v.callText];
+  // quanteda's tokens and dfm (D182): the first line quanteda prints.
+  if (v.qtd) return [v.qtd.kind === 'tokens' ? `Tokens consisting of ${v.qtd.docs} documents.` : `Document-feature matrix of: ${v.qtd.docs} documents.`];
   if (v.lm && hasClass(v, 'lm')) return formatModel(v, width);
   if (v.slm) return formatModelSummary(v, width);
   if (isAtomic(v) && getAttr(v, 'dim')?.values.length === 2) return formatMatrix(v, width);

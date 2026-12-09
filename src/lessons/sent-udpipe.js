@@ -75,7 +75,7 @@ export const sentUdpipe = {
   id: 'sent-udpipe',
   module: 14,
   lecture: 8,
-  requires: ['txt-pairs'],
+  requires: ['txt-quanteda'],
   title: 'Od tekstu do lematów',
   setup: SETUP,
 

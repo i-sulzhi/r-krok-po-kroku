@@ -257,6 +257,11 @@ export const pl = {
 
   // --- tidyverse verbs ---
   'err.internal': 'Trenażer nie umiał tego wykonać. To jego błąd, nie twój. Spróbuj zapisać to inaczej.',
+  'err.qtdCorpus': 'Trenażer nie ma tekstów mów ani pakietu quanteda. Zna wynik tylko dla mowy$tekst z ćwiczenia; inne teksty policz w RStudio',
+  'err.qtdPipeline': 'Trenażer zna tylko przepis z ćwiczenia: tokens(), tokens_tolower(), tokens_keep() i tokens_remove() wokół „krs”, dfm(), rbind() i textstat_keyness(). Inny kod z quanteda uruchom w RStudio',
+  'err.qtdTarget': 'target wskazuje dokumenty w oknach: pierwsze 133, czyli seq_len(ndoc(w_oknie))',
+  'err.qtdVariant': 'Strona ma wyniki quanteda dla okna 2, 5 albo 10, split_hyphens TRUE albo FALSE i miary "lr", "chi2" albo "pmi". Inny wariant policz w RStudio, w laboratorium',
+  'err.rbindQtd': 'rbind() działa tutaj tylko na macierzach quanteda z dfm(). Wiersze dwóch tabel ułożysz jedne pod drugimi w RStudio',
   'err.udpipeArg': 'Brakuje argumentu {name}. Pisz udpipe(tekst, "polish-pdb"): tekst i nazwę modelu',
   'err.udpipeUnknown': 'Trenażer zna wynik udpipe() tylko dla zdań z ćwiczeń, bo nie mieści modelu. Cały model działa w RStudio',
   'err.verbNeedsTable': '{fname}() działa na tabeli (data.frame). Przekaż tabelę jako pierwszy argument',
