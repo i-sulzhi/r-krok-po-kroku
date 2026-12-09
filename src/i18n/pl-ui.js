@@ -908,6 +908,7 @@ export const plUI = {
   'gl.fn.fct_rev': 'odwraca kolejność poziomów.',
   'gl.fn.fct_relevel': 'przesuwa wskazany poziom na początek.',
   'gl.fn.count': 'liczy wiersze w każdej grupie. To group_by() i n() naraz.',
+  'gl.fn.distinct': 'zostawia jeden wiersz z każdej powtórzonej kombinacji wybranych kolumn.',
   'gl.name.term': 'Nazwa',
   'gl.name.what': 'Sama nazwa każe R pokazać, co jest pod nią zapisane. Wszystkie nazwy są w Pamięci R.',
   'gl.name.xl': 'Jak nazwa zakresu w arkuszu. Wpisujesz nazwę, a arkusz wie, o które dane chodzi.',

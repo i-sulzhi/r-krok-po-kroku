@@ -1,7 +1,7 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Being built: exercises 65-66 are done (D179-D180, section 11). Since D182 (a new exercise 56
+Being built: exercises 65-67 are done (D179, D180, D183). Since D182 (a new exercise 56
 in lecture 7) every number of this plan is one lower than on the site: 65-66 are 66-67 there,
 and the planned 67-72 become 68-73. A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
@@ -370,5 +370,11 @@ lemmas in one sentence only. The whole day, recomputed (scratchpad dtm66b.R): 13
 cannot compare a whole data frame (`dtm == 0`) or run `is.na()` on one, because R answers
 with a logical matrix; both now say to use `unlist()` (`err.cmpFrame`, `err.naFrame`).
 
-**Next:** exercise 67 of this plan (68 on the site since D182), the corpus stop list by
-document frequency.
+**67 (68 on the site), D183.** Built as planned on the six sentences and a table of the
+day's 30 lemmas with the most speeches (scratchpad sl68.R). After stopwords-iso the forms in
+most speeches are "panie" 112, "marszałku" 105, "dziękuję" 98 of 133. The task: words in
+at least 3 of the 6 sentences ("polski"); `count()` without `distinct()` adds "sędzia" (3
+occurrences, 2 sentences). By occurrences "sędzia" and "sąd" are in the day's top six; at a
+30% threshold the list has 27 lemmas, "sędzia" and "sąd" among them.
+
+**Next:** exercise 68 of this plan (69 on the site), parts of speech.

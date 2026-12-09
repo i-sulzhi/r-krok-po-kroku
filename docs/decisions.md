@@ -5106,3 +5106,27 @@ in lecture 7; every later exercise moves up by one (lecture 9 now starts at 66).
   quanteda.textstats too.
 
 Students see a new exercise 56; the exercises after it are renumbered.
+
+## D183 — Exercise 68: the corpus' own stop list
+
+Exercise 67 of the lecture 9 plan, 68 on the site since D182 ("Stop lista korpusu", id
+`topic-stop`). Numbers from WSL R on the 133 speeches of 2023-12-20 with udpipe's lemmas
+(scratchpad sl68.R).
+
+- **The problem shown first:** after stopwords-iso the forms found in most speeches are the
+  politeness of the chamber, "panie" 112, "marszałku" 105, "dziękuję" 98, "izbo" and
+  "wysoka" 90 of 133, and the model makes a topic of them (variant B, 21 of 31 coal
+  speeches).
+- **Document frequency, not count:** on the six sentences of exercises 66-67, "sędzia" and
+  "polski" both occur 3 times, but "sędzia" twice in sentence 1; `distinct(zdania, zdanie,
+  lemat) |> count(lemat)` gives 2 and 3. The task asks for the words in at least half of
+  the sentences ("polski"); `count()` without `distinct()` adds "sędzia" and is diagnosed.
+- **The whole day:** `dzien` holds the 30 lemmas (after stopwords-iso and the forms of
+  address) with the most speeches, with speeches and occurrences. 6 are in more than half
+  of the speeches; by occurrences "sędzia" and "sąd" are in the top six, so a list by count
+  would cut the KRS topic; at a 30% threshold the list has 27 lemmas, "sędzia" and "sąd"
+  among them. The threshold is a decision.
+- The plan's figures for the speeches ("polski" 78, "państwo" and "prawo" 76, "ustawa" 68)
+  hold on lemmas of all parts of speech; with nouns and adjectives only "polski" is 76.
+
+Students see a new exercise 68 at the end of the list.
