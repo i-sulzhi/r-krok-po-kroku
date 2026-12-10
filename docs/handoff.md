@@ -449,7 +449,7 @@ of exercise 21 in D70 by D74).
 | D186 | Exercise 71 "Jeden krok w środku modelu": one Gibbs step for "rada" (p 0.21 / 0.79, `runif()` draws topic 2), alpha 0 and 50 / k as the trap, the task asks p[1] for "mandat" (0.285) | 8cf01ba |
 | D187 | Exercise 72 "Co model oddaje: beta i gamma": the stored result of the lab's model, top words by `slice_max()`, shared words, a speech as a mixture, 88 of 133 mixed, debate × topic; the task asks the budget share (26 / 27) | 24fea53 |
 | D188 | Exercise 73 "Wybory badacza: k i ziarno": six stored models (k = 3, 4, 6; seeds 2026 and 7) as debate × topic tables, both budgets always together, perplexity that never turns; the task counts KRS topics with at least 5 speeches at k = 6 (3) | 3e66480 |
-| D189 | Lecture 9 fixes after a student and an expert audit: stop-list framing, `delta` for the word prior, two wrong diagnoses (68, 71), smoothing of 43%, ordered topic columns, seed changes the split, perplexity defined, lab call with iter and burnin, lead()/lag() caption and dplyr badge | (pending) |
+| D189 | Lecture 9 fixes after a student and an expert audit: stop-list framing, `delta` for the word prior, two wrong diagnoses (68, 71), smoothing of 43%, ordered topic columns, seed changes the split, perplexity defined, lab call with iter and burnin, lead()/lag() caption and dplyr badge | 3f62686 |
 
 ## 5. State on 2026-10-26
 
