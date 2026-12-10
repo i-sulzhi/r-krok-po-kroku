@@ -1,7 +1,7 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Being built: exercises 65-71 are done (D179, D180, D183-D187). Since D182 (a new exercise 56
+Being built: exercises 65-72 are done (D179, D180, D183-D188). Since D182 (a new exercise 56
 in lecture 7) every number of this plan is one lower than on the site: 65-66 are 66-67 there,
 and the planned 67-72 become 68-73. A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
@@ -398,4 +398,9 @@ stored as three small tables: the 12 top words per topic, the top topic and its 
 every speech, and speech 42's four gammas. The crosstab is drawn with `count()` and
 `pivot_wider()`, since the engine has no two-way `table()`.
 
-**Next:** exercise 72 of this plan (73 on the site), k and the seed.
+**72 (73 on the site), D188.** Variant D fitted for k = 3, 4, 6 and seeds 2026 and 7
+(scratchpad ks73.R). The six debate × topic tables are stored as one long table. The task
+became one number (KRS topics with at least 5 speeches at k = 6: 3); the answer to the plan's
+question is the same, k = 6.
+
+**Next:** all exercises of this plan are done. Lab 6 follows.

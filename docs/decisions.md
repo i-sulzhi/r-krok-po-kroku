@@ -5223,3 +5223,26 @@ in WSL R with topicmodels 0.2.17 (scratchpad bg72b.R); it reproduces the plan's 
   it with seed 7.
 
 Students see a new exercise 72 at the end of the list.
+
+## D188 — Exercise 73: the researcher's choices, k and the seed
+
+Exercise 72 of the lecture 9 plan, 73 on the site ("Wybory badacza: k i ziarno", id
+`topic-choices`), the last exercise of the plan. Variant D fitted six times in WSL R
+(topicmodels 0.2.17, Gibbs, 1 000 iterations, burn-in 200; scratchpad ks73.R): k = 3, 4, 6
+with seeds 2026 and 7.
+
+- **Stored on the page:** `wyniki`, for every model, debate and topic, how many speeches have
+  that topic on top (non-zero cells only, 89 rows, sorted by topic so that `pivot_wider()`
+  puts the topic columns in order); `perpl`, the VEM perplexity for k = 2..8 from the plan
+  (703 ... 407).
+- **Scenes:** the crosstab of exercise 72 (k = 4, seed 2026); seed 7, where the budgets move
+  to topic 2 and KRS to topics 3 and 4 (the numbers are arbitrary); k = 3, where KRS is almost
+  one topic (52 of 61); k = 6, where KRS splits into three topics (17, 18, 22); both budgets
+  in one topic in all six models; perplexity falling at every k, with the lab's `LDA()` call
+  shown as comments above the plot. The scattered statements are a play chip.
+- **Task, changed from the plan:** the plan asked for "the k at which KRS falls into the most
+  topics". One number is easier to check: in how many topics of k = 6, seed 2026, there are
+  at least 5 KRS speeches (3). No threshold (4), both seeds (6) and k = 4 (2) are diagnosed.
+- KRS topics with at least 5 speeches: k = 3 two, k = 4 two, k = 6 three, for both seeds.
+
+Students see a new exercise 73 at the end of the list.

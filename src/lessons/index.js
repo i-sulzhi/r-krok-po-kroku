@@ -78,6 +78,7 @@ import { topicPos } from './topic-pos.js';
 import { topicNgrams } from './topic-ngrams.js';
 import { topicGibbs } from './topic-gibbs.js';
 import { topicResult } from './topic-result.js';
+import { topicChoices } from './topic-choices.js';
 
 export const LESSONS = [
   vectors,
@@ -152,6 +153,7 @@ export const LESSONS = [
   topicNgrams,
   topicGibbs,
   topicResult,
+  topicChoices,
 ];
 
 /**

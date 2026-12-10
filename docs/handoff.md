@@ -448,6 +448,7 @@ of exercise 21 in D70 by D74).
 | D185 | Exercise 70 "Pary słów: n-gramy": `lead()` within `group_by(zdanie)`, `paste()` and `count()` on three real sentences, a three-word name as two pairs, O/E of the day's pairs, 41% false pairs when stop words go first | d7b7cb6 |
 | D186 | Exercise 71 "Jeden krok w środku modelu": one Gibbs step for "rada" (p 0.21 / 0.79, `runif()` draws topic 2), alpha 0 and 50 / k as the trap, the task asks p[1] for "mandat" (0.285) | 8cf01ba |
 | D187 | Exercise 72 "Co model oddaje: beta i gamma": the stored result of the lab's model, top words by `slice_max()`, shared words, a speech as a mixture, 88 of 133 mixed, debate × topic; the task asks the budget share (26 / 27) | 24fea53 |
+| D188 | Exercise 73 "Wybory badacza: k i ziarno": six stored models (k = 3, 4, 6; seeds 2026 and 7) as debate × topic tables, both budgets always together, perplexity that never turns; the task counts KRS topics with at least 5 speeches at k = 6 (3) | (pending) |
 
 ## 5. State on 2026-10-26
 
