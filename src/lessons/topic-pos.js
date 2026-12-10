@@ -87,7 +87,7 @@ export const topicPos = {
       pick: 'ann',
     },
     {
-      say: '`%in%` zostawia rzeczowniki i przymiotniki. Z 13 wierszy zostaje 6, a „chce” wypada.',
+      say: '`%in%` zostawia rzeczowniki i przymiotniki: 6 z 13 wierszy. „chce” wypada, „Pan” zostaje.',
       code: `${ANN}\n${KEEP2}`,
       pick: 'ann$upos %in% c("NOUN", "ADJ")',
     },
@@ -129,24 +129,29 @@ export const topicPos = {
     ],
     messages: {
       typed: 'Liczba ma wyjść z kodu. Zacznij od `udpipe(tekst2, "polish-pdb")`.',
+      noAdj: 'Brakuje przymiotnika „polskich”. Lista ma mieć "NOUN", "ADJ" i "PROPN".',
       noPropn: 'Brakuje „Bodnar”. Nazwy własne to "PROPN": dopisz je do listy.',
       noFilter: 'To wszystkie wiersze zdania. Zostaw tylko "NOUN", "ADJ" i "PROPN" przez `%in%`.',
       noPunct: 'To zdanie bez interpunkcji. Zostaw tylko "NOUN", "ADJ" i "PROPN".',
+      recycle: '`==` porównuje po kolei z kolejnymi wartościami listy. Do sprawdzenia „czy jest na liście” służy `%in%`.',
       general: 'Jeszcze nie to. Filtruj `ann$upos %in% c("NOUN", "ADJ", "PROPN")` i policz wiersze.',
     },
     success: 'Dobrze. Zostaje 7 słów, a wśród nich „Bodnar”.',
-    note: 'W laboratorium ten filtr działa na lematach wszystkich 133 mów, po stop liście.',
+    note: 'W laboratorium: lematy, pary słów treściowych, stop lista, ten filtr, tabela, LDA.',
 
     nearMisses: [
       { name: 'no proper nouns', expect: 'noPropn', code: `${ANN}\nnrow(${KEEP2})` },
       { name: 'no filter', expect: 'noFilter', code: `${ANN}\nnrow(ann)` },
       { name: 'only punctuation dropped', expect: 'noPunct', code: `${ANN}\nnrow(ann[ann$upos != "PUNCT", ])` },
+      { name: 'no adjectives', expect: 'noAdj', code: 'ann <- udpipe(tekst2, "polish-pdb")\nsum(ann$upos %in% c("NOUN", "PROPN"))' },
       { name: 'a number typed in', expect: 'typed', code: '7' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed') return 'typed';
+      if (/upos\s*==\s*c\s*\(/.test(code)) return 'recycle';
       const x = number(value);
+      if (x === 6 && /PROPN/.test(code)) return 'noAdj';
       if (x === 6) return 'noPropn';
       if (x === 13) return 'noFilter';
       if (x === 11) return 'noPunct';

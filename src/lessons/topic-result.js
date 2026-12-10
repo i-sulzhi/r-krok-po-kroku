@@ -95,7 +95,8 @@ const TOP8 = `top8 <- tematy |>
   ungroup()`;
 const SHARED = `${TOP8}
 count(top8, slowo) |> filter(n > 1)`;
-const BUDGET = 'budzet <- mowy[mowy$debata %in% c("Budżet23", "Budżet24"), ]';
+const BUDGET = `budzet <- mowy[mowy$debata %in%
+  c("Budżet23", "Budżet24"), ]`;
 const CROSS = `count(mowy, temat, debata) |>
   pivot_wider(names_from = temat, values_from = n,
               values_fill = 0)`;
@@ -111,7 +112,7 @@ const near = (x, y) => Math.abs(x - y) < 1e-6;
 /** Budget speeches with topic 1 on top: 26 of 27. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
-  return near(number(value), 26 / 27) ? { ok: true } : { ok: false, reason: 'wrong-value' };
+  return Math.abs(number(value) - 26 / 27) < 0.005 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
 
@@ -145,9 +146,14 @@ export const topicResult = {
       pick: 'mowa42',
     },
     {
-      say: 'W 88 ze 133 mów żaden temat nie ma połowy. Gamma wygładza alfa = 50 / k = 12,5.',
+      say: '`mowy`: temat na górze i jego gamma. W 88 ze 133 mów gamma < 0,5: w dużej części przez alfa.',
       code: 'sum(mowy$gamma < 0.5)',
       pick: 'sum(mowy$gamma < 0.5)',
+    },
+    {
+      say: 'Alfa 12,5 na każdy z 4 tematów to razem 50 udawanych słów. Mediana 77 słów: gamma < 0,71.',
+      code: '(77 + 12.5) / (77 + 50)',
+      pick: '(77 + 12.5) / (77 + 50)',
     },
     {
       say: 'Debata × temat: budżety w temacie 1, górnictwo w 3, a KRS dzieli się na tematy 2 i 4.',
@@ -162,6 +168,8 @@ export const topicResult = {
     chips: [
       'mowy[mowy$debata == "Oświadcz", ]',
       'count(mowy, temat)',
+      'tematy[tematy$temat == 4, ]',
+      'ggplot(mowa42, aes(x = temat, y = gamma)) +\n  geom_col()',
       `${TOP8}\ntop8[top8$temat == 4, ]`,
     ],
   },
@@ -180,23 +188,31 @@ export const topicResult = {
       oneBudget: 'To jedna debata budżetowa. Weź obie: "Budżet23" i "Budżet24".',
       count: 'To liczba mów. Część to ta liczba podzielona przez wszystkie mowy budżetowe, czyli `mean()`.',
       reversed: 'To część tematu 1, która jest z budżetów. Pytanie idzie odwrotnie: z mów budżetowych.',
-      general: 'Jeszcze nie to. Wybierz mowy obu budżetów i policz `mean(budzet$temat == 1)`.',
+      gamma: 'To średnia gamma. Pytanie jest o temat na górze: `budzet$temat == 1`.',
+      recycle: '`==` porównuje na zmianę z "Budżet23" i "Budżet24". Do „czy jest na liście” służy `%in%`.',
+      empty: 'Nic nie wybrano. Sprawdź pisownię debat: „Budżet23” i „Budżet24”, z „ż”.',
+      general: 'Jeszcze nie to. Zapisz mowy obu budżetów jako `budzet`, potem policz `mean(budzet$temat == 1)`.',
     },
     success: 'Dobrze. 26 z 27 mów budżetowych ma na górze temat 1.',
-    note: 'Numer tematu nic nie znaczy: przy innym ziarnie budżet ma inny numer. Nazwę tematu nadaje badacz.',
+    note: 'Temat 4 to „uchwała”, „telewizja”, „wyrok”: może osobny spór, nie KRS. Rozstrzyga lektura jego mów.',
 
     nearMisses: [
       { name: 'one budget', expect: 'oneBudget', code: 'b <- mowy[mowy$debata == "Budżet24", ]\nmean(b$temat == 1)' },
       { name: 'count', expect: 'count', code: `${BUDGET}\nsum(budzet$temat == 1)` },
       { name: 'reversed', expect: 'reversed', code: 't1 <- mowy[mowy$temat == 1, ]\nmean(t1$debata %in% c("Budżet23", "Budżet24"))' },
+      { name: '== with two values', expect: 'recycle', code: 'b <- mowy[mowy$debata == c("Budżet23", "Budżet24"), ]\nmean(b$temat == 1)' },
+      { name: 'mean of gamma', expect: 'gamma', code: `${BUDGET}\nmean(budzet$gamma)` },
       { name: 'a number typed in', expect: 'typed', code: '26 / 27' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed') return 'typed';
       const x = number(value);
+      if (/debata\s*==\s*c\s*\(/.test(code)) return 'recycle';
+      if (/\$gamma/.test(code) && !/\$temat/.test(code)) return 'gamma';
       if (near(x, 1) || near(x, 11 / 12)) return 'oneBudget';
       if (x === 26) return 'count';
+      if (Number.isNaN(x) && value && isAtomic(value) && rLength(value) === 1) return 'empty';
       if (near(x, 26 / 29)) return 'reversed';
       return 'general';
     },

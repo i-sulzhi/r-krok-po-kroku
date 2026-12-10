@@ -243,17 +243,23 @@ generator (D109), `cumsum()`, ggplot2 bars and lines. New:
 In RStudio, an .Rmd from a starter like lab 4's, on the corpus students already have
 (`sejm_mowy.csv`) and udpipe's Polish model of lecture 8. Steps, each tied to an exercise:
 
-1. Lemmas and parts of speech with `udpipe()` for all 133 speeches (56); keep nouns and
-   adjectives (68).
-2. The corpus' stop list: stopwords-iso, the forms of address, the words in more than half
+1. Lemmas and parts of speech with `udpipe()` for all 133 speeches (56), lower-cased.
+2. The pairs with O/E above a threshold and O at least 8 joined into one token (69), on
+   the full text, before any word is dropped (D189: pairs made after the stop list join
+   words that were not neighbours), but only pairs of two content words (neither in the
+   stop list of step 3), or "pani_marszałek" and "wysoki_izba" bring the politeness topic
+   back (D190).
+3. The corpus' stop list: stopwords-iso, the forms of address, the words in more than half
    of the speeches (67).
-3. The pairs with O/E above a threshold joined into one token (69).
-4. `cast_dtm()`, then `LDA(dtm, k = 4, method = "Gibbs", control = list(seed = 2026))` (66,
-   70).
-5. Top words per topic and a name for each topic, written by the student (71).
-6. The top topic of each speech against `punkt` (71).
-7. The same with another seed and with k = 3 and k = 6; which topics survive (72).
-8. A short report: the topics, their names, the crosstab, and one paragraph on what the
+4. Nouns, adjectives and proper nouns kept (68); a joined pair keeps the part of speech of
+   its first word.
+5. `cast_dtm()`, then `LDA(dtm, k = 4, method = "Gibbs", control = list(seed = 2026,
+   alpha = 12.5, iter = 1000, burnin = 200))` (66, 70). The exercises' stored model has
+   no step 3's half-of-speeches threshold (D189); the key is computed on this lab's model.
+6. Top words per topic and a name for each topic, written by the student (71).
+7. The top topic of each speech against `punkt` (71).
+8. The same with another seed and with k = 3 and k = 6; which topics survive (72).
+9. A short report: the topics, their names, the crosstab, and one paragraph on what the
    model could not separate (the two budgets) and why.
 
 Home questions for the strong: alpha set by hand (`control = list(alpha = 0.1)`) and its
@@ -267,12 +273,12 @@ written, on the exact preparation of the starter.
 
 | Minutes | Exercises | Part |
 |---|---|---|
-| 5 | 65 | The question: what was the Sejm talking about on 2023-12-20, if nobody had read the agenda? |
-| 10 | 66 | The table of documents by words; almost all zeros |
-| 15 | 67-68 | What goes into the table: the corpus' stop list, parts of speech |
-| 15 | 69 | Pairs of words: n-grams and collocations, O/E again |
-| 20 | 70 | One step inside the model, by hand; alpha |
-| 15 | 71-72 | Reading beta and gamma; the choices: k, seed; checked against the agenda |
+| 5 | 66 | The question: what was the Sejm talking about on 2023-12-20, if nobody had read the agenda? |
+| 10 | 67 | The table of documents by words; almost all zeros |
+| 15 | 68-69 | What goes into the table: the corpus' stop list, parts of speech |
+| 15 | 70 | Pairs of words: n-grams and collocations, O/E again |
+| 20 | 71 | One step inside the model, by hand; alpha |
+| 15 | 72-73 | Reading beta and gamma; the choices: k, seed; checked against the agenda |
 | 10 | | The lesson: a topic is a vocabulary, named by its reader; lab 6 explained |
 
 ## 8. Installation

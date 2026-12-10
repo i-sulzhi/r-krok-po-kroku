@@ -77,13 +77,20 @@ const cross = (k, z) => `wyniki |>
   filter(k == ${k}, ziarno == ${z}) |>
   select(debata, temat, n) |>
   pivot_wider(names_from = temat, values_from = n,
-              values_fill = 0)`;
+              values_fill = 0) |>
+  arrange(debata)`;
+const K3 = `wyniki |>
+  filter(k == 3, debata %in% c("KRS", "Węgiel")) |>
+  select(ziarno, debata, temat, n)`;
+const K6 = `wyniki |>
+  filter(k == 6, debata == "KRS") |>
+  select(ziarno, temat, n)`;
 const BUDGETS = `budzety <- wyniki[wyniki$debata %in%
   c("Budżet23", "Budżet24") & wyniki$n >= 10, ]
 budzety`;
 const PERPLEXITY = `# W laboratorium (tu nie uruchamiamy):
 # m <- LDA(dtm, k = 4, method = "Gibbs",
-#          control = list(seed = 2026,
+#          control = list(seed = 2026, alpha = 12.5,
 #                         iter = 1000, burnin = 200))
 # perplexity: jak bardzo model jest zaskoczony
 # tekstem; tu policzona metodą VEM, na tych mowach
@@ -116,7 +123,7 @@ export const topicChoices = {
 
   scenes: [
     {
-      say: 'Model z poprzedniego ćwiczenia: k = 4, ziarno 2026. KRS dzieli się na tematy 2 i 4.',
+      say: 'Ziarno to start losowania (`set.seed()`). Model k = 4, ziarno 2026: KRS w tematach 2 i 4.',
       code: cross(4, 2026),
       pick: cross(4, 2026),
     },
@@ -126,14 +133,14 @@ export const topicChoices = {
       pick: cross(4, 7),
     },
     {
-      say: 'Przy k = 3 i ziarnie 2026 KRS ma prawie jeden temat: 52 z 61 mów. Przy ziarnie 7: 43.',
-      code: cross(3, 2026),
-      pick: cross(3, 2026),
+      say: 'Przy k = 3 i ziarnie 2026 KRS ma 52 z 61 mów. Przy ziarnie 7 węgiel dzieli się: 17 i 13.',
+      code: K3,
+      pick: K3,
     },
     {
-      say: 'Przy k = 6 KRS rozpada się na trzy tematy: 17, 18 i 22 mowy.',
-      code: cross(6, 2026),
-      pick: cross(6, 2026),
+      say: 'Przy k = 6 KRS rozpada się na trzy tematy: 17, 18 i 22 mowy. Przy ziarnie 7 tak samo.',
+      code: K6,
+      pick: K6,
     },
     {
       say: 'Oba budżety w każdym z sześciu modeli trafiają do jednego tematu.',
@@ -141,7 +148,7 @@ export const topicChoices = {
       pick: 'budzety',
     },
     {
-      say: 'Perplexity (niżej = lepsze dopasowanie) spada z każdym k. Nie wskaże k: wybiera badacz.',
+      say: 'Perplexity na tych samych mowach (niżej = lepiej) spada z każdym k. Nie wskaże k.',
       code: PERPLEXITY,
       pick: PERPLEXITY.split('\n').slice(6).join('\n'),
     },
@@ -170,8 +177,8 @@ export const topicChoices = {
       typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `wyniki`.',
       noFilter: 'To wszystkie tematy z mowami o KRS, także ten z czterema. Zostaw te z co najmniej 5.',
       bothSeeds: 'To dwa modele naraz. Weź tylko ziarno 2026.',
-      wrongK: 'To model k = 4. Pytanie jest o k = 6.',
-      general: 'Jeszcze nie to. Wybierz wiersze KRS modelu k = 6, ziarno 2026, i policz `sum(krs$n >= 5)`.',
+      wrongK: 'To model z innym k. Pytanie jest o k = 6, ziarno 2026.',
+      general: 'Jeszcze nie to. Zapisz wiersze KRS modelu k = 6, ziarno 2026, jako `krs` i policz `sum(krs$n >= 5)`.',
     },
     success: 'Dobrze. Przy k = 6 KRS jest w trzech tematach.',
     note: 'Temat dostaje nazwę od badacza, który przeczytał jego słowa i jego mowy.',

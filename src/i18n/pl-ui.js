@@ -558,7 +558,7 @@ export const plUI = {
   'diag.syntaxShape.title': 'R nie zrozumiał, gdzie kończy się wyrażenie',
   'diag.syntaxShape.text': 'Zwykle to brakujący przecinek między argumentami albo nadmiarowy znak. Sprawdź podkreślone miejsce.',
   'diag.unsupported.title': 'To jest poza zakresem trenażera',
-  'diag.unsupported.text': 'Trenażer realizuje bazowy R, dplyr, tidyr, stringr i ggplot2, bez plików. To nie twój błąd. Takiej możliwości tutaj po prostu nie ma.',
+  'diag.unsupported.text': 'Trenażer realizuje bazowy R, dplyr, tidyr, stringr, ggplot2 i wybrane funkcje pakietów do tekstu, bez plików. To nie twój błąd. Takiej możliwości tutaj po prostu nie ma.',
 
   // --- tidyverse panels ---
   'tv.decision': 'warunek',

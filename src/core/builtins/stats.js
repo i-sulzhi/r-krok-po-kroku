@@ -9,7 +9,7 @@
 
 import {
   NA, isNA, mkDouble, mkInteger, mkLogical, mkCharacter, mkAtomic, mkList, R_NULL,
-  isNull, isAtomic, isList, rLength, getNames, getAttr, isFactor, setAttr,
+  isNull, isAtomic, isList, rLength, getNames, getAttr, isFactor, setAttr, isDataFrame,
 } from '../rvalue.js';
 import { coerceVector, commonType, RError } from '../coerce.js';
 import { factorLabelsAreNumbers, factorToCharacter } from '../arith.js';
@@ -177,9 +177,12 @@ export function registerStats(reg) {
     return mkInteger(idx.map((i) => i + 1));
   });
 
-  reg('unique', ({ args }) => {
+  reg('unique', ({ args, node }) => {
     const x = arg(args, 0) ?? R_NULL;
     if (isNull(x)) return R_NULL;
+    // R would drop repeated rows; the trainer does not, so it says so instead of
+    // returning one column (audit of lecture 9, D191).
+    if (isDataFrame(x)) throw new RError('err.uniqueFrame', node, {});
     const seen = new Set();
     const out = [];
     for (const v of x.values) {

@@ -124,7 +124,7 @@ export const topicDtm = {
   },
 
   task: {
-    prompt: 'Zbuduj tabelę `dtm` i policz, jaka część jej komórek ze słowami to zera.',
+    prompt: 'Zbuduj tabelę `dtm` i policz, jaka część komórek w kolumnach słów (bez kolumny `zdanie`) to zera.',
     starter: `${LONG}\n`,
     check,
     solution: SOLUTION,
@@ -141,7 +141,7 @@ export const topicDtm = {
       general: 'Jeszcze nie to. Zbierz komórki słów `unlist(dtm[, -1])` i policz średnią z `== 0`.',
     },
     success: 'Dobrze. Zera to 80% tabeli: 91 komórek ze 114.',
-    note: 'W RStudio tę tabelę robi `cast_dtm()`. Zapisuje tylko komórki bez zera, jak tabela `slowa`.',
+    note: 'W laboratorium tabelę robi `cast_dtm()` z tidytext. Zapisuje tylko komórki bez zera, jak `slowa`.',
 
     nearMisses: [
       { name: 'no values_fill', expect: 'nofill', code: `${LONG}\ndtm <- pivot_wider(slowa, names_from = lemat, values_from = n)\nmean(unlist(dtm[, -1]) == 0)` },

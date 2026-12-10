@@ -18,11 +18,11 @@
  *
  * The model is not perfect on six sentences, and that is shown, not hidden: "mandat",
  * "demokratyczny" and "rada" from the KRS sentences land in the coal topic, and sentence 1
- * is 43% coal topic. Exercise 70 takes one step of the sampler by hand on these sentences.
+ * is 43% coal topic. Exercise 71 takes one step of the sampler by hand on these sentences.
  */
 
 import { typedIn, oneCell } from './schema.js';
-import { isAtomic, rLength } from '../core/rvalue.js';
+import { isAtomic, rLength, isDataFrame } from '../core/rvalue.js';
 
 const SETUP = `# Sześć zdań z Sejmu, 20 grudnia 2023: trzy z debaty
 # o KRS, trzy o górnictwie. Jedno słowo w wierszu:
@@ -69,7 +69,7 @@ export const topicIntro = {
 
   scenes: [
     {
-      say: '**Model tematów** szuka słów, które pojawiają się razem. Tu sześć prawdziwych zdań z Sejmu.',
+      say: 'O czym mówił Sejm 20 grudnia 2023? **Model tematów** szuka słów, które padają razem.',
       code: WORDS,
       pick: WORDS,
     },
@@ -86,7 +86,7 @@ export const topicIntro = {
       picture: { ...PICTURE, step: 'topics' },
     },
     {
-      say: 'Zdanie to **mieszanka**: 2 z 5 słów zdania 1 to temat 1. Model dolicza 1: (2+1)/(5+2) = 43%.',
+      say: 'Zdanie to **mieszanka**: 2 z 5 słów zdania 1 to temat 1. Każdy temat +1: (2+1)/(5+2) = 43%.',
       picture: { ...PICTURE, step: 'mix' },
     },
     {
@@ -133,6 +133,8 @@ export const topicIntro = {
       typed: 'Liczba ma wyjść z kodu. Policz ją z kolumny `temat`.',
       other: 'To słowa tematu 2. Pytanie jest o temat 1.',
       all: 'To wszystkie słowa. Policz tylko te, które mają temat 1.',
+      table: 'W tabeli widać 14, ale cel to jedna liczba. Weź tylko temat 1 i policz jego wiersze.',
+      rows: 'To wiersze tematu 1. Teraz je policz: `nrow()` albo `sum(zdania$temat == 1)`.',
       general: 'Jeszcze nie to. Policz wiersze, w których `temat` jest równy 1.',
     },
     success: 'Dobrze. Do tematu 1 trafiło 14 słów z 24.',
@@ -141,6 +143,8 @@ export const topicIntro = {
     nearMisses: [
       { name: 'topic 2', expect: 'other', code: 'sum(zdania$temat == 2)' },
       { name: 'all words', expect: 'all', code: 'nrow(zdania)' },
+      { name: 'count table', expect: 'table', code: 'count(zdania, temat)' },
+      { name: 'rows only', expect: 'rows', code: 'filter(zdania, temat == 1)' },
       { name: 'a number typed in', expect: 'typed', code: '14' },
     ],
 
@@ -149,6 +153,8 @@ export const topicIntro = {
       const x = number(value);
       if (x === 10) return 'other';
       if (x === 24) return 'all';
+      if (value && isDataFrame(value) && /count\s*\(/.test(code)) return 'table';
+      if (value && isDataFrame(value) && /filter\s*\(|\[/.test(code)) return 'rows';
       return 'general';
     },
   },

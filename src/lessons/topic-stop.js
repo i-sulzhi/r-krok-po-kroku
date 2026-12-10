@@ -23,7 +23,7 @@
  * `distinct()` "sędzia" comes along.
  */
 
-import { typedIn, textColumn, callsFunction } from './schema.js';
+import { typedIn, textColumn } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
 
 const SETUP = `# Te same sześć zdań z Sejmu, co poprzednio
@@ -88,7 +88,7 @@ function words(value) {
 
 /** Only "polski" is in at least 3 of the 6 sentences. */
 function check({ value, code }) {
-  if (typedIn(code) || !callsFunction(code, 'count')) return { ok: false, reason: 'typed' };
+  if (typedIn(code) || !/\b(?!c\s*\()[A-Za-z_.][\w.]*\s*\(/.test(code)) return { ok: false, reason: 'typed' };
   const w = words(value);
   return w && w.length === 1 && w[0] === 'polski' ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
@@ -134,7 +134,7 @@ export const topicStop = {
       pick: BY_TIMES,
     },
     {
-      say: 'Próg to decyzja. Przy 30% lista ma 27 słów, w tym „sędzia” i „sąd”: temat KRS znika.',
+      say: 'Próg to decyzja. Przy 30% lista ma 27 słów, w tym „sędzia” i „sąd”: KRS traci swoje słowa.',
       code: THIRTY,
       pick: THIRTY,
     },
@@ -165,28 +165,32 @@ zdania[!zdania$lemat %in% lista, ]`,
     messages: {
       typed: 'Słowa mają wyjść z kodu. Policz zdania przez `count()`.',
       noDistinct: '„sędzia” ma 3 wystąpienia, ale w 2 zdaniach. Przed `count()` dodaj `distinct()`.',
+      lowThreshold: 'To słowa z co najmniej 2 zdań. Połowa z 6 zdań to 3: `filter(n >= 3)`.',
       noZdanie: '`distinct()` potrzebuje też kolumny `zdanie`. Bez niej każde słowo zostaje tylko raz.',
       strict: 'Nic nie zostało. „Co najmniej 3” to `n >= 3`, a nie `n > 3`.',
       general: 'Jeszcze nie to. Zrób `distinct()` par zdanie–słowo, potem `count(lemat)` i `filter()`.',
     },
     success: 'Dobrze. „polski” pada w 3 zdaniach, a „sędzia” tylko w 2.',
-    note: 'W laboratorium stop lista to stopwords-iso, zwroty do sali i lematy z ponad połowy mów.',
+    note: 'Próg powyżej udziału największej debaty (KRS: 61 ze 133, 46%) nie wytnie słów, które padają tylko w niej.',
 
     nearMisses: [
       { name: 'counted occurrences', expect: 'noDistinct', code: 'count(zdania, lemat) |> filter(n >= 3)' },
       { name: 'strict threshold', expect: 'strict', code: 'distinct(zdania, zdanie, lemat) |> count(lemat) |> filter(n > 3)' },
       { name: 'distinct without the sentence', expect: 'noZdanie', code: 'distinct(zdania, lemat) |> count(lemat) |> filter(n >= 3)' },
+      { name: 'threshold of 2', expect: 'lowThreshold', code: 'distinct(zdania, zdanie, lemat) |> count(lemat) |> filter(n >= 2)' },
       { name: 'a word typed in', expect: 'typed', code: '"polski"' },
+      { name: 'a word typed in a vector', expect: 'typed', code: 'c("polski")' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed') return 'typed';
       const w = words(value);
-      if (w && w.includes('sędzia') && w.includes('polski')) return 'noDistinct';
+      if (w && w.includes('górnictwo') && /distinct\s*\(/.test(code)) return 'lowThreshold';
+      if (w && w.includes('sędzia') && w.includes('polski') && !/distinct\s*\(/.test(code)) return 'noDistinct';
       if (w && rLength(textColumn(value)) === 0) {
         const call = code.match(/distinct\([^)]*\)/)?.[0];
         if (call && !/zdanie/.test(call)) return 'noZdanie';
-        return /n\s*>\s*3/.test(code) ? 'strict' : 'general';
+        return /n\s*>\s*(3|6\s*\/\s*2)\b/.test(code) ? 'strict' : 'general';
       }
       return 'general';
     },

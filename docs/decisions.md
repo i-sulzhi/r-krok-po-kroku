@@ -5282,3 +5282,67 @@ confirmed problems fixed here:
 Not changed, noted for later: perplexity on held-out data, topic validation by reading
 documents, stability across runs, lift/relevance ranking, the 67 message that calls an
 engine limit an R error, PROPN and other UPOS tags not spelled out in 69.
+
+## D190 — Lecture 9: second audit round (student, expert, instructor)
+
+Three fresh agents scored exercises 66-73 for readiness: student ~76, expert ~85,
+instructor ~84 (site only; ~70 with lab 6, which does not exist yet). Fixed here:
+
+- **71:** the word factor is finally visible: a new scene for "sędzia" in sentence 1 (the
+  sentence is split 2 : 2, the word is twice in topic 2, p[1] = 0.03); scenes 2 and 3 merged
+  to keep 7 scenes. The task starts from the scene's code (change three places), accepts a
+  rounded 0.29, and diagnoses the whole vector `p` and a leftover `zdanie == 3`. The draw
+  prints `los`. Note: "tysiąc razy", the column is the state after the last step.
+- **72:** scene 5 split: 88 of 133 is largely alpha's doing; a new scene computes the ceiling
+  of gamma for the median speech of 77 words, (77 + 12.5) / (77 + 50) = 0.70. The note sends
+  the student to read topic 4 ("telewizja", "media", "wyrok"), and a play chip shows it. The
+  task accepts a rounded 0.96 and diagnoses an empty selection (no "ż" in "Budżet").
+- **73:** ziarno defined in scene 1; k = 3 with seed 7 splits the coal debate (17 / 13); the
+  KRS split at k = 6 is the same for both seeds; perplexity "na tych samych mowach"; the lab
+  call shows `alpha = 12.5`; crosstab rows in one order (`arrange(debata)`); the k message
+  covers every other model.
+- **68:** scene 7 no longer claims the KRS topic disappears ("traci swoje słowa"); the note
+  gives the rule for the threshold (above the largest debate's share, 46%, it cannot cut
+  that debate's words); an `n_distinct()` solution is accepted (any function call, not only
+  `count()`); `n > 6/2` counts as the strict threshold.
+- **66:** scene 1 asks the lecture's question; the 43% names the +1 per topic; a `count()`
+  table and bare `filter()` rows get their own messages.
+- **69:** scene 3 says "Pan" stays; `upos == c(...)` gets a message about `%in%`.
+- **70:** scene 6 gives the rule (pairs before the stop list); the task says what "a phrase"
+  means; the general message no longer gives the answer away; the note puts the joining
+  before the stop list.
+- **67:** note names tidytext. **Engine:** the frame-comparison message says R would do it;
+  the unsupported-function message mentions the text packages.
+- **Lab 6 outline** (design doc, section 6): pairs before the stop list, lower-casing, the
+  part of speech of a joined pair, and the full `LDA()` call; the key is computed on the
+  lab's own model.
+
+Left for later, outside the exercises: lab 6 itself (starter, key, link in the menu), a
+per-lecture column in the teacher's report, Polish teacher notes, a picture of the Gibbs
+step, a colour legend in exercise 66's picture.
+
+**Round 3** (same three roles, fresh agents, on the local build with the fixes above):
+expert ~89, instructor ~88 (site; lab 6 ~15), student ~83. Fixed after it:
+
+- **Wrong diagnoses:** 68 `filter(n >= 2)` after `distinct()` now says the threshold is too
+  low (was "add `distinct()`"); 72 `debata == c(...)` explains `%in%` (was "one budget");
+  69 `c("NOUN", "PROPN")` names the missing ADJ (was "add PROPN").
+- **New diagnoses:** 71 the scene's "sędzia" result, row 1 taken out, `V <- 24` (no longer
+  accepted: tokens are not distinct words); 70 missing brackets in E, answer left in a
+  `mutate()` column; 72 `mean(gamma)`.
+- **Engine:** `unique()` on a data frame used to return one column silently; it now stops
+  with a message pointing to `distinct()`.
+- **Texts:** 71 scene 3 shows the arithmetic, (0+1) × (0+0,1) / (13+1,9) = 0,007 against
+  0,025; hint 2 names the three places to change. 72 says what `temat` and `gamma` are in
+  `mowy`, alpha 12,5 per topic is 50 in all, the ceiling is "< 0,71" (0.7047), the note
+  names "uchwała", "telewizja", "wyrok" (all in the top eight); a play chip draws `mowa42`
+  as bars. 73 scenes 3 and 4 show both seeds on screen. 68 note: the threshold above the
+  largest debate's share keeps only the words said only there. 67 prompt: "komórek w
+  kolumnach słów". 70 prompt compares with 260 and 4,2.
+- **Lab 6 order:** join only pairs of two content words before the stop list, or
+  "pani_marszałek" brings the politeness topic back (design section 6; notes in 69, 70).
+- Design doc session plan renumbered to the site's 66-73.
+
+Still open after round 3: lab 6 itself (the instructor's main gap), a picture of the
+Gibbs step and of beta and gamma, a colour legend in 66, per-lecture filter in the report,
+Polish teacher notes, `topicmodels` on the "Dalej w RStudio" page.

@@ -22,7 +22,7 @@
  */
 
 import { typedIn, oneCell } from './schema.js';
-import { isAtomic, rLength } from '../core/rvalue.js';
+import { isAtomic, rLength, isDataFrame } from '../core/rvalue.js';
 
 const ZDANIA = `zdania <- data.frame(
   zdanie = rep(1:3, c(8, 3, 4)),
@@ -118,7 +118,7 @@ export const topicNgrams = {
       pick: 'round(dzien$O / E, 1)',
     },
     {
-      say: 'Pary zrobione po stop liście w 41% łączą słowa, które w tekście nie stały obok siebie.',
+      say: 'Pary rób przed stop listą: zrobione po niej w 41% łączą słowa, które nie stały obok.',
       code: STOP,
       pick: 'round(100 * 8603 / 20802)',
     },
@@ -138,7 +138,7 @@ paste(pary$lemat, pary$nastepne, sep = "_")`,
   },
 
   task: {
-    prompt: 'Policz O/E dla pary „węgiel kamienny” z tabeli `wegiel`. Czy to fraza?',
+    prompt: 'Policz O/E dla pary „węgiel kamienny” z tabeli `wegiel`. Czy to fraza, jak „krajowy rada” (260), czy częsta para jak „to być” (4,2)?',
     starter: '',
     check,
     solution: SOLUTION,
@@ -150,16 +150,20 @@ paste(pary$lemat, pary$nastepne, sep = "_")`,
       typed: 'Liczba ma wyjść z kodu. Weź liczby z tabeli `wegiel` i `N`.',
       expected: 'To E, liczba par przy przypadku. Podziel przez nią O: `wegiel$O / E`.',
       inverted: 'To E / O. Odwróć dzielenie: `wegiel$O / E`.',
-      noN: 'Brakuje N. Przy przypadku E = n1 · n2 / N.',
-      general: 'Jeszcze nie to. Najpierw `E <- wegiel$n1 * wegiel$n2 / N`, potem `wegiel$O / E`.',
+      noN: 'Brakuje N. Gdyby para była przypadkiem, E = n1 · n2 / N.',
+      parens: 'Brakuje nawiasu: E = (n1 · n2 / N). Bez niego R dzieli i mnoży po kolei.',
+      column: 'Wynik jest w kolumnie tabeli. Weź samą liczbę: `wegiel$O / E` albo `$` na kolumnie.',
+      general: 'Jeszcze nie to. O/E to O podzielone przez E, a E = n1 · n2 / N.',
     },
     success: 'Dobrze. O/E to 1076: „węgiel kamienny” to fraza.',
-    note: 'W laboratorium sklejasz pary z wysokim O/E i O co najmniej 8, np. „węgiel_kamienny”.',
+    note: 'W laboratorium sklejasz przed stop listą pary z wysokim O/E i O ≥ 8, ale tylko gdy żadne słowo nie jest stop słowem.',
 
     nearMisses: [
       { name: 'E only', expect: 'expected', code: 'wegiel$n1 * wegiel$n2 / N' },
       { name: 'inverted', expect: 'inverted', code: '(wegiel$n1 * wegiel$n2 / N) / wegiel$O' },
       { name: 'no N', expect: 'noN', code: 'wegiel$O / (wegiel$n1 * wegiel$n2)' },
+      { name: 'no brackets', expect: 'parens', code: 'N <- 40899\nwegiel$O / wegiel$n1 * wegiel$n2 / N' },
+      { name: 'answer in a column', expect: 'column', code: 'N <- 40899\nwegiel |> mutate(oe = O / (n1 * n2 / N))' },
       { name: 'a number typed in', expect: 'typed', code: '1076' },
     ],
 
@@ -168,6 +172,8 @@ paste(pary$lemat, pary$nastepne, sep = "_")`,
       const x = number(value);
       const e = 38 * 13 / 40899;
       const near = (y) => Math.abs(x - y) < 1e-6;
+      if (near(13 / 38 * 13 / 40899)) return 'parens';
+      if (value && isDataFrame(value) && /mutate\s*\(/.test(code)) return 'column';
       if (near(e)) return 'expected';
       if (near(e / 13)) return 'inverted';
       if (near(13 / (38 * 13))) return 'noN';
