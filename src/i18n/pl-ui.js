@@ -801,6 +801,7 @@ export const plUI = {
   'gl.fn.complete': 'dopisuje pary, których nie ma w danych, np. z zerem w liczbie.',
   'gl.fn.mean': 'średnia. Z TRUE/FALSE daje udział TRUE. Z NA daje NA, chyba że dopiszesz na.rm = TRUE.',
   'gl.fn.is.na': 'dla każdej komórki TRUE, gdy to brak danych.',
+  'gl.fn.slice_max': 'zostawia n wierszy z największą wartością kolumny. Po group_by() robi to w każdej grupie.',
   'gl.fn.table': 'liczy, ile razy występuje każda wartość.',
   'gl.fn.factor': 'zamienia kody na kategorie z etykietami.',
   'gl.fn.levels': 'pokazuje poziomy czynnika, w ich kolejności.',

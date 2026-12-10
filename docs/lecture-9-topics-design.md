@@ -1,7 +1,7 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Being built: exercises 65-70 are done (D179, D180, D183-D186). Since D182 (a new exercise 56
+Being built: exercises 65-71 are done (D179, D180, D183-D187). Since D182 (a new exercise 56
 in lecture 7) every number of this plan is one lower than on the site: 65-66 are 66-67 there,
 and the planned 67-72 become 68-73. A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
@@ -393,4 +393,9 @@ without sentence groups 2 663 of 40 766 pairs cross a sentence end (scratchpad n
 p[1] for "mandat" of sentence 1 (0.285). The 1 000 repetitions are named in the note, not
 run (scratchpad g71.R).
 
-**Next:** exercise 71 of this plan (72 on the site), beta and gamma.
+**71 (72 on the site), D187.** The model of variant D recomputed (scratchpad bg72b.R) and
+stored as three small tables: the 12 top words per topic, the top topic and its gamma of
+every speech, and speech 42's four gammas. The crosstab is drawn with `count()` and
+`pivot_wider()`, since the engine has no two-way `table()`.
+
+**Next:** exercise 72 of this plan (73 on the site), k and the seed.

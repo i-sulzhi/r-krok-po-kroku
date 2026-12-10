@@ -5201,3 +5201,25 @@ Exercise 70 of the lecture 9 plan, 71 on the site ("Jeden krok w środku modelu"
   the stored result is the `temat` column the exercise starts from.
 
 Students see a new exercise 71 at the end of the list.
+
+## D187 — Exercise 72: what the model returns, beta and gamma
+
+Exercise 71 of the lecture 9 plan, 72 on the site ("Co model oddaje: beta i gamma", id
+`topic-result`). The stored real result of the lab's model, variant D (133 speeches, NOUN,
+ADJ and PROPN after the stop list, `LDA(k = 4, method = "Gibbs")`, seed 2026), recomputed
+in WSL R with topicmodels 0.2.17 (scratchpad bg72b.R); it reproduces the plan's figures.
+
+- **Stored on the page:** `tematy`, the 12 words with the largest beta per topic; `mowy`,
+  every speech's debate, its top topic and that gamma; `mowa42`, the four gammas of KRS
+  speech 42 (0.137, 0.264, 0.137, 0.462).
+- **Scenes:** `group_by(temat) |> slice_max(beta, n = 8)`; the coal topic, where "węgiel" is
+  ninth; "polski" and "państwo" in the top 8 of two topics; speech 42 as a mixture; 88 of
+  133 speeches without a topic above 0.5; debate × topic with `count()` and
+  `pivot_wider()` (the engine does not draw a two-way `table()`): budgets 26 of 27 in topic
+  1, coal 21 of 31 in topic 3, KRS 37 and 22 in topics 2 and 4.
+- **Task:** the share of the budget speeches with topic 1 on top, 26 / 27. One budget only,
+  the count 26 and the reversed share 26 / 29 are diagnosed.
+- **The silent trap**, that the topic numbers are arbitrary, is the note; exercise 73 shows
+  it with seed 7.
+
+Students see a new exercise 72 at the end of the list.
