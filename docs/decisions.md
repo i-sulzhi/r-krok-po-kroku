@@ -5246,3 +5246,39 @@ with seeds 2026 and 7.
 - KRS topics with at least 5 speeches: k = 3 two, k = 4 two, k = 6 three, for both seeds.
 
 Students see a new exercise 73 at the end of the list.
+
+## D189 — Lecture 9: fixes after two independent audits
+
+Two fresh agents audited exercises 66-73: a second-year student (on the live site) and a
+topic-model methodologist (sources, R re-runs). Every number in the texts matched R. The
+confirmed problems fixed here:
+
+- **Stop list vs. the stored model (68, 69, 72).** Exercise 68's note says the lab's stop
+  list drops lemmas in more than half of the speeches, but the stored model of 69, 72 and 73
+  was fitted without that step (scratchpad bg72b.R), so "ustawa", "polski" and "państwo" are
+  among its top words. The texts now say so: 69 scene 1 "Po stopwords-iso", 72 scene 3 "Ten
+  model nie miał progu połowy mów". Open for lab 6: its key must use the model the lab
+  builds, or the lab drops that step.
+- **Two meanings of beta (71).** The word prior is now `delta` (topicmodels' name); beta stays
+  the model's word-in-topic output (66, 72). Comments above the formula say what each factor
+  is and that alfa and delta are added pseudo-words.
+- **Wrong diagnoses.** 71: the scene's own code ("rada") gave the same p[1] as "no alpha"; it
+  now gets its own message. 68: `distinct()` without `zdanie` got "n >= 3, not n > 3"; it now
+  gets its own message, and "strict" shows only when the code has `n > 3`.
+- **71 success:** "mandat" is in topic 1, so it "przejdzie" (not "wróci") to topic 2.
+- **66 scene 5:** the 43% is shown as (2+1)/(5+2), the smoothing the picture uses.
+- **72:** the crosstab counts `temat` before `debata`, so the topic columns come in order
+  (were 1 2 4 3); scene 5 names alpha = 50 / k = 12.5 as a reason why gammas stay low;
+  prompt reworded ("temat 1 na pierwszym miejscu").
+- **73:** seed 7 changes the split of KRS too (26 / 32, not 37 / 22) and k = 3 gives 43 with
+  seed 7; perplexity is defined (lower = better fit, VEM, on the same speeches) and the scene
+  no longer claims it "never turns"; the lab call shows `iter = 1000, burnin = 200`.
+- **70:** the note gives the lab's minimum (O at least 8) next to a high O/E.
+- **Engine:** `lead()` and `lag()` get their own caption (the vector moved by one place, was
+  "works on each cell") and, with `slice_max()` and `slice_min()`, the dplyr badge (were
+  shown as base R).
+- **Polish:** "Na całym dniu" became "W całym dniu" (67, 68, 69, 70).
+
+Not changed, noted for later: perplexity on held-out data, topic validation by reading
+documents, stability across runs, lift/relevance ranking, the 67 message that calls an
+engine limit an R error, PROPN and other UPOS tags not spelled out in 69.

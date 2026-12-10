@@ -1195,6 +1195,11 @@ function call(entry, ctx) {
     return { pic: renderMap(input, v, { label: `${fname}()` }), caption: t('fx.sapply', { n: rLength(v) }) };
   }
 
+  // lead() and lag() (exercise 70): the vector moved by one place, not a cell-by-cell map.
+  if ((fname === 'lead' || fname === 'lag') && input && v && isAtomic(input) && isAtomic(v) && rLength(input) === rLength(v)) {
+    return { pic: renderMap(input, v, { label: `${fname}()` }), caption: t(fname === 'lead' ? 'fx.lead' : 'fx.lag', { fname }) };
+  }
+
   if (input && v && isAtomic(input) && isAtomic(v) && rLength(input) === rLength(v) && rLength(v) > 1 && (entry.node.args || []).length <= 2) {
     return { pic: renderMap(input, v, { label: `${fname}()` }), caption: t(fname.startsWith('str_') ? 'fx.map.text' : 'fx.map', { fname }) };
   }

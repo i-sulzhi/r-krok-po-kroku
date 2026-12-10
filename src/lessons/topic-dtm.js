@@ -107,7 +107,7 @@ export const topicDtm = {
       pick: 'sum(w_zdaniach$n == 1)',
     },
     {
-      say: 'Na całym dniu, w 133 mowach, zer jest 97,5%. 1753 z 3091 słów pada w jednej mowie.',
+      say: 'W całym dniu, w 133 mowach, zer jest 97,5%. 1753 z 3091 słów pada w jednej mowie.',
       code: DAY,
       pick: '1 - 10430 / (133 * 3091)',
     },

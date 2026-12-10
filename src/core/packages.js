@@ -13,7 +13,7 @@ const PACKAGES = {
   dplyr: ['filter', 'select', 'mutate', 'transmute', 'arrange', 'desc', 'group_by', 'ungroup',
     'summarise', 'summarize', 'count', 'n', 'slice', 'distinct', 'rename', 'pull', 'if_else',
     'case_when', 'left_join', 'right_join', 'inner_join', 'full_join', 'semi_join', 'anti_join',
-    'tibble', 'na_if'],
+    'tibble', 'na_if', 'lead', 'lag', 'slice_max', 'slice_min'],
   tidyr: ['pivot_wider', 'pivot_longer', 'drop_na', 'replace_na', 'complete'],
   stringr: ['str_length', 'str_detect', 'str_subset', 'str_which', 'str_count', 'str_extract',
     'str_extract_all', 'str_replace', 'str_replace_all', 'str_remove', 'str_remove_all', 'str_split', 'str_sub', 'str_to_upper',

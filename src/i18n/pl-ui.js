@@ -292,6 +292,8 @@ export const plUI = {
   'fx.regex.replace': 'Zamieniono {hits|kawałek|kawałki|kawałków} w {matched} z {total|tekstu|tekstów|tekstów}.',
   'fx.desc': 'desc() odwraca kolejność: od największej.',
   'fx.map': '{fname}() działa na każdej komórce osobno.',
+  'fx.lead': 'lead() przesuwa wektor o jedno miejsce: każda komórka dostaje następną wartość, ostatnia NA.',
+  'fx.lag': 'lag() przesuwa wektor o jedno miejsce: każda komórka dostaje poprzednią wartość, pierwsza NA.',
   'fx.newCol.logical': 'Kolumna «{col}»: TRUE w {k} z {n|wiersza|wierszy|wierszy}.',
   'fx.newCol.max': 'Kolumna «{col}»: najwięcej ({m}) w wierszu {r}.',
   'fx.newCol.number': 'Kolumna «{col}»: razem {s}, najwięcej ({m}) w wierszu {r}.',

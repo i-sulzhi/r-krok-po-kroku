@@ -124,7 +124,7 @@ export const topicStop = {
       pick: 'distinct(zdania, zdanie, lemat)',
     },
     {
-      say: 'Na całym dniu w ponad połowie ze 133 mów jest 6 lematów. To kandydaci na stop listę.',
+      say: 'W całym dniu w ponad połowie ze 133 mów jest 6 lematów. To kandydaci na stop listę.',
       code: HALF,
       pick: HALF,
     },
@@ -165,6 +165,7 @@ zdania[!zdania$lemat %in% lista, ]`,
     messages: {
       typed: 'Słowa mają wyjść z kodu. Policz zdania przez `count()`.',
       noDistinct: '„sędzia” ma 3 wystąpienia, ale w 2 zdaniach. Przed `count()` dodaj `distinct()`.',
+      noZdanie: '`distinct()` potrzebuje też kolumny `zdanie`. Bez niej każde słowo zostaje tylko raz.',
       strict: 'Nic nie zostało. „Co najmniej 3” to `n >= 3`, a nie `n > 3`.',
       general: 'Jeszcze nie to. Zrób `distinct()` par zdanie–słowo, potem `count(lemat)` i `filter()`.',
     },
@@ -174,6 +175,7 @@ zdania[!zdania$lemat %in% lista, ]`,
     nearMisses: [
       { name: 'counted occurrences', expect: 'noDistinct', code: 'count(zdania, lemat) |> filter(n >= 3)' },
       { name: 'strict threshold', expect: 'strict', code: 'distinct(zdania, zdanie, lemat) |> count(lemat) |> filter(n > 3)' },
+      { name: 'distinct without the sentence', expect: 'noZdanie', code: 'distinct(zdania, lemat) |> count(lemat) |> filter(n >= 3)' },
       { name: 'a word typed in', expect: 'typed', code: '"polski"' },
     ],
 
@@ -181,7 +183,11 @@ zdania[!zdania$lemat %in% lista, ]`,
       if (result?.reason === 'typed') return 'typed';
       const w = words(value);
       if (w && w.includes('sędzia') && w.includes('polski')) return 'noDistinct';
-      if (w && rLength(textColumn(value)) === 0) return 'strict';
+      if (w && rLength(textColumn(value)) === 0) {
+        const call = code.match(/distinct\([^)]*\)/)?.[0];
+        if (call && !/zdanie/.test(call)) return 'noZdanie';
+        return /n\s*>\s*3/.test(code) ? 'strict' : 'general';
+      }
       return 'general';
     },
   },

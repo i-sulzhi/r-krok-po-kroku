@@ -83,7 +83,10 @@ const BUDGETS = `budzety <- wyniki[wyniki$debata %in%
 budzety`;
 const PERPLEXITY = `# W laboratorium (tu nie uruchamiamy):
 # m <- LDA(dtm, k = 4, method = "Gibbs",
-#          control = list(seed = 2026))
+#          control = list(seed = 2026,
+#                         iter = 1000, burnin = 200))
+# perplexity: jak bardzo model jest zaskoczony
+# tekstem; tu policzona metodą VEM, na tych mowach
 ggplot(perpl, aes(x = k, y = perplexity)) +
   geom_line() + geom_point()`;
 const KRS = `krs <- wyniki[wyniki$debata == "KRS" &
@@ -118,12 +121,12 @@ export const topicChoices = {
       pick: cross(4, 2026),
     },
     {
-      say: 'Ziarno 7: budżety są teraz w temacie 2, KRS w 3 i 4. Numer tematu nic nie znaczy.',
+      say: 'Ziarno 7: budżety w temacie 2, KRS 26 i 32, nie 37 i 22. Zmienił się numer i podział.',
       code: cross(4, 7),
       pick: cross(4, 7),
     },
     {
-      say: 'Przy k = 3 KRS ma prawie cały jeden temat: 52 z 61 mów.',
+      say: 'Przy k = 3 i ziarnie 2026 KRS ma prawie jeden temat: 52 z 61 mów. Przy ziarnie 7: 43.',
       code: cross(3, 2026),
       pick: cross(3, 2026),
     },
@@ -138,9 +141,9 @@ export const topicChoices = {
       pick: 'budzety',
     },
     {
-      say: 'Perplexity spada przy każdym k i nigdzie nie skręca. Liczbę tematów wybiera badacz.',
+      say: 'Perplexity (niżej = lepsze dopasowanie) spada z każdym k. Nie wskaże k: wybiera badacz.',
       code: PERPLEXITY,
-      pick: PERPLEXITY.split('\n').slice(3).join('\n'),
+      pick: PERPLEXITY.split('\n').slice(6).join('\n'),
     },
   ],
 

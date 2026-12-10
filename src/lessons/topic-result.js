@@ -96,7 +96,7 @@ const TOP8 = `top8 <- tematy |>
 const SHARED = `${TOP8}
 count(top8, slowo) |> filter(n > 1)`;
 const BUDGET = 'budzet <- mowy[mowy$debata %in% c("Budżet23", "Budżet24"), ]';
-const CROSS = `count(mowy, debata, temat) |>
+const CROSS = `count(mowy, temat, debata) |>
   pivot_wider(names_from = temat, values_from = n,
               values_fill = 0)`;
 const SOLUTION = `${BUDGET}
@@ -135,7 +135,7 @@ export const topicResult = {
       pick: 'tematy[tematy$temat == 3, ]',
     },
     {
-      say: '„polski” i „państwo” są w ósemce dwóch tematów. Nie mówią, o czym jest temat.',
+      say: '„polski” i „państwo” są w ósemce dwóch tematów. Ten model nie miał progu połowy mów.',
       code: SHARED,
       pick: 'count(top8, slowo) |> filter(n > 1)',
     },
@@ -145,7 +145,7 @@ export const topicResult = {
       pick: 'mowa42',
     },
     {
-      say: 'W 88 ze 133 mów żaden temat nie ma połowy. „Temat mowy” to uproszczenie.',
+      say: 'W 88 ze 133 mów żaden temat nie ma połowy. Gamma wygładza alfa = 50 / k = 12,5.',
       code: 'sum(mowy$gamma < 0.5)',
       pick: 'sum(mowy$gamma < 0.5)',
     },
@@ -167,7 +167,7 @@ export const topicResult = {
   },
 
   task: {
-    prompt: 'Jaka część mów z obu debat budżetowych ma jako najwyższy temat 1?',
+    prompt: 'Jaka część mów z obu debat budżetowych ma temat 1 na pierwszym miejscu?',
     starter: '',
     check,
     solution: SOLUTION,

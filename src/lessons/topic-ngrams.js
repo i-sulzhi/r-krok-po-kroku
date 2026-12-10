@@ -108,7 +108,7 @@ export const topicNgrams = {
       pick: 'count(pary, para, sort = TRUE)',
     },
     {
-      say: 'Na całym dniu najczęstsze pary to „to być” i „nie być”. Częsta para to jeszcze nie fraza.',
+      say: 'W całym dniu najczęstsze pary to „to być” i „nie być”. Częsta para to jeszcze nie fraza.',
       code: 'dzien',
       pick: 'dzien',
     },
@@ -154,7 +154,7 @@ paste(pary$lemat, pary$nastepne, sep = "_")`,
       general: 'Jeszcze nie to. Najpierw `E <- wegiel$n1 * wegiel$n2 / N`, potem `wegiel$O / E`.',
     },
     success: 'Dobrze. O/E to 1076: „węgiel kamienny” to fraza.',
-    note: 'W laboratorium pary z wysokim O/E sklejasz w jedno słowo, na przykład „węgiel_kamienny”.',
+    note: 'W laboratorium sklejasz pary z wysokim O/E i O co najmniej 8, np. „węgiel_kamienny”.',
 
     nearMisses: [
       { name: 'E only', expect: 'expected', code: 'wegiel$n1 * wegiel$n2 / N' },

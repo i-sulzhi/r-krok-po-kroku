@@ -77,7 +77,7 @@ export const topicPos = {
 
   scenes: [
     {
-      say: 'Po stop liście model znalazł temat mówienia: „chcieć”, „mówić”. Wziął 27 z 61 mów o KRS.',
+      say: 'Po stopwords-iso model znalazł temat mówienia: „chcieć”, „mówić”. Wziął 27 z 61 mów o KRS.',
       code: TOPIC_C,
       pick: 'temat',
     },
@@ -97,7 +97,7 @@ export const topicPos = {
       pick: 'c("NOUN", "ADJ", "PROPN")',
     },
     {
-      say: 'Na całym dniu nazwy własne to „polska”, „krs”, „pis”. Bez PROPN wypadłyby z tematów.',
+      say: 'W całym dniu nazwy własne to „polska”, „krs”, „pis”. Bez PROPN wypadłyby z tematów.',
       code: 'wlasne',
       pick: 'wlasne',
     },

@@ -86,7 +86,7 @@ export const topicIntro = {
       picture: { ...PICTURE, step: 'topics' },
     },
     {
-      say: 'Zdanie jest **mieszanką** tematów. Zdanie 1 mówi o sędziach, a w 43% należy do tematu 1.',
+      say: 'Zdanie to **mieszanka**: 2 z 5 słów zdania 1 to temat 1. Model dolicza 1: (2+1)/(5+2) = 43%.',
       picture: { ...PICTURE, step: 'mix' },
     },
     {
