@@ -1,7 +1,7 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Being built: exercises 65-68 are done (D179, D180, D183, D184). Since D182 (a new exercise 56
+Being built: exercises 65-69 are done (D179, D180, D183-D185). Since D182 (a new exercise 56
 in lecture 7) every number of this plan is one lower than on the site: 65-66 are 66-67 there,
 and the planned 67-72 become 68-73. A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
@@ -383,4 +383,9 @@ NOUN and ADJ keep 6 of 13 rows, with PROPN 7 ("Bodnar"). The whole day after the
 three parts of speech keep 15 971. Variant D of section 3 and the 3 091 lemmas of 67
 include PROPN, so "nouns and adjectives" in this plan means NOUN, ADJ and PROPN.
 
-**Next:** exercise 69 of this plan (70 on the site), pairs of words: n-grams.
+**69 (70 on the site), D185.** Three real sentences as lemmas, 15 words, 12 pairs within
+sentences; the task is the O/E of "węgiel kamienny" (1 076). The plan's open figure: pairs
+made after the stop words are removed join non-neighbours in 8 603 of 20 802 cases (41%);
+without sentence groups 2 663 of 40 766 pairs cross a sentence end (scratchpad ng70.R).
+
+**Next:** exercise 70 of this plan (71 on the site), one Gibbs step by hand.

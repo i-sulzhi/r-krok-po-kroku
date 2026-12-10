@@ -1,0 +1,179 @@
+/**
+ * Lesson: pairs of words, n-grams -- module 15, lecture 9 (D178, D185).
+ *
+ * Exercise 69 of the lecture 9 plan (70 on the site since D182). `lead()` puts the next
+ * word next to each word, `paste()` makes the pair, `count()` ranks the pairs; lecture 7's
+ * O/E tells a phrase from a frequent pair.
+ *
+ * Three real sentences of 2023-12-20 as udpipe's lemmas (speeches 59, 84 and 83 of the
+ * day): 15 words. Silent traps, each a scene:
+ *   - without `group_by(zdanie)` the last word of a sentence gets the first word of the
+ *     next one ("sprawiedliwość to", "dramat krajowy"); on the whole day 2 663 of 40 766
+ *     pairs within a speech cross a sentence end;
+ *   - a three-word name is two pairs ("krajowy rada", "rada sądownictwo", 2 each here,
+ *     116 and 115 on the day), which count its words twice in a topic model;
+ *   - removing the stop words before making the pairs joins words that were not
+ *     neighbours: 8 603 of the 20 802 pairs (41%) are pairs that never stand side by side
+ *     in the text ("szanowny marszałek" 41, "prawo sprawiedliwość" 32).
+ *
+ * Whole-day figures from WSL R, all 40 899 lemmas without punctuation, pairs within a
+ * sentence (scratchpad ng70.R). O/E = O / (n1 * n2 / N): "to być" 4.2, "nie być" 5.0,
+ * "krajowy rada" 260, "trybunał konstytucyjny" 264; the task's "węgiel kamienny" 1 076.
+ */
+
+import { typedIn, oneCell } from './schema.js';
+import { isAtomic, rLength } from '../core/rvalue.js';
+
+const ZDANIA = `zdania <- data.frame(
+  zdanie = rep(1:3, c(8, 3, 4)),
+  lemat = c("konstytucyjny", "krajowy", "rada",
+            "sądownictwo", "to", "serce", "wymiar",
+            "sprawiedliwość", "to", "być", "dramat",
+            "krajowy", "rada", "sądownictwo",
+            "funkcjonować"))`;
+
+const SETUP = `# Trzy zdania z Sejmu, 20 grudnia 2023, jako lematy:
+# „Konstytucyjna Krajowa Rada Sądownictwa to serce
+# wymiaru sprawiedliwości.” „To jest dramat.”
+# „Krajowa Rada Sądownictwa funkcjonowała.”
+${ZDANIA}
+# Cały dzień: 40899 słów. O to liczba par, n1 i n2
+# to liczby pierwszego i drugiego słowa
+N <- 40899
+dzien <- data.frame(
+  para = c("to być", "nie być", "krajowy rada",
+           "rada sądownictwo", "trybunał konstytucyjny"),
+  O = c(151, 121, 116, 115, 60),
+  n1 = c(923, 616, 126, 145, 101),
+  n2 = c(1599, 1599, 145, 151, 92))
+wegiel <- data.frame(para = "węgiel kamienny",
+                     O = 13, n1 = 38, n2 = 13)`;
+
+const NEXT = 'mutate(zdania, nastepne = lead(lemat))';
+const GROUPED = `zdania |>
+  group_by(zdanie) |>
+  mutate(nastepne = lead(lemat))`;
+const PAIRS = `pary <- zdania |>
+  group_by(zdanie) |>
+  mutate(nastepne = lead(lemat)) |>
+  ungroup() |>
+  filter(!is.na(nastepne))
+pary$para <- paste(pary$lemat, pary$nastepne)
+count(pary, para, sort = TRUE)`;
+const RATIO = `N <- 40899
+E <- dzien$n1 * dzien$n2 / N
+round(dzien$O / E, 1)`;
+const STOP = `# Cały dzień: pary zrobione po usunięciu stop słów
+# i te z nich, których w tekście nie było obok siebie
+round(100 * 8603 / 20802)`;
+
+const SOLUTION = `E <- wegiel$n1 * wegiel$n2 / N
+wegiel$O / E`;
+
+const number = (raw) => {
+  const value = oneCell(raw);
+  return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
+};
+const GOAL = 13 / (38 * 13 / 40899);
+
+/** O/E of "węgiel kamienny": 40899 / 38 = 1076.3. */
+function check({ value, code }) {
+  if (typedIn(code)) return { ok: false, reason: 'typed' };
+  return Math.abs(number(value) - GOAL) < 0.6 ? { ok: true } : { ok: false, reason: 'wrong-value' };
+}
+check.compare = {};
+
+export const topicNgrams = {
+  id: 'topic-ngrams',
+  module: 15,
+  lecture: 9,
+  requires: ['topic-pos'],
+  title: 'Pary słów: n-gramy',
+  setup: SETUP,
+
+  scenes: [
+    {
+      say: '`lead()` stawia obok słowa następne. Ale „sprawiedliwość” dostaje „to” z innego zdania.',
+      code: `${ZDANIA}\n${NEXT}`,
+      pick: 'lead(lemat)',
+    },
+    {
+      say: '`group_by(zdanie)` zamyka każde zdanie. Ostatnie słowo dostaje NA, a nie obce słowo.',
+      code: GROUPED,
+      pick: GROUPED,
+    },
+    {
+      say: 'Nazwa z trzech słów to dwie pary: „krajowy rada” i „rada sądownictwo”, każda 2 razy.',
+      code: PAIRS,
+      pick: 'count(pary, para, sort = TRUE)',
+    },
+    {
+      say: 'Na całym dniu najczęstsze pary to „to być” i „nie być”. Częsta para to jeszcze nie fraza.',
+      code: 'dzien',
+      pick: 'dzien',
+    },
+    {
+      say: 'O/E z wykładu 7 mówi, ile razy częściej niż przypadkiem: „to być” 4,2, „krajowy rada” 260.',
+      code: RATIO,
+      pick: 'round(dzien$O / E, 1)',
+    },
+    {
+      say: 'Pary zrobione po stop liście w 41% łączą słowa, które w tekście nie stały obok siebie.',
+      code: STOP,
+      pick: 'round(100 * 8603 / 20802)',
+    },
+  ],
+
+  play: {
+    say: 'Twoja kolej. Zrób pary bez `group_by()` albo sklej je znakiem „_”.',
+    code: PAIRS,
+    chips: [
+      `pary <- mutate(zdania, nastepne = lead(lemat))
+pary$para <- paste(pary$lemat, pary$nastepne)
+count(pary, para, sort = TRUE)`,
+      `pary <- mutate(zdania, nastepne = lead(lemat))
+paste(pary$lemat, pary$nastepne, sep = "_")`,
+      'dzien[dzien$O / (dzien$n1 * dzien$n2 / N) > 100, ]',
+    ],
+  },
+
+  task: {
+    prompt: 'Policz O/E dla pary „węgiel kamienny” z tabeli `wegiel`. Czy to fraza?',
+    starter: '',
+    check,
+    solution: SOLUTION,
+    hints: [
+      'Oczekiwana liczba par: `E <- wegiel$n1 * wegiel$n2 / N`.',
+      'Potem `wegiel$O / E`.',
+    ],
+    messages: {
+      typed: 'Liczba ma wyjść z kodu. Weź liczby z tabeli `wegiel` i `N`.',
+      expected: 'To E, liczba par przy przypadku. Podziel przez nią O: `wegiel$O / E`.',
+      inverted: 'To E / O. Odwróć dzielenie: `wegiel$O / E`.',
+      noN: 'Brakuje N. Przy przypadku E = n1 · n2 / N.',
+      general: 'Jeszcze nie to. Najpierw `E <- wegiel$n1 * wegiel$n2 / N`, potem `wegiel$O / E`.',
+    },
+    success: 'Dobrze. O/E to 1076: „węgiel kamienny” to fraza.',
+    note: 'W laboratorium pary z wysokim O/E sklejasz w jedno słowo, na przykład „węgiel_kamienny”.',
+
+    nearMisses: [
+      { name: 'E only', expect: 'expected', code: 'wegiel$n1 * wegiel$n2 / N' },
+      { name: 'inverted', expect: 'inverted', code: '(wegiel$n1 * wegiel$n2 / N) / wegiel$O' },
+      { name: 'no N', expect: 'noN', code: 'wegiel$O / (wegiel$n1 * wegiel$n2)' },
+      { name: 'a number typed in', expect: 'typed', code: '1076' },
+    ],
+
+    diagnose({ value, code, result }) {
+      if (result?.reason === 'typed') return 'typed';
+      const x = number(value);
+      const e = 38 * 13 / 40899;
+      const near = (y) => Math.abs(x - y) < 1e-6;
+      if (near(e)) return 'expected';
+      if (near(e / 13)) return 'inverted';
+      if (near(13 / (38 * 13))) return 'noN';
+      return 'general';
+    },
+  },
+};
+
+export default topicNgrams;

@@ -850,6 +850,7 @@ export const plUI = {
   'gl.fn.sort': 'sortuje sam wektor. Braki NA znikają.',
   'gl.fn.summarise': 'zwija tabelę, albo każdą grupę, do jednego wiersza.',
   'gl.fn.group_by': 'dzieli tabelę na grupy według kolumny.',
+  'gl.fn.ungroup': 'zdejmuje podział na grupy z group_by(). Dalsze kroki działają znowu na całej tabeli.',
   'gl.fn.max': 'największa wartość.',
   'gl.fn.min': 'najmniejsza wartość.',
   'gl.fn.median': 'mediana: wartość środkowa. Połowa osób ma mniej, połowa więcej.',

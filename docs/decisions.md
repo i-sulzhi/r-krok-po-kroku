@@ -5153,3 +5153,27 @@ numbers (scratchpad pos69.R).
   Lab 6 keeps NOUN, ADJ and PROPN.
 
 Students see a new exercise 69 at the end of the list.
+
+## D185 — Exercise 70: pairs of words, n-grams
+
+Exercise 69 of the lecture 9 plan, 70 on the site ("Pary słów: n-gramy", id
+`topic-ngrams`). Figures from WSL R on all 40 899 lemmas of 2023-12-20 without punctuation,
+pairs within a sentence (scratchpad ng70.R).
+
+- **Data:** three real sentences as udpipe's lemmas (speeches 59, 84 and 83): "Konstytucyjna
+  Krajowa Rada Sądownictwa to serce wymiaru sprawiedliwości.", "To jest dramat.",
+  "Krajowa Rada Sądownictwa funkcjonowała." 15 words.
+- **Scenes:** `lead()` puts the next word next to each word, and "sprawiedliwość" gets "to"
+  of the next sentence; `group_by(zdanie)` closes each sentence (NA instead); `paste()` and
+  `count()` give 12 pairs, the three-word name as two pairs ("krajowy rada", "rada
+  sądownictwo", 2 each); the day's most frequent pairs are "to być" 151 and "nie być" 121;
+  O/E = O / (n1 · n2 / N) as in lecture 7: 4.2 and 5.0 against "krajowy rada" 260 and
+  "trybunał konstytucyjny" 264.
+- **The trap of order, counted as the plan asked:** with the stop words removed before the
+  pairs are made, 8 603 of 20 802 pairs (41%) join words that never stand side by side
+  ("szanowny marszałek" 41, "prawo sprawiedliwość" 32). Without sentence groups 2 663 of
+  the 40 766 pairs within a speech cross a sentence end ("marszałek wysoki" 69).
+- **Task:** O/E of "węgiel kamienny" from the table `wegiel` (O 13, n1 38, n2 13, N 40 899):
+  1 076. E alone, E / O and O / (n1 · n2) without N are diagnosed.
+
+Students see a new exercise 70 at the end of the list.
