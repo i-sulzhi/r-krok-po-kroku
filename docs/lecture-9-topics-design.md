@@ -1,7 +1,7 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Being built: exercises 65-69 are done (D179, D180, D183-D185). Since D182 (a new exercise 56
+Being built: exercises 65-70 are done (D179, D180, D183-D186). Since D182 (a new exercise 56
 in lecture 7) every number of this plan is one lower than on the site: 65-66 are 66-67 there,
 and the planned 67-72 become 68-73. A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
@@ -388,4 +388,9 @@ sentences; the task is the O/E of "węgiel kamienny" (1 076). The plan's open fi
 made after the stop words are removed join non-neighbours in 8 603 of 20 802 cases (41%);
 without sentence groups 2 663 of 40 766 pairs cross a sentence end (scratchpad ng70.R).
 
-**Next:** exercise 70 of this plan (71 on the site), one Gibbs step by hand.
+**70 (71 on the site), D186.** One step for "rada" of sentence 3 (p 0.21 / 0.79; the draw
+0.699 sends it to topic 2), alpha 0 gives p[1] = 0 and alpha 25 gives 0.43; the task is
+p[1] for "mandat" of sentence 1 (0.285). The 1 000 repetitions are named in the note, not
+run (scratchpad g71.R).
+
+**Next:** exercise 71 of this plan (72 on the site), beta and gamma.

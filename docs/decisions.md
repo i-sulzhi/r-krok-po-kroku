@@ -5177,3 +5177,27 @@ pairs within a sentence (scratchpad ng70.R).
   1 076. E alone, E / O and O / (n1 · n2) without N are diagnosed.
 
 Students see a new exercise 70 at the end of the list.
+
+## D186 — Exercise 71: one Gibbs step by hand
+
+Exercise 70 of the lecture 9 plan, 71 on the site ("Jeden krok w środku modelu", id
+`topic-gibbs`). Figures from R 4.6.2 (scratchpad g71.R).
+
+- **Data:** the six sentences of exercises 66-67 with the topic topicmodels gave each word
+  (alpha 1, delta 0.1, seed 2026), V = 19 words.
+- **The step:** "rada" of sentence 3, which the model put in the coal topic, is taken out
+  (`zdania[-12, ]`). Its sentence has 0 words in topic 1 and 2 in topic 2; the word occurs
+  nowhere else; the topics hold 13 and 10 words. The weight (words of the sentence in the
+  topic + alpha) × (uses of the word + beta) / (words in the topic + V · beta) gives
+  p = 0.21 / 0.79; `set.seed(2026); runif(1)` is 0.699, the engine's generator matches R's,
+  so "rada" moves to topic 2.
+- **The silent trap, alpha:** with 0, p[1] is exactly 0, a sentence without words in a
+  topic can never get one; with topicmodels' default for Gibbs, 50 / k = 25, the sentence
+  barely matters (0.43 / 0.57).
+- **Task:** the same step for "mandat" of sentence 1: p[1] = 0.285. Alpha left out (0.210),
+  the word left in its own counts (0.861), the weight instead of the probability and p[2]
+  are diagnosed.
+- The plan's last scene, the step repeated 1 000 times for every word, is left to the note;
+  the stored result is the `temat` column the exercise starts from.
+
+Students see a new exercise 71 at the end of the list.

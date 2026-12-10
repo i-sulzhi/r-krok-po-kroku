@@ -896,6 +896,7 @@ export const plUI = {
   'gl.fn.unique': 'zostawia każdą wartość tylko raz, w kolejności pierwszego wystąpienia.',
   'gl.fn.sapply': 'powtarza ten sam kod dla każdej wartości i zbiera wyniki w wektor. sapply(1:5, ...) daje 5 liczb.',
   'gl.fn.sample': 'losuje elementy bez powtórzeń. sample(nrow(ess), 20) to 20 numerów wierszy z 30.',
+  'gl.fn.runif': 'losuje liczby z przedziału od 0 do 1, każdą równie łatwo. Po set.seed() wychodzą te same.',
   'gl.fn.set.seed': 'ustala losowanie, żeby dało się je powtórzyć. Ta sama liczba daje ten sam wynik, też w RStudio.',
   'gl.fn.residuals': 'reszty modelu: prawdziwa wartość minus prosta, jedna na osobę.',
   'gl.fn.fitted': 'prosta modelu odczytana przy każdej osobie z danych.',

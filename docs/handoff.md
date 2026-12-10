@@ -446,6 +446,7 @@ of exercise 21 in D70 by D74).
 | D183 | Exercise 68 "Stop lista korpusu": document frequency with `distinct() |> count()`, the politeness forms after stopwords-iso, the lemmas in more than half of the 133 speeches, the threshold as a decision | 6712ce2 |
 | D184 | Exercise 69 "Części mowy": udpipe's `upos` with `%in%`, the speaking topic of variant C, the trap of the dropped proper nouns ("Bodnar", "krs", "pis"); variant D includes PROPN | 223e521 |
 | D185 | Exercise 70 "Pary słów: n-gramy": `lead()` within `group_by(zdanie)`, `paste()` and `count()` on three real sentences, a three-word name as two pairs, O/E of the day's pairs, 41% false pairs when stop words go first | d7b7cb6 |
+| D186 | Exercise 71 "Jeden krok w środku modelu": one Gibbs step for "rada" (p 0.21 / 0.79, `runif()` draws topic 2), alpha 0 and 50 / k as the trap, the task asks p[1] for "mandat" (0.285) | (pending) |
 
 ## 5. State on 2026-10-26
 
