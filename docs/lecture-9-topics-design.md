@@ -1,7 +1,7 @@
 # Lecture 9 design: topics in the Sejm debates (topic modelling)
 
 Status: plan agreed with the author, 2026-12-07 (all six questions of section 9 answered).
-Being built: exercises 65-67 are done (D179, D180, D183). Since D182 (a new exercise 56
+Being built: exercises 65-68 are done (D179, D180, D183, D184). Since D182 (a new exercise 56
 in lecture 7) every number of this plan is one lower than on the site: 65-66 are 66-67 there,
 and the planned 67-72 become 68-73. A hybrid like lecture 6
 (D109): the site shows what happens inside a topic model and the preparation of the text
@@ -377,4 +377,10 @@ at least 3 of the 6 sentences ("polski"); `count()` without `distinct()` adds "s
 occurrences, 2 sentences). By occurrences "sędzia" and "sąd" are in the day's top six; at a
 30% threshold the list has 27 lemmas, "sędzia" and "sąd" among them.
 
-**Next:** exercise 68 of this plan (69 on the site), parts of speech.
+**68 (69 on the site), D184.** Built on Kaleta's sentence with its stored udpipe output:
+NOUN and ADJ keep 6 of 13 rows, with PROPN 7 ("Bodnar"). The whole day after the stop list
+(scratchpad pos69.R): 21 856 words, NOUN 10 862, ADJ 4 097, VERB 4 089, PROPN 1 012; the
+three parts of speech keep 15 971. Variant D of section 3 and the 3 091 lemmas of 67
+include PROPN, so "nouns and adjectives" in this plan means NOUN, ADJ and PROPN.
+
+**Next:** exercise 69 of this plan (70 on the site), pairs of words: n-grams.

@@ -74,6 +74,7 @@ import { sentCheck } from './sent-check.js';
 import { topicIntro } from './topic-intro.js';
 import { topicDtm } from './topic-dtm.js';
 import { topicStop } from './topic-stop.js';
+import { topicPos } from './topic-pos.js';
 
 export const LESSONS = [
   vectors,
@@ -144,6 +145,7 @@ export const LESSONS = [
   topicIntro,
   topicDtm,
   topicStop,
+  topicPos,
 ];
 
 /**

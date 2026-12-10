@@ -5130,3 +5130,26 @@ Exercise 67 of the lecture 9 plan, 68 on the site since D182 ("Stop lista korpus
   hold on lemmas of all parts of speech; with nouns and adjectives only "polski" is 76.
 
 Students see a new exercise 68 at the end of the list.
+
+## D184 — Exercise 69: parts of speech as a filter
+
+Exercise 68 of the lecture 9 plan, 69 on the site ("Części mowy", id `topic-pos`). Figures
+from WSL R on the 133 speeches of 2023-12-20 after stopwords-iso, the forms of address and
+numbers (scratchpad pos69.R).
+
+- **The problem shown first:** variant C's topic of speaking ("chcieć mówić powiedzieć
+  prawo czas mieć dziękować", 27 of the 61 KRS speeches).
+- **The filter:** udpipe's `upos` on Sebastian Kaleta's sentence of the KRS debate, the one
+  whose real udpipe output the page already stores. `ann$upos %in% c("NOUN", "ADJ")` keeps
+  6 of 13 rows; "chce" goes.
+- **The silent trap:** the same filter drops "Bodnar" (PROPN), the man the sentence is
+  about. On the whole day the proper nouns are "polska" 124, "krs" 87, "polak" 62, "pis"
+  54, "neo-krs" 27, "tvp" 25. The task asks how many words remain with NOUN, ADJ and PROPN
+  (7); 6 is diagnosed as the missing PROPN.
+- **The whole day:** 21 856 words after the stop list: NOUN 10 862, ADJ 4 097, VERB 4 089,
+  PROPN 1 012, ADV 798, the rest 998. The three parts of speech keep 15 971 (3 091 lemmas).
+- **A correction to the plan:** variant D, and the 3 091 lemmas of exercise 67, already
+  include PROPN (scratchpad lda2.R, dtm66b.R); the plan's text said "nouns and adjectives".
+  Lab 6 keeps NOUN, ADJ and PROPN.
+
+Students see a new exercise 69 at the end of the list.
