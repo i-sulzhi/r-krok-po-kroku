@@ -450,7 +450,7 @@ of exercise 21 in D70 by D74).
 | D187 | Exercise 72 "Co model oddaje: beta i gamma": the stored result of the lab's model, top words by `slice_max()`, shared words, a speech as a mixture, 88 of 133 mixed, debate × topic; the task asks the budget share (26 / 27) | 24fea53 |
 | D188 | Exercise 73 "Wybory badacza: k i ziarno": six stored models (k = 3, 4, 6; seeds 2026 and 7) as debate × topic tables, both budgets always together, perplexity that never turns; the task counts KRS topics with at least 5 speeches at k = 6 (3) | 3e66480 |
 | D189 | Lecture 9 fixes after a student and an expert audit: stop-list framing, `delta` for the word prior, two wrong diagnoses (68, 71), smoothing of 43%, ordered topic columns, seed changes the split, perplexity defined, lab call with iter and burnin, lead()/lag() caption and dplyr badge | 3f62686 |
-| D190 | Lecture 9, second audit round (student, expert, instructor): the word factor in the Gibbs step, alpha as the cause of mixed speeches, seed splits the coal debate, threshold rule, starter and more diagnoses in 66, 69, 71, 72, lab 6 order | 573079923218eebe |
+| D190 | Lecture 9, second audit round (student, expert, instructor): the word factor in the Gibbs step, alpha as the cause of mixed speeches, seed splits the coal debate, threshold rule, starter and more diagnoses in 66, 69, 71, 72, lab 6 order | b11dd0b |
 
 ## 5. State on 2026-10-26
 
