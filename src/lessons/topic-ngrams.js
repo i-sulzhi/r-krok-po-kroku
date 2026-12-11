@@ -1,6 +1,9 @@
 /**
  * Lesson: pairs of words, n-grams -- module 15, lecture 9 (D178, D185).
  *
+ * D195: the setup holds scene 3's `pary`, so the pair-counting scene is three short steps
+ * in one pipe and says why a three-word name matters (its middle word counts twice).
+ *
  * Exercise 69 of the lecture 9 plan (70 on the site since D182). `lead()` is first shown
  * on the bare column (D194: building the table in the scene's code hid what it does), then
  * puts the next word next to each word, `paste()` makes the pair, `count()` ranks the pairs; lecture 7's
@@ -38,6 +41,11 @@ const SETUP = `# Trzy zdania z Sejmu, 20 grudnia 2023, jako lematy:
 # wymiaru sprawiedliwości.” „To jest dramat.”
 # „Krajowa Rada Sądownictwa funkcjonowała.”
 ${ZDANIA}
+# Wynik sceny 3: każde słowo z następnym w tym samym zdaniu
+pary <- zdania |>
+  group_by(zdanie) |>
+  mutate(nastepne = lead(lemat)) |>
+  ungroup()
 # Cały dzień: 40899 słów. O to liczba par, n1 i n2
 # to liczby pierwszego i drugiego słowa
 N <- 40899
@@ -51,16 +59,15 @@ wegiel <- data.frame(para = "węgiel kamienny",
                      O = 13, n1 = 38, n2 = 13)`;
 
 const NEXT = 'mutate(zdania, nastepne = lead(lemat))';
-const GROUPED = `zdania |>
-  group_by(zdanie) |>
-  mutate(nastepne = lead(lemat))`;
-const PAIRS = `pary <- zdania |>
+const GROUPED = `pary <- zdania |>
   group_by(zdanie) |>
   mutate(nastepne = lead(lemat)) |>
-  ungroup() |>
-  filter(!is.na(nastepne))
-pary$para <- paste(pary$lemat, pary$nastepne)
-count(pary, para, sort = TRUE)`;
+  ungroup()
+pary`;
+const PAIRS = `pary |>
+  filter(!is.na(nastepne)) |>
+  mutate(para = paste(lemat, nastepne)) |>
+  count(para, sort = TRUE)`;
 const RATIO = `N <- 40899
 E <- dzien$n1 * dzien$n2 / N
 round(dzien$O / E, 1)`;
@@ -106,12 +113,12 @@ export const topicNgrams = {
     {
       say: '`group_by(zdanie)` zamyka każde zdanie. Ostatnie słowo dostaje NA, a nie obce słowo.',
       code: GROUPED,
-      pick: GROUPED,
+      pick: 'zdania |>\n  group_by(zdanie) |>\n  mutate(nastepne = lead(lemat))',
     },
     {
-      say: 'Nazwa z trzech słów to dwie pary: „krajowy rada” i „rada sądownictwo”, każda 2 razy.',
+      say: 'Pary są z lematów. Nazwa z trzech słów to dwie pary, więc „rada” liczy się dwa razy.',
       code: PAIRS,
-      pick: 'count(pary, para, sort = TRUE)',
+      pick: PAIRS,
     },
     {
       say: 'W całym dniu najczęstsze pary to „to być” i „nie być”. Częsta para to jeszcze nie fraza.',
@@ -134,11 +141,14 @@ export const topicNgrams = {
     say: 'Twoja kolej. Zrób pary bez `group_by()` albo sklej je znakiem „_”.',
     code: PAIRS,
     chips: [
-      `pary <- mutate(zdania, nastepne = lead(lemat))
-pary$para <- paste(pary$lemat, pary$nastepne)
-count(pary, para, sort = TRUE)`,
-      `pary <- mutate(zdania, nastepne = lead(lemat))
-paste(pary$lemat, pary$nastepne, sep = "_")`,
+      `zdania |>
+  mutate(nastepne = lead(lemat)) |>
+  filter(!is.na(nastepne)) |>
+  mutate(para = paste(lemat, nastepne)) |>
+  count(para, sort = TRUE)`,
+      `pary |>
+  filter(!is.na(nastepne)) |>
+  mutate(para = paste(lemat, nastepne, sep = "_"))`,
       'dzien[dzien$O / (dzien$n1 * dzien$n2 / N) > 100, ]',
     ],
   },

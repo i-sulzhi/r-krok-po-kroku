@@ -233,7 +233,7 @@ const FACTS = {
     ['Z 21856 słów', 'sum(czesci$n)', 21856],
     ['zostawiają 15971', 'sum(czesci$n[czesci$upos %in% c("NOUN", "ADJ", "PROPN")])', 15971],
     ['Zostaje 7 słów', 'sum(udpipe(tekst2, "polish-pdb")$upos %in% c("NOUN", "ADJ", "PROPN"))', 7]],
-  'topic-ngrams': [['każda 2 razy', 'sum(paste(zdania$lemat[-15], zdania$lemat[-1]) == "krajowy rada" & zdania$zdanie[-15] == zdania$zdanie[-1])', 2],
+  'topic-ngrams': [['to dwie pary', 'sum(c("krajowy rada", "rada sądownictwo") %in% paste(pary$lemat, pary$nastepne))', 2],
     ['„to być” 4,2', 'round(dzien$O[1] / (dzien$n1[1] * dzien$n2[1] / N), 1)', 4.2],
     ['„krajowy rada” 260', 'round(dzien$O[3] / (dzien$n1[3] * dzien$n2[3] / N))', 260],
     ['w 41%', 'round(100 * 8603 / 20802)', 41],

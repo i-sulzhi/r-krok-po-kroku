@@ -5472,3 +5472,14 @@ word with the next one under it and NA at the end. Scene 2 puts the shifted colu
 the word with `mutate()` and shows the sentence-crossing trap ("sprawiedliwość" gets "to").
 Seven scenes, as before.
 
+## D195. Exercise 70 counts pairs in three short steps
+
+Scene 4 of exercise 70 repeated scene 3's grouping and then mixed a pipe with
+`pary$para <- paste(pary$lemat, pary$nastepne)`: seven lines and 24 steps for one idea, and
+it never said why a three-word name matters. Now scene 3 saves its result as `pary` (with
+`ungroup()`), the setup holds the same `pary` so that each scene runs on its own, and
+scene 4 is one pipe: `filter(!is.na(nastepne))`, `mutate(para = paste(lemat, nastepne))`,
+`count(para, sort = TRUE)` (11 steps). Its text says the pairs are of lemmas and that
+"rada" counts twice. The "Twoja kolej" chips use the same pipe style. Same numbers: 12
+pairs, "krajowy rada" and "rada sądownictwo" 2 each.
+
