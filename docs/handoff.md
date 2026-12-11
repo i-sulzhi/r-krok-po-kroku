@@ -453,7 +453,7 @@ of exercise 21 in D70 by D74).
 | D190 | Lecture 9, second audit round (student, expert, instructor): the word factor in the Gibbs step, alpha as the cause of mixed speeches, seed splits the coal debate, threshold rule, starter and more diagnoses in 66, 69, 71, 72, lab 6 order | b11dd0b |
 | D191 | Lab 6 in RStudio: a topic model on lab 4's table (udpipe, stop list, content-word pairs, parts of speech, LDA), question page, starter, menu link; key local | 6516052 (2026-12-11) |
 | D192 | The topic lab replaces lab 4 (rvest): lab/lab4.html, lab4.Rmd, pobierz_mowy.R builds sejm_mowy.csv; old lab 4 key archived locally | 6516052 (2026-12-11) |
-| D193 | Lab 4 fixes after three student runs; trainer opens exercise N from #N | (pending) |
+| D193 | Lab 4 fixes after three student runs; trainer opens exercise N from #N | 69fade6 (2026-12-11) |
 
 ## 5. State on 2026-10-26
 
