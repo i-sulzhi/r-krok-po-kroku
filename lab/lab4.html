@@ -64,14 +64,14 @@
   <p>Najważniejsza zasada brzmi tak: <b>temat to lista słów, a nazwę nadajesz mu Ty</b>.
     Model nie wie, o czym są debaty. Daje tylko słowa, które padają razem, i to Ty sprawdzasz,
     czy coś z nich wynika.</p>
-  <p>Zaplanuj około dwóch godzin, a z zadaniami dla chętnych do trzech godzin, a wcześniej około
+  <p>Zaplanuj dwie do trzech godzin, a z zadaniami dla chętnych więcej, a wcześniej około
     godziny na ćwiczenia w trenażerze.
     Pobranie wypowiedzi z Sejmu trwa około 4 minut. Pierwsze uruchomienie raportu pobiera
     model języka polskiego (około 25 MB) i dzieli tekst na słowa przez około minutę.</p>
 
   <h2>Jak pracować</h2>
   <ol>
-    <li>Najpierw przejdź w trenażerze ćwiczenia <span style="white-space:nowrap">66-73</span>
+    <li>Najpierw przejdź w trenażerze ćwiczenia <span style="white-space:nowrap"><a href="../#66">66</a>-73</span>
       z wykładu 9. Każde pytanie niżej mówi, które ćwiczenie pomaga.</li>
     <li>Rób pytania po kolei. Raport buduj przyciskiem Knit, tak jak w laboratorium 3.
       Wzorem układu raportu jest <a href="lab3-wzor.html">wzór z laboratorium 3</a>.</li>
@@ -166,14 +166,16 @@ ann &lt;- readRDS("adnotacje.rds")
 slowa &lt;- ann |&gt;
   filter(upos != "PUNCT") |&gt;
   transmute(doc_id, zdanie = sentence_id, lemat = str_to_lower(lemma), upos)</code></pre>
-    <p class="hint">Pomoże: ćwiczenia 57 i 59 oraz wykład 8. Liczbę wierszy daje
+    <p class="hint">Pomoże: ćwiczenia <a href="../#57">57</a> i <a href="../#59">59</a> oraz wykład 8. Liczbę wierszy daje
       <code>nrow()</code>, a liczbę różnych wartości <code>n_distinct()</code>. Obejrzyj też
       <code>count(mowy, debata)</code>: tak wygląda porządek obrad, którego model nie zna.</p>
   </div>
 
   <div class="q">
     <h3>2. Stop lista</h3>
-    <p>W chunku <code>stop</code> zrób stop listę z trzech części: listy stopwords-iso,
+    <p>W chunku <code>stop</code> zrób stop listę z trzech części: listy stopwords-iso
+      (gotowa lista 356 polskich słów bez treści, np. „i”, „się”, „jest”, z pakietu
+      stopwords),
       zwrotów grzecznościowych z tytułami i lematów, które padają w ponad połowie wypowiedzi. Ile jest
       takich częstych lematów? Wypisz je w konsoli: <code>czeste$lemat</code>. Które z nich
       niosą treść i co tracisz, wycinając je?</p>
@@ -185,7 +187,7 @@ czeste &lt;- slowa |&gt;
   count(lemat) |&gt;
   filter(n &gt; nrow(mowy) / 2)
 stop_lista &lt;- c(stop_pl, zwroty, czeste$lemat)</code></pre>
-    <p class="hint">Pomoże: ćwiczenie 68. <code>distinct()</code> zostawia każdy lemat raz
+    <p class="hint">Pomoże: ćwiczenie <a href="../#68">68</a>. <code>distinct()</code> zostawia każdy lemat raz
       w każdej wypowiedzi, więc <code>count()</code> liczy wypowiedzi, a nie wystąpienia.
       Większość częstych lematów i tak jest na liście stopwords-iso. Nowe pokaże
       <code>setdiff(czeste$lemat, c(stop_pl, zwroty))</code>. „izbo” jest w zwrotach, bo
@@ -215,7 +217,7 @@ frazy &lt;- pary |&gt;
          !lemat %in% stop_lista, !nast %in% stop_lista,
          str_detect(lemat, "^\\p{L}"), str_detect(nast, "^\\p{L}")) |&gt;
   arrange(desc(O))</code></pre>
-    <p class="hint">Pomoże: ćwiczenie 70. <code>group_by(doc_id, zdanie)</code> sprawia, że
+    <p class="hint">Pomoże: ćwiczenie <a href="../#70">70</a>. <code>group_by(doc_id, zdanie)</code> sprawia, że
       ostatnie słowo zdania nie dostaje pary z następnego zdania. O to liczba wystąpień pary,
       a E to liczba, jakiej byśmy się spodziewali, gdyby słowa stały obok siebie przypadkiem.
       Warunek <code>"^\\p{L}"</code> odrzuca pary z liczbami, np. „15 październik”. Parę
@@ -244,7 +246,7 @@ frazy &lt;- pary |&gt;
       <code>para</code> mówi, że tu może zacząć się fraza, a <code>start</code>, że naprawdę
       się zaczyna: fraza nie zaczyna się tam, gdzie poprzednie słowo samo mogło zacząć frazę.
       <code>drugi</code> to słowo sklejone z poprzednim, które usuwamy. Z trzech słów
-      „krajowy rada sądownictwo” zostaje „krajowy_rada sądownictwo”: „rada” zaczęła już frazę
+      „krajowy rada sądownictwo” zostaje „krajowy_rada sądownictwo”: „rada” weszła już do frazy
       z „krajowy”, więc nie zaczyna drugiej, a „sądownictwo” zostaje samo. To uproszczenie: z czterech słów „członek krajowy
       rada sądownictwo” zostaje „członek_krajowy rada sądownictwo”, bez drugiej frazy. Samo
       „sądownictwo” policzysz tak samo: <code>sum(slowa2$lemat == "sądownictwo")</code>.</p>
@@ -259,7 +261,9 @@ frazy &lt;- pary |&gt;
   filter(!lemat %in% stop_lista, str_detect(lemat, "^\\p{L}"),
          upos %in% c("NOUN", "ADJ", "PROPN") | str_detect(lemat, "_"))
 dlugosc &lt;- count(tresc, doc_id)</code></pre>
-    <p class="hint">Pomoże: ćwiczenie 69. Bez <code>"PROPN"</code> zniknęłyby nazwiska
+    <p class="hint">Pomoże: ćwiczenie <a href="../#69">69</a>. Kolumna <code>upos</code> to
+      część mowy: NOUN to rzeczownik, ADJ przymiotnik, PROPN nazwa własna, VERB czasownik,
+      a X słowo, którego udpipe nie umie przypisać. Bez <code>"PROPN"</code> zniknęłyby nazwiska
       i nazwy, np. „krs” i „tvp”. Frazy zostają zawsze: sklejone słowo zostaje w wierszu
       pierwszego słowa i ma jego część mowy, a samo „miliard” udpipe oznacza jako X. Imiesłowy, np. „dotyczące”, udpipe oznacza jako
       przymiotniki, ale z lematem czasownika („dotyczyć”), więc w tematach zdarzają się
@@ -280,13 +284,20 @@ model &lt;- LDA(dtm, k = k, method = "Gibbs",
              control = list(seed = 2026, alpha = 50 / k,
                             iter = 1000, burnin = 200))
 zera &lt;- 1 - length(dtm$v) / (nrow(dtm) * ncol(dtm))</code></pre>
-    <p class="hint">Pomoże: ćwiczenia 67 i 71. Wpisz w konsoli <code>dtm</code>: R pokaże
+    <p class="hint">Pomoże: ćwiczenia <a href="../#67">67</a> i <a href="../#71">71</a>. Wpisz w konsoli <code>dtm</code>: R pokaże
       rozmiar i <i>Sparsity</i>, czyli udział zer. Ten sam udział to <code>zera</code>:
       <code>dtm$v</code> trzyma tylko komórki bez zera. W raporcie wpisz
       <code>`r round(100 * zera)`</code>%. <code>alpha = 50 / k</code> to wartość
       domyślna, zapisana jawnie: przy innym k zmienia się sama. Przy k = 4 to 12,5, dużo
       jak na krótkie wypowiedzi (zobaczysz to w pytaniu 8). Ziarno ustala start losowania
-      w metodzie Gibbsa, więc każdy Knit daje ten sam model.</p>
+      w metodzie Gibbsa, więc każdy Knit daje ten sam model.
+      <code>cast_dtm()</code> robi z liczników tabelę dokument × słowo, której potrzebuje
+      <code>LDA()</code>. Metoda Gibbsa zaczyna od losowych tematów dla słów i potem wiele
+      razy przydziela każde słowo od nowa, patrząc na pozostałe (ćwiczenie
+      <a href="../#71">71</a> pokazuje jeden taki krok). <code>burnin = 200</code> to pierwsze
+      przebiegi, które się odrzuca, bo wynik jeszcze się stabilizuje, a
+      <code>iter = 1000</code> to przebiegi, z których powstaje wynik. Alpha mówi, ile
+      tematów zwykle ma jedna wypowiedź: duża alpha daje wypowiedzi mieszane.</p>
   </div>
 
   <div class="q">
@@ -298,7 +309,9 @@ zera &lt;- 1 - length(dtm$v) / (nrow(dtm) * ncol(dtm))</code></pre>
   group_by(topic) |&gt;
   slice_max(beta, n = 8, with_ties = FALSE) |&gt;
   summarise(slowa = paste(term, collapse = ", "))</code></pre>
-    <p class="hint">Pomoże: ćwiczenie 72. Tabelę wypisz tak:
+    <p class="hint">Pomoże: ćwiczenie <a href="../#72">72</a>. <code>tidy()</code> wyciąga z modelu zwykłą tabelę:
+      <code>matrix = "beta"</code> daje słowa tematów, a <code>"gamma"</code> tematy wypowiedzi.
+      Tabelę wypisz tak:
       <code>knitr::kable(tematy, caption = paste("Tematy modelu LDA, k =", k))</code>. Beta to
       udział słowa w temacie. Słowa ogólne, np. „czas”, „pytanie”, „sprawa”, pomiń przy
       nazywaniu, chyba że razem z innymi coś znaczą („pytanie” i „rząd”): sprawdź to
@@ -313,7 +326,8 @@ zera &lt;- 1 - length(dtm$v) / (nrow(dtm) * ncol(dtm))</code></pre>
       z podpisem. Debata jest znaleziona, gdy ponad połowa jej wypowiedzi ma ten sam główny
       temat, a w żadnej innej debacie ten temat nie ma ponad połowy wypowiedzi. Oświadczenia
       i Inne to nie debaty, więc ich nie oceniasz. Debata może być znaleziona i zarazem
-      podzielona. Które debaty model znalazł?
+      podzielona. Jeśli ten sam temat ma ponad połowę wypowiedzi w dwóch debatach, żadna
+      z nich nie jest znaleziona. Które debaty model znalazł?
       Które dwie debaty trafiły do jednego tematu, a którą model podzielił na dwa tematy?
       W ilu wypowiedziach główny temat ma udział (gamma) mniejszy niż połowa? Na koniec
       sprawdź nazwy z pytania 7: przeczytaj początek trzech wypowiedzi o najwyższej gamma
@@ -327,7 +341,7 @@ krzyzowa &lt;- glowny |&gt;
   count(topic, debata) |&gt;
   pivot_wider(names_from = topic, values_from = n, values_fill = 0) |&gt;
   arrange(debata)</code></pre>
-    <p class="hint">Pomoże: ćwiczenie 72. Gamma to udział tematu w wypowiedzi. Mieszane
+    <p class="hint">Pomoże: ćwiczenie <a href="../#72">72</a>. Gamma to udział tematu w wypowiedzi. Mieszane
       wypowiedzi policzysz przez <code>sum(glowny$gamma &lt; 0.5)</code>, a liczbę z tabeli
       wstawisz tak: <code>`r krzyzowa[["3"]][krzyzowa$debata == "Węgiel"]`</code> (nazwa
       kolumny to liczba, więc w cudzysłowie i podwójnych nawiasach), a liczbę wypowiedzi
@@ -357,7 +371,7 @@ krzyzowa &lt;- glowny |&gt;
       do ziarna 2026 i sprawdź <code>k &lt;- 3</code> oraz <code>k &lt;- 6</code>. Które
       tematy wracają w każdym modelu, a które się zmieniają? Co dzieje się z debatą o KRS?
       Na koniec przywróć <code>k &lt;- 4</code> i ziarno 2026, bo z tym modelem jest raport.</p>
-    <p class="hint">Pomoże: ćwiczenie 73. Tematy porównuj po słowach, nie po numerach. Wyniki zapisuj na kartce, a nie w chunkach:
+    <p class="hint">Pomoże: ćwiczenie <a href="../#73">73</a>. Tematy porównuj po słowach, nie po numerach. Wyniki zapisuj na kartce, a nie w chunkach:
       raport pokazuje jeden model. Tabelę krzyżową wypisz w konsoli, wpisując
       <code>krzyzowa</code>. Opisz wyniki w części <b>Wnioski</b>. Liczby z tego pytania
       możesz wpisać ręcznie, bo pochodzą z innych modeli niż ten w raporcie.</p>
@@ -384,10 +398,15 @@ krzyzowa &lt;- glowny |&gt;
   </ul>
 
   <h2>Gdy utkniesz</h2>
-  <p>Pięć pierwszych sytuacji nie daje żadnego błędu, dlatego po każdym kroku patrz na wynik.</p>
+  <p>Sześć pierwszych sytuacji nie daje żadnego błędu, dlatego po każdym kroku patrz na wynik.</p>
   <div class="table-wrap">
   <table>
     <tr><th>Co widzisz</th><th>Co to znaczy i co zrobić</th></tr>
+    <tr><td><code>sum(slowa2$lemat == ...)</code> daje 0</td>
+      <td>Lemat napisano inaczej niż w danych. Lematy są małymi literami, w formie podstawowej,
+        a fraza ma podkreślnik: <code>"krajowy_rada"</code>, nie <code>"krajowa_rada"</code>.
+        Skopiuj nazwę ze strony albo sprawdź ją przez
+        <code>filter(count(slowa2, lemat), str_detect(lemat, "rada"))</code>.</td></tr>
     <tr><td>Liczby nie zgadzają się z tymi na stronie (np. 40899 słów, 39 częstych lematów),
       a słowa tematów nie pasują do przeczytanych wypowiedzi</td>
       <td>Plik <code>adnotacje.rds</code> jest ze starej wersji <code>sejm_mowy.csv</code>.
@@ -423,7 +442,8 @@ krzyzowa &lt;- glowny |&gt;
       <td>Pobieranie modelu się urwało i plik <code>polish-pdb-ud-2.5-191206.udpipe</code> jest
         niepełny. Usuń go z folderu, wpisz w konsoli <code>options(timeout = 600)</code> i zrób
         Knit jeszcze raz albo weź plik od prowadzącego.</td></tr>
-    <tr><td><code>nie udało się znaleźć funkcji 'LDA'</code></td>
+    <tr><td><code>nie udało się znaleźć funkcji</code> 'udpipe', 'cast_dtm', 'tidy', 'LDA'
+      albo 'pivot_wider'</td>
       <td>Brakuje <code>library(topicmodels)</code> w chunku <code>setup</code>. Tak samo
         <code>udpipe()</code> potrzebuje <code>library(udpipe)</code>, <code>cast_dtm()</code>
         i <code>tidy()</code> potrzebują <code>library(tidytext)</code>, a
@@ -441,6 +461,8 @@ krzyzowa &lt;- glowny |&gt;
   <h2>Krótkie pytania</h2>
   <ul>
     <li><b>Skąd mam wiedzieć, ile tematów wybrać?</b> Nie ma jednej dobrej liczby. Perplexity
+      mówi, jak bardzo model jest „zaskoczony” słowami w tekstach: im mniej, tym lepiej pasuje.
+      Perplexity
       liczone na tych samych wypowiedziach spada tu przy każdym k, więc go nie wskaże. Wybierasz k, przy którym tematy dają się
       nazwać i powtarzają się przy innym ziarnie.</li>
     <li><b>Dlaczego wynik jest inny niż w trenażerze?</b> Trenażer pokazuje model bez

@@ -5443,3 +5443,23 @@ rvest lab of D141, which is removed from the menu.
   "Co widzi rvest" (`lab4-rvest.html`). They still say that lab 4 builds the corpus with
   rvest; whether to remove or rewrite them is the author's call.
 
+## D193. Lab 4 after three student runs
+
+Three fresh agents played students (careful, hurried, weak) and did lab 4 from the published
+site in WSL R: data script, every question, Knit. All check numbers matched; nothing broke.
+Fixed from their reports:
+
+- Question 4 said "„rada” zaczęła już frazę z „krajowy”"; the code starts the phrase at
+  "krajowy", so it now says "„rada” weszła już do frazy".
+- Question 8 says outright that a topic with over half the speeches of two debates finds
+  neither of them (all three hesitated over the budgets).
+- Help table: the "function not found" row names udpipe, cast_dtm, tidy, LDA and pivot_wider
+  in its heading (the hurried student missed it under "LDA"); a new row for `sum(...) == 0`
+  from a mistyped lemma ("krajowa_rada").
+- One-sentence explanations where a weak student was lost: stopwords-iso (356 words), the
+  UPOS tags, `cast_dtm()`, Gibbs with `burnin` and `iter`, what alpha means (before question
+  8), `tidy()`, perplexity.
+- Time: "dwie do trzech godzin" (students estimated 2.5-3.5 hours).
+- "Pomoże: ćwiczenie N" are links `../#N`; the trainer opens exercise N from an address
+  ending in `#N` once the person is chosen, then clears the hash (`openPlace`, app.js).
+

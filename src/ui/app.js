@@ -56,8 +56,17 @@ export class App {
     this.showWho();
   }
 
-  /** Continue where the chosen person left off. */
+  /** Continue where the chosen person left off, unless the address names an exercise. */
   openPlace() {
+    // A link like .../#68 (from a lab page) opens exercise 68, counted as in the menu.
+    const where = typeof window !== 'undefined' ? window.location : undefined;
+    const asked = /^#(\d+)$/.exec(where?.hash || '');
+    const nr = asked ? Number(asked[1]) : 0;
+    if (nr >= 1 && nr <= LESSONS.length) {
+      window.history?.replaceState(null, '', where.pathname + where.search);
+      this.openLesson(LESSONS[nr - 1].id);
+      return;
+    }
     const place = savedPlace();
     if (place?.lesson === 'sandbox') this.openSandbox();
     else if (place?.lesson === 'rstudio') this.openRStudio();
