@@ -211,7 +211,7 @@ const FACTS = {
     ['z 5 słów zdania 1', 'sum(zdania$zdanie == 1)', 5],
     ['14 słów z 24', 'sum(zdania$temat == 1)', 14],
     ['z 24', 'nrow(zdania)', 24],
-    ['laboratorium 6', '6', 6]],
+    ['laboratorium 4', '4', 4]],
   'topic-dtm': [['114 komórek', 'length(unique(zdania$zdanie)) * length(unique(zdania$lemat))', 114],
     ['tylko 23 wiersze', 'nrow(count(zdania, zdanie, lemat))', 23],
     ['Zera to 80%', 'round(100 * (1 - nrow(count(zdania, zdanie, lemat)) / 114))', 80],

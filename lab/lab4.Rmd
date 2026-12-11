@@ -9,13 +9,8 @@ output: html_document
 # Laboratorium 4 w RStudio. Zapisz ten plik jako lab4_Nazwisko.Rmd.
 # Treść pytań: https://i-sulzhi.github.io/r-krok-po-kroku/lab/lab4.html
 #
-# Tu wpisz library() dla rvest, dplyr, stringr, readr i tidytext
+# Tu wpisz library() dla readr, dplyr, stringr, tidyr, tidytext, udpipe i topicmodels
 # oraz knitr::opts_chunk$set(echo = FALSE, message = FALSE).
-```
-
-```{r proby, include = FALSE}
-# Pytania 2-4: tu próbuj na jednej stronie. Ten chunk nic nie pokazuje w raporcie.
-# Tabele z dalszych chunków oglądaj w konsoli, bo tu przy Knit jeszcze ich nie ma.
 ```
 
 ## Pytanie
@@ -24,52 +19,60 @@ Tu napisz jedno zdanie: o co pytasz w tym raporcie.
 
 ## Dane
 
-```{r dane}
-# Pytania 5 i 6: tu wklej funkcję czytaj() i wczytaj wszystkie strony do tabeli surowe.
+```{r lematy}
+# Pytanie 1: tu wklej kod, który wczytuje sejm_mowy.csv i robi tabelę slowa.
 ```
 
-Tu napisz, skąd są dane, ile stron wczytano i która strona nie ma mówcy.
+Tu napisz, skąd są dane, ile jest wypowiedzi, słów i różnych lematów.
 
 ## Metoda
 
-```{r czyszczenie}
-# Pytanie 7: tu policz słowa trzema sposobami i zrób tabelę mowy.
+```{r stop}
+# Pytanie 2: tu zrób stop listę.
 ```
 
-Tu napisz, co usunięto z danych i dlaczego.
+```{r pary}
+# Pytanie 3: tu policz pary słów i wybierz frazy.
+```
+
+```{r sklejanie}
+# Pytanie 4: tu sklej frazy w jedno słowo.
+```
+
+```{r tresc}
+# Pytanie 5: tu zostaw rzeczowniki, przymiotniki i nazwy własne.
+```
+
+```{r model}
+# Pytanie 6: tu zrób tabelę dokument × słowo i model LDA.
+```
+
+Tu napisz, co usunięto z tekstu, co sklejono i dlaczego, ile słów zostało i jakie
+ustawienia ma model.
 
 ## Wyniki
 
-```{r tabela}
-# Pytanie 8: tu zrób tabelę debat.
+```{r tematy}
+# Pytanie 7: tu zrób tabelę tematów i wypisz ją z podpisem.
 ```
 
-```{r slowo}
-# Pytanie 9: tu policz swoje słowo na trzy sposoby.
+Tu nazwij każdy temat i powiedz, po których słowach.
+
+```{r debaty}
+# Pytanie 8: tu porównaj główny temat wypowiedzi z debatą i wypisz tabelę z podpisem.
 ```
 
-Tu napisz, jakie słowo wybrano i ile razy pada na każdy z trzech sposobów.
-
-```{r kluczowe}
-# Pytanie 10: tu policz słowa kluczowe punktów obrad i wypisz tabelę.
-```
-
-Tu napisz, czy słowa kluczowe pasują do tematów i co dopisano do listy zwrotów.
-
-```{r sasiedzi}
-# Pytanie 11: tu znajdź istotnych sąsiadów swojego słowa i wypisz tabelę.
-```
-
-Tu napisz, ilu sąsiadów jest istotnych przy oknie 5 i co z nich wynika.
-
-```{r zapis}
-# Pytanie 12: tu zapisz tabelę do pliku sejm_mowy.csv i wczytaj ją z powrotem.
-```
+Tu napisz, które debaty model znalazł, które złączył, którą podzielił, ile wypowiedzi
+jest mieszanych i czyje wypowiedzi przeczytano przy nazywaniu tematów.
 
 ## Wnioski
 
-Tu napisz cztery zdania: co jest w korpusie, co usunięto i dlaczego, co pokazały słowa
-kluczowe i sąsiedzi Twojego słowa, czego te dane nie pokazują.
+Tu napisz cztery albo pięć zdań: co znalazł model, czego nie rozdzielił i dlaczego, co się zmienia
+przy innym ziarnie i innym k (pytanie 9), czego model nie wie o tych danych.
+
+## Dla chętnych
+
+Tu napisz odpowiedzi na zadania dla chętnych, jeśli je robisz. Liczby możesz wpisać ręcznie.
 
 ## Odpowiedzi na pytania
 
@@ -82,6 +85,3 @@ kluczowe i sąsiedzi Twojego słowa, czego te dane nie pokazują.
 - Pytanie 7: tu napisz odpowiedź.
 - Pytanie 8: tu napisz odpowiedź.
 - Pytanie 9: tu napisz odpowiedź.
-- Pytanie 10: tu napisz odpowiedź.
-- Pytanie 11: tu napisz odpowiedź.
-- Pytanie 12: tu napisz odpowiedź.

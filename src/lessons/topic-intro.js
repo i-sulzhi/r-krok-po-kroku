@@ -95,7 +95,7 @@ export const topicIntro = {
       pick: COUNT,
     },
     {
-      say: 'Pięć pojęć, które wrócą w ćwiczeniach i w laboratorium 6.',
+      say: 'Pięć pojęć, które wrócą w ćwiczeniach i w laboratorium 4.',
       picture: {
         ...PICTURE,
         step: 'terms',
@@ -104,7 +104,7 @@ export const topicIntro = {
           { name: '**Temat** (topic)', say: 'Lista słów z ich prawdopodobieństwem w temacie, w R kolumna beta. Nazwy nie ma.' },
           { name: '**Mieszanka** (gamma)', say: 'Jaką część dokumentu zajmuje każdy temat. Części sumują się do 1.' },
           { name: '**k**', say: 'Liczba tematów. Podaje ją badacz, model jej nie szuka.' },
-          { name: '**LDA** (latent Dirichlet allocation)', say: 'Najczęstszy model tematów. W R pakiet topicmodels, w laboratorium 6.' },
+          { name: '**LDA** (latent Dirichlet allocation)', say: 'Najczęstszy model tematów. W R pakiet topicmodels, w laboratorium 4.' },
         ],
       },
     },

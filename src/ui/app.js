@@ -324,7 +324,8 @@ export class App {
           // Lab 3 (syllabus topic 3): lab 2's analysis as a knitted R Markdown report.
           el('a', { class: 'menu-item menu-lab', href: 'lab/lab3.html', target: '_blank', rel: 'noopener' },
             el('span.menu-num', '↗'), el('span.menu-title', t('menu.lab3'))),
-          // Lab 4 (session 7): a corpus from the web with rvest and stringr (D141).
+          // Lab 4 (lecture 9): a topic model on the Sejm speeches with udpipe and topicmodels
+          // (D191, D192; it replaced the rvest lab 4 of D141).
           el('a', { class: 'menu-item menu-lab', href: 'lab/lab4.html', target: '_blank', rel: 'noopener' },
             el('span.menu-num', '↗'), el('span.menu-title', t('menu.lab4')))),
         this.renderMe()));

@@ -51,377 +51,441 @@
   .source p { margin: 6px 0; }
   pre { background: var(--code); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
   pre code { background: none; padding: 0; white-space: pre; }
+  @media (max-width: 600px) { .table-wrap td code { white-space: normal; overflow-wrap: anywhere; } }
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="../">← R krok po kroku</a>
-  <h1>Laboratorium 4 w RStudio. Od strony internetowej do tabeli</h1>
-  <p class="lead">To laboratorium robisz samodzielnie w domu, od początku do końca. Pobierzesz
-    stenogram jednego dnia obrad Sejmu, 139 stron, i zrobisz z niego czystą tabelę wypowiedzi.
-    Potem znajdziesz w niej słowa kluczowe debat i sąsiadów jednego słowa. Ta tabela będzie
-    też materiałem do analizy sentymentu i tematów.</p>
-  <p>Najważniejsza zasada brzmi tak: <b>obejrzyj to, co pobrałeś, zanim w to uwierzysz</b>.
-    Największe błędy tej pracy nie dają żadnego komunikatu. Tabela wygląda dobrze, a połowy
-    tekstu w niej nie ma.</p>
-  <p>Zaplanuj około dwóch i pół godziny, a do tego cztery minuty na pobranie danych.</p>
+  <h1>Laboratorium 4 w RStudio. Tematy w tekście</h1>
+  <p class="lead">To laboratorium robisz samodzielnie w domu, od początku do końca. Na wypowiedziach
+    z 1. posiedzenia Sejmu X kadencji zbudujesz model tematów (LDA) i sprawdzisz, czy model, który
+    nie zna porządku obrad, znajdzie debaty z 20 grudnia 2023 roku.</p>
+  <p>Najważniejsza zasada brzmi tak: <b>temat to lista słów, a nazwę nadajesz mu Ty</b>.
+    Model nie wie, o czym są debaty. Daje tylko słowa, które padają razem, i to Ty sprawdzasz,
+    czy coś z nich wynika.</p>
+  <p>Zaplanuj około dwóch godzin, a z zadaniami dla chętnych do trzech godzin, a wcześniej około
+    godziny na ćwiczenia w trenażerze.
+    Pobranie wypowiedzi z Sejmu trwa około 4 minut. Pierwsze uruchomienie raportu pobiera
+    model języka polskiego (około 25 MB) i dzieli tekst na słowa przez około minutę.</p>
 
   <h2>Jak pracować</h2>
   <ol>
-    <li>Najpierw przejdź w trenażerze ćwiczenia <span style="white-space:nowrap">47-55</span>
-      o tekście, wzorcach i słowach.</li>
-    <li>Przeczytaj wykład <a href="lab4-wyklad.html">Od strony internetowej do tabeli</a>.
-      Podwójne kliknięcie pokazuje linie pliku <code>.Rmd</code>, z których powstał dany fragment.</li>
-    <li>Pobaw się stroną <a href="lab4-rvest.html">Co widzi rvest</a>. Wybierasz tam selektor
-      i widzisz, co pasuje w kodzie prawdziwej strony Sejmu.</li>
+    <li>Najpierw przejdź w trenażerze ćwiczenia <span style="white-space:nowrap">66-73</span>
+      z wykładu 9. Każde pytanie niżej mówi, które ćwiczenie pomaga.</li>
     <li>Rób pytania po kolei. Raport buduj przyciskiem Knit, tak jak w laboratorium 3.
       Wzorem układu raportu jest <a href="lab3-wzor.html">wzór z laboratorium 3</a>.</li>
+    <li>Kod do każdego kroku jest podany. Twoja praca to uruchomić go, obejrzeć wynik
+      i opisać, co z niego wynika.</li>
   </ol>
 
   <h2>Pobierz pliki</h2>
   <p>Zapisz oba pliki w <b>jednym, nowym folderze</b>.</p>
   <div class="downloads">
     <a class="dl" href="lab4.Rmd" download><b>lab4.Rmd</b><span>szablon raportu do uzupełnienia</span></a>
-    <a class="dl" href="pobierz_sejm.R" download><b>pobierz_sejm.R</b><span>skrypt, który pobiera 139 stron</span></a>
+    <a class="dl" href="pobierz_mowy.R" download><b>pobierz_mowy.R</b><span>skrypt, który pobiera wypowiedzi i zapisuje sejm_mowy.csv</span></a>
   </div>
+  <p class="note">Jeśli sieć blokuje pobieranie, weź od prowadzącego plik
+    <code>sejm_mowy.csv</code> i plik modelu <code>polish-pdb-ud-2.5-191206.udpipe</code>
+    i zapisz je obok <code>lab4.Rmd</code>.</p>
 
   <h2>Zanim zaczniesz</h2>
   <ol>
     <li>Zainstaluj pakiety, raz, w konsoli:
-      <code>install.packages(c("rvest", "dplyr", "stringr", "readr", "tidytext", "stopwords"))</code>.
-      Dwa ostatnie są potrzebne w pytaniach 10 i 11 oraz na następnych zajęciach.</li>
+      <code>install.packages(c("rvest", "udpipe", "topicmodels", "tidytext", "tidyr", "stopwords", "reshape2"))</code>.
+      <code>rvest</code> czyta strony Sejmu w skrypcie <code>pobierz_mowy.R</code>, a
+      <code>reshape2</code> jest potrzebny funkcji <code>tidy()</code> w pytaniach 7 i 8.
+      <code>readr</code>, <code>dplyr</code> i <code>stringr</code> masz z laboratorium 3.
+      Na Windows i macOS to wystarczy. Jeśli R zapyta <i>Do you want to install from sources
+      the packages which need compilation?</i>, odpowiedz <code>no</code>. Na Linuksie
+      <code>topicmodels</code> potrzebuje najpierw biblioteki GSL:
+      <code>sudo apt install libgsl-dev</code> (w Fedorze <code>sudo dnf install gsl-devel</code>).</li>
     <li>Otwórz <code>lab4.Rmd</code> w RStudio i od razu zapisz go jako
       <code>lab4_Nazwisko.Rmd</code>.</li>
     <li>Ustaw folder roboczy: <i>Session → Set Working Directory → To Source File Location</i>.</li>
-    <li>Pobierz dane, raz, w konsoli: <code>source("pobierz_sejm.R")</code>. Skrypt czeka
-      sekundę między stronami i trwa około 4 minut. Obok pliku <code>.Rmd</code> pojawi się
-      folder <code>sejm</code>. Jeśli prowadzący dał ten folder w Moodle, rozpakuj go tam
-      zamiast pobierać.</li>
-    <li>Na koniec oddaj w Moodle <b>dwa pliki</b>: <code>lab4_Nazwisko.Rmd</code> i
-      <code>lab4_Nazwisko.html</code>. Folderu <code>sejm</code> nie oddajesz.</li>
+    <li>Pobierz dane, raz, w konsoli: <code>source("pobierz_mowy.R")</code>. Skrypt pobiera
+      139 stron stenogramu z 20 grudnia 2023 roku z API Sejmu, czekając sekundę między
+      stronami, i trwa około 4 minut. Na końcu napisze <i>wypowiedzi w sejm_mowy.csv: 133</i>,
+      a obok pliku <code>.Rmd</code> pojawią się folder <code>sejm</code> i plik
+      <code>sejm_mowy.csv</code>. Gdy się przerwie, uruchom go ponownie: pobierze tylko to,
+      czego jeszcze nie ma.</li>
+    <li>Na koniec oddaj w Moodle <b>dwa pliki</b>: <code>lab4_Nazwisko.Rmd</code>
+      i <code>lab4_Nazwisko.html</code>. Folderu <code>sejm</code>, plików
+      <code>sejm_mowy.csv</code>, <code>adnotacje.rds</code> i modelu <code>.udpipe</code>
+      nie oddajesz.</li>
   </ol>
 
-  <h2>Czy wolno pobierać strony?</h2>
-  <p>Zanim cokolwiek pobierzesz z internetu, odpowiedz sobie na cztery pytania.</p>
-  <ul>
-    <li><b>Czy to jest publiczne?</b> Stenogram Sejmu jest publicznym zapisem obrad, a posłowie
-      mówią w nim w roli publicznej. Komentarze prywatnych osób to zupełnie inna sprawa.</li>
-    <li><b>Co mówi właściciel strony?</b> Sprawdź plik <code>robots.txt</code> i regulamin.</li>
-    <li><b>Jak szybko pytasz?</b> Serwer obsługuje też innych. Dlatego w skrypcie jest
-      <code>Sys.sleep(1)</code>, a raz pobrane strony zostają na dysku.</li>
-    <li><b>Co opublikujesz?</b> Pobranie danych do analizy to nie to samo, co ich rozpowszechnianie.</li>
-  </ul>
-
-  <h2>Cztery rzeczy o rvest</h2>
-  <ul>
-    <li><b><code>read_html()</code> wczytuje stronę.</b> Pisz zawsze
-      <code>read_html(plik, encoding = "UTF-8")</code>. W tych plikach nie ma informacji
-      o kodowaniu. Przeglądarka dostaje ją od serwera i pokazuje litery dobrze, a bez tego
-      argumentu R zamienia „Poseł” w „PoseÅ‚”, bez żadnego błędu.</li>
-    <li><b>Selektor to adres.</b> <code>h2</code> to znacznik, <code>.mowca</code> to klasa,
-      <code>h2.mowca</code> to jedno i drugie, a <code>p:not(.punkt-tytul)</code> to każdy
-      akapit bez tej klasy.</li>
-    <li><b><code>html_element()</code> bierze pierwsze trafienie,
-      <code>html_elements()</code> wszystkie.</b> Gdy nic nie pasuje, pierwsza daje
-      <code>NA</code>, a druga pusty wektor.</li>
-    <li><b><code>html_text2()</code> wyjmuje tekst</b> z tego, co znalazł selektor, tak jak
-      widać go na stronie.</li>
-  </ul>
+  <h2>Kolejność kroków</h2>
+  <p>Każdy krok zmienia to, co zobaczy model, więc kolejność ma znaczenie. W tym
+    laboratorium jest taka:</p>
+  <ol>
+    <li><b>Lematy.</b> udpipe dzieli tekst na słowa i daje każdemu formę podstawową
+      i część mowy.</li>
+    <li><b>Stop lista.</b> Słowa, które nic nie mówią o temacie.</li>
+    <li><b>Pary.</b> Częste pary słów, np. „węgiel kamienny”, sklejasz w jedno słowo.
+      Robisz to na całym tekście, zanim cokolwiek usuniesz, bo inaczej skleisz słowa, które
+      nie stały obok siebie. Sklejasz tylko pary dwóch słów spoza stop listy, bo inaczej
+      „pani marszałek” wróci jako jedno słowo.</li>
+    <li><b>Części mowy.</b> Zostają rzeczowniki, przymiotniki i nazwy własne, a do tego
+      wszystkie sklejone pary, bez względu na część mowy.</li>
+    <li><b>Model.</b> Tabela dokument × słowo i LDA.</li>
+  </ol>
 
   <h2>Pytania</h2>
   <p>Na pytania „dlaczego” i „ile” odpowiadasz w ostatniej części raportu, <b>Odpowiedzi na
-    pytania</b>, jednym albo dwoma zdaniami. W chunku <code>setup</code> wpisz najpierw pakiety
+    pytania</b>, jednym albo dwoma zdaniami. Liczby wstawiaj kodem inline, np.
+    <code>`r nrow(slowa)`</code>. W chunku <code>setup</code> wpisz najpierw pakiety
     i ustawienia, jak w laboratorium 3.</p>
   <p><b>W chunkach raportu tylko twórz obiekty.</b> Żeby coś obejrzeć, uruchom chunk zieloną
-    strzałką i wpisz polecenie w konsoli. Tabela wypisana w chunku trafiłaby do raportu.
-    Chunk <code>proby</code> stoi wyżej niż <code>dane</code>, więc przy Knit nie zna jeszcze
-    tabeli <code>surowe</code>.</p>
+    strzałką i wpisz polecenie w konsoli. Wypisujesz tylko dwie tabele, w pytaniach 7 i 8.</p>
 
   <div class="q">
-    <h3>1. Patrz</h3>
-    <p>Otwórz w przeglądarce
-      <a href="https://api.sejm.gov.pl/sejm/term10/proceedings/1/2023-12-20/transcripts/30">jedną
-      wypowiedź</a>, kliknij nazwisko prawym przyciskiem i wybierz <i>Zbadaj</i>. Jaki znacznik
-      i jaka klasa trzymają mówcę? Potem otwórz
-      <a href="https://api.sejm.gov.pl/robots.txt">robots.txt</a>. Co pozwala robić?</p>
-    <p class="hint">Pomoże: <a href="lab4-rvest.html">Co widzi rvest</a>.</p>
-  </div>
-
-  <div class="q">
-    <h3>2. Jedna strona</h3>
-    <p>W chunku <code>proby</code> wczytaj <code>strona &lt;- read_html("sejm/030.html")</code>
-      i wypisz mówcę: <code>html_text2(html_element(strona, "h2.mowca"))</code>. Co jest nie
-      tak z literami? Napraw to.</p>
-    <p class="hint">Chunk <code>proby</code> ma <code>include = FALSE</code>, więc nic z niego
-      nie trafi do raportu. Uruchamiaj go zieloną strzałką, a wcześniej raz uruchom
-      <code>setup</code>.</p>
-  </div>
-
-  <div class="q">
-    <h3>3. Mówca i punkt obrad</h3>
-    <p>Wyjmij tytuł punktu obrad selektorem <code>p.punkt-tytul</code>. Co zwraca
-      <code>html_element(strona, "p")</code> i dlaczego to nie jest mowa?</p>
-    <p class="hint">Pomoże: <a href="lab4-rvest.html">Co widzi rvest</a>, selektor
-      <code>p</code> z przełącznikiem <code>html_element()</code>.</p>
-  </div>
-
-  <div class="q">
-    <h3>4. Tekst mowy</h3>
-    <p>Wyjmij wszystkie akapity mowy selektorem <code>p:not(.punkt-tytul)</code>. Ile ich jest?
-      Sklej je w jeden tekst przez <code>paste(..., collapse = " ")</code>. Po co to klejenie?</p>
-    <p class="hint">Jedna wypowiedź ma być jednym wierszem tabeli, a akapitów ma kilka.</p>
-  </div>
-
-  <div class="q">
-    <h3>5. Wszystkie strony</h3>
-    <p>W chunku <code>dane</code> wklej poniższy kod. Funkcja <code>czytaj()</code> robi z jednej
-      strony jeden wiersz, a <code>lapply()</code> powtarza ją dla każdego pliku. Kolumna
-      <code>tekst</code> trzyma całą stronę, a kolumna <code>wlasny</code> tylko słowa mówcy,
-      bo stenogram wplata w mowę wtrącenia marszałka. Ile wierszy ma tabela
-      <code>surowe</code>? Ile powinna mieć?</p>
-    <pre><code>czytaj &lt;- function(plik) {
-  strona &lt;- read_html(plik, encoding = "UTF-8")
-  akapity &lt;- str_squish(html_text2(html_elements(strona, "p:not(.punkt-tytul)")))
-  # Akapit typu "Marszałek:" mówi, kto od tej chwili mówi.
-  etykieta &lt;- str_detect(akapity, "^(Marszałek|Wicemarszałek|Poseł|Minister)[^.!?]*:$")
-  kto &lt;- c("", akapity[etykieta])[cumsum(etykieta) + 1]
-  marszalek &lt;- str_detect(kto, "^(Marszałek|Wicemarszałek)")
-  data.frame(
-    plik = basename(plik),
-    mowca = html_text2(html_element(strona, "h2.mowca")),
-    punkt = html_text2(html_element(strona, "p.punkt-tytul")),
-    tekst = paste(akapity, collapse = " "),
-    wlasny = paste(akapity[!etykieta &amp; !marszalek], collapse = " ")
-  )
+    <h3>1. Lematy</h3>
+    <p>W chunku <code>lematy</code> wklej poniższy kod. Wczytuje on tabelę <code>sejm_mowy.csv</code>,
+      dopisuje każdej wypowiedzi nazwę debaty i dzieli tekst na słowa przez udpipe. Wynik
+      udpipe zapisuje do pliku <code>adnotacje.rds</code>, więc przy następnym Knit nie liczy
+      go od nowa, chyba że zmienisz <code>sejm_mowy.csv</code>. Jeśli podmieniasz ten plik na
+      inny, usuń najpierw <code>adnotacje.rds</code>. Ile słów ma tabela <code>slowa</code>, a ile jest w niej różnych lematów?
+      Dlaczego model dostaje lematy, a nie formy słów? Sprawdź się: powinno wyjść 40899 słów
+      i 4481 lematów.</p>
+    <pre><code>mowy &lt;- read_csv("sejm_mowy.csv") |&gt;
+  mutate(doc_id = as.character(row_number()),
+         debata = case_when(
+           str_detect(punkt, "Sądownictwa") ~ "KRS",
+           str_detect(punkt, "węgla") ~ "Węgiel",
+           str_detect(punkt, "na rok 2024") ~ "Budżet24",
+           str_detect(punkt, "na rok 2023") ~ "Budżet23",
+           str_detect(punkt, "Oświadczenia") ~ "Oświadczenia",
+           TRUE ~ "Inne"))
+if (!file.exists("adnotacje.rds") ||
+    file.mtime("adnotacje.rds") &lt; file.mtime("sejm_mowy.csv")) {
+  ann &lt;- udpipe(select(mowy, doc_id, text = tekst), "polish-pdb")
+  saveRDS(ann, "adnotacje.rds")
 }
-pliki &lt;- list.files("sejm", pattern = "html$", full.names = TRUE)
-surowe &lt;- bind_rows(lapply(pliki, czytaj)) |&gt;
-  mutate(tekst = str_squish(tekst),
-         slowa = str_count(tekst, "\\S+"))</code></pre>
-    <p class="hint">Składni <code>function()</code> i <code>lapply()</code> nie trzeba umieć.
-      Uruchom chunk <code>dane</code> zieloną strzałką i wpisz w konsoli
-      <code>nrow(surowe)</code>.</p>
+ann &lt;- readRDS("adnotacje.rds")
+slowa &lt;- ann |&gt;
+  filter(upos != "PUNCT") |&gt;
+  transmute(doc_id, zdanie = sentence_id, lemat = str_to_lower(lemma), upos)</code></pre>
+    <p class="hint">Pomoże: ćwiczenia 57 i 59 oraz wykład 8. Liczbę wierszy daje
+      <code>nrow()</code>, a liczbę różnych wartości <code>n_distinct()</code>. Obejrzyj też
+      <code>count(mowy, debata)</code>: tak wygląda porządek obrad, którego model nie zna.</p>
   </div>
 
   <div class="q">
-    <h3>6. Kto nie jest mówcą?</h3>
-    <p>Nie każde słowo w tabeli powiedziała osoba z kolumny <code>mowca</code>. Sprawdź
-      w konsoli cztery takie miejsca.</p>
-    <ul>
-      <li>Strona bez mówcy:
-        <code>surowe |&gt; filter(is.na(mowca)) |&gt; select(plik, slowa)</code>. Czyje to słowa
-        i jaki to procent wszystkich słów?</li>
-      <li>Strona z mówcą, ale bez punktu obrad:
-        <code>surowe |&gt; filter(!is.na(mowca), punkt == "") |&gt; select(plik, mowca)</code>.
-        Co czyta ta osoba?</li>
-      <li>Teksty niewygłoszone:
-        <code>surowe |&gt; filter(str_detect(mowca, "niewygłoszony")) |&gt; select(plik, mowca)</code>.
-        Ile ich jest i dlaczego nie pasują do pytania, o czym <b>mówiono</b>?</li>
-      <li>Wtrącenia marszałka:
-        <code>surowe |&gt; filter(plik == "033.html") |&gt; transmute(cala = str_count(tekst, "\\S+"), mowcy = str_count(wlasny, "\\S+"))</code>.
-        Ile słów na tej stronie nie należy do mówcy?</li>
-    </ul>
-    <p class="hint">Stronę możesz też otworzyć z folderu <code>sejm</code> i przeczytać.
-      Wszystkie słowa to <code>sum(surowe$slowa)</code>, a procent wstaw do raportu kodem inline.</p>
+    <h3>2. Stop lista</h3>
+    <p>W chunku <code>stop</code> zrób stop listę z trzech części: listy stopwords-iso,
+      zwrotów grzecznościowych z tytułami i lematów, które padają w ponad połowie wypowiedzi. Ile jest
+      takich częstych lematów? Wypisz je w konsoli: <code>czeste$lemat</code>. Które z nich
+      niosą treść i co tracisz, wycinając je?</p>
+    <pre><code>stop_pl &lt;- stopwords::stopwords("pl", source = "stopwords-iso")
+zwroty &lt;- c("pan", "pani", "wysoki", "izba", "szanowny", "marszałek",
+            "poseł", "minister", "premier", "dziękować", "izbo")
+czeste &lt;- slowa |&gt;
+  distinct(doc_id, lemat) |&gt;
+  count(lemat) |&gt;
+  filter(n &gt; nrow(mowy) / 2)
+stop_lista &lt;- c(stop_pl, zwroty, czeste$lemat)</code></pre>
+    <p class="hint">Pomoże: ćwiczenie 68. <code>distinct()</code> zostawia każdy lemat raz
+      w każdej wypowiedzi, więc <code>count()</code> liczy wypowiedzi, a nie wystąpienia.
+      Większość częstych lematów i tak jest na liście stopwords-iso. Nowe pokaże
+      <code>setdiff(czeste$lemat, c(stop_pl, zwroty))</code>. „izbo” jest w zwrotach, bo
+      udpipe daje „Wysoka Izbo” lemat „izbo”, a nie „izba”. Próg „ponad połowa” to Twoja
+      decyzja badawcza, więc opisz go w części <b>Metoda</b>.</p>
   </div>
 
   <div class="q">
-    <h3>7. Nawiasy</h3>
-    <p>Policz słowa w <code>surowe$tekst</code> na trzy sposoby: bez zmian, po usunięciu
-      wzorcem <code>"\\(.*\\)"</code> i po usunięciu wzorcem <code>"\\([^)]*\\)"</code>. Ile
-      słów zjadł pierwszy wzorzec? Potem zrób tabelę <code>mowy</code>. Ten kod usuwa strony
-      z pytania 6, bierze tylko słowa mówcy i usuwa reakcje sali.</p>
-    <pre><code>mowy &lt;- surowe |&gt;
-  filter(!is.na(mowca), punkt != "", !str_detect(mowca, "niewygłoszony")) |&gt;
-  mutate(tekst = str_squish(str_remove_all(wlasny, "\\([^)]*\\)")),
-         slowa = str_count(tekst, "\\S+")) |&gt;
-  select(plik, mowca, punkt, tekst, slowa)</code></pre>
-    <p class="hint">Pomoże: ćwiczenie 49. Słowa w tekście po usunięciu policzysz przez
-      <code>sum(str_count(tekst_po_usunieciu, "\\S+"))</code>; wynik zapisz pod nazwą.
-      Słowem jest tu wszystko między spacjami, także samotny myślnik, więc to przybliżenie.
-      Ile wierszy i ile słów ma <code>mowy</code>?</p>
+    <h3>3. Pary słów</h3>
+    <p>W chunku <code>pary</code> policz pary sąsiednich lematów w zdaniu i ich O/E. Frazy
+      to pary, które padają co najmniej 8 razy, mają O/E co najmniej 20 i składają się z dwóch
+      słów spoza stop listy. Ile jest fraz (powinno wyjść 67)? Które trzy są najczęstsze? Znajdź w tabeli
+      <code>pary</code> parę „pani marszałek”: jakie ma O i O/E i dlaczego nie ma jej
+      we frazach? Które frazy nie są nazwami, tylko zwrotami, np. „zwrócić uwaga”?</p>
+    <pre><code>N &lt;- nrow(slowa)
+pary &lt;- slowa |&gt;
+  group_by(doc_id, zdanie) |&gt;
+  mutate(nast = lead(lemat)) |&gt;
+  ungroup() |&gt;
+  filter(!is.na(nast)) |&gt;
+  count(lemat, nast, name = "O") |&gt;
+  left_join(count(slowa, lemat, name = "n1"), by = "lemat") |&gt;
+  left_join(count(slowa, lemat, name = "n2"), by = c("nast" = "lemat")) |&gt;
+  mutate(OE = O / (n1 * n2 / N))
+frazy &lt;- pary |&gt;
+  filter(O &gt;= 8, OE &gt;= 20,
+         !lemat %in% stop_lista, !nast %in% stop_lista,
+         str_detect(lemat, "^\\p{L}"), str_detect(nast, "^\\p{L}")) |&gt;
+  arrange(desc(O))</code></pre>
+    <p class="hint">Pomoże: ćwiczenie 70. <code>group_by(doc_id, zdanie)</code> sprawia, że
+      ostatnie słowo zdania nie dostaje pary z następnego zdania. O to liczba wystąpień pary,
+      a E to liczba, jakiej byśmy się spodziewali, gdyby słowa stały obok siebie przypadkiem.
+      Warunek <code>"^\\p{L}"</code> odrzuca pary z liczbami, np. „15 październik”. Parę
+      znajdziesz tak: <code>filter(pary, lemat == "pani", nast == "marszałek")</code>, a całą
+      listę fraz: <code>print(frazy, n = 70)</code>. Progi 8 i 20 to decyzja badawcza, więc
+      opisz je w części <b>Metoda</b>.</p>
   </div>
 
   <div class="q">
-    <h3>8. Debaty</h3>
-    <p>W chunku <code>tabela</code> policz dla każdego punktu obrad liczbę wypowiedzi i słów,
-      posortuj od największej i wypisz przez <code>knitr::kable()</code> z podpisem. Ile jest
-      punktów? O czym mówiono najdłużej?</p>
-    <pre><code>debaty &lt;- mowy |&gt;
-  group_by(punkt) |&gt;
-  summarise(mowy = n(), slowa = sum(slowa)) |&gt;
-  arrange(desc(slowa)) |&gt;
-  mutate(punkt = str_trunc(punkt, 60))</code></pre>
-    <p class="hint">Tytuły są długie, więc <code>str_trunc()</code> je skraca, ale dopiero
-      <b>po</b> grupowaniu. Dwa różne punkty zaczynają się tak samo i skrócone przed
-      <code>group_by()</code> złączyłyby się w jeden, bez żadnego błędu.</p>
+    <h3>4. Sklejanie</h3>
+    <p>W chunku <code>sklejanie</code> zamień każdą frazę w jedno słowo, np.
+      „węgiel_kamienny”, i usuń jej drugie słowo. Ile razy pada teraz
+      <code>krajowy_rada</code>, a ile <code>rada_sądownictwo</code>? Para „rada
+      sądownictwo” padała 115 razy. Dlaczego teraz prawie jej nie ma? Ile razy zostało samo
+      „sądownictwo”?</p>
+    <pre><code>slowa2 &lt;- slowa |&gt;
+  group_by(doc_id, zdanie) |&gt;
+  mutate(nast = lead(lemat),
+         para = paste(lemat, nast) %in% paste(frazy$lemat, frazy$nast),
+         start = para &amp; !lag(para, default = FALSE),
+         lemat = if_else(start, paste(lemat, nast, sep = "_"), lemat),
+         drugi = lag(start, default = FALSE)) |&gt;
+  ungroup() |&gt;
+  filter(!drugi)</code></pre>
+    <p class="hint">Policz przez <code>sum(slowa2$lemat == "krajowy_rada")</code>. Kolumna
+      <code>para</code> mówi, że tu może zacząć się fraza, a <code>start</code>, że naprawdę
+      się zaczyna: fraza nie zaczyna się tam, gdzie poprzednie słowo samo mogło zacząć frazę.
+      <code>drugi</code> to słowo sklejone z poprzednim, które usuwamy. Z trzech słów
+      „krajowy rada sądownictwo” zostaje „krajowy_rada sądownictwo”: „rada” zaczęła już frazę
+      z „krajowy”, więc nie zaczyna drugiej, a „sądownictwo” zostaje samo. To uproszczenie: z czterech słów „członek krajowy
+      rada sądownictwo” zostaje „członek_krajowy rada sądownictwo”, bez drugiej frazy. Samo
+      „sądownictwo” policzysz tak samo: <code>sum(slowa2$lemat == "sądownictwo")</code>.</p>
   </div>
 
   <div class="q">
-    <h3>9. Twoje słowo</h3>
-    <p>Wybierz własne słowo, które pada w tych debatach, ale nie „sąd”. Zamień tekst na małe litery, <code>male &lt;- str_to_lower(mowy$tekst)</code>, i policz je
-      przez <code>sum(str_count(male, wzorzec))</code> na trzy sposoby: jako ciąg liter, jako dokładnie to słowo
-      (<code>"\\bslowo\\b"</code>) i we wszystkich formach (<code>"\\bslowo\\p{L}*"</code>).
-      Skąd biorą się różnice?</p>
-    <p class="hint">Pomoże: ćwiczenia 47, 48 i 50. Po polsku słowo się odmienia, więc wpisz
-      jego wspólny początek. Obejrzyj, co złapał wzorzec:
-      <code>unique(unlist(str_extract_all(male, "\\p{L}*slowo\\p{L}*")))</code>.</p>
+    <h3>5. Części mowy</h3>
+    <p>W chunku <code>tresc</code> usuń słowa ze stop listy i liczby, a zostaw rzeczowniki,
+      przymiotniki, nazwy własne i sklejone frazy. Ile słów zostało i ile jest różnych? Ile słów ma
+      najkrótsza wypowiedź, a ile mediana? Sprawdź się: 14376 słów, mediana 69.</p>
+    <pre><code>tresc &lt;- slowa2 |&gt;
+  filter(!lemat %in% stop_lista, str_detect(lemat, "^\\p{L}"),
+         upos %in% c("NOUN", "ADJ", "PROPN") | str_detect(lemat, "_"))
+dlugosc &lt;- count(tresc, doc_id)</code></pre>
+    <p class="hint">Pomoże: ćwiczenie 69. Bez <code>"PROPN"</code> zniknęłyby nazwiska
+      i nazwy, np. „krs” i „tvp”. Frazy zostają zawsze: sklejone słowo zostaje w wierszu
+      pierwszego słowa i ma jego część mowy, a samo „miliard” udpipe oznacza jako X. Imiesłowy, np. „dotyczące”, udpipe oznacza jako
+      przymiotniki, ale z lematem czasownika („dotyczyć”), więc w tematach zdarzają się
+      czasowniki. Długość wypowiedzi to <code>dlugosc$n</code>, więc
+      najkrótsza to <code>min(dlugosc$n)</code>.</p>
   </div>
 
   <div class="q">
-    <h3>10. Słowa kluczowe</h3>
-    <p>W chunku <code>kluczowe</code> wklej poniższy kod z części 10 i 11 wykładu. Daje on pięć
-      słów o najwyższym tf-idf w każdym długim punkcie obrad. Wypisz tabelę przez
-      <code>knitr::kable()</code> z podpisem. Czy słowa pasują do tytułów punktów? Które słowo
-      z tabeli nic nie mówi o temacie? Dopisz je do wektora <code>zwroty</code> i powiedz, co się
-      zmieniło.</p>
-    <pre><code>slowa &lt;- unnest_tokens(mowy, slowo, tekst)
-stop_pl &lt;- stopwords::stopwords("pl", source = "stopwords-iso")
-zwroty &lt;- c("panie", "marszałku", "marszałek", "wysoka", "izbo",
-            "izby", "szanowni", "szanowny", "państwo", "posłowie",
-            "posłanki", "ministrze", "proszę", "dziękuję")
-tresc &lt;- filter(slowa, !slowo %in% c(stop_pl, zwroty),
-                !str_detect(slowo, "^[0-9]"))
-kluczowe &lt;- tresc |&gt;
-  count(punkt, slowo) |&gt;
-  bind_tf_idf(slowo, punkt, n) |&gt;
-  group_by(punkt) |&gt;
-  filter(sum(n) &gt; 1000) |&gt;
-  slice_max(tf_idf, n = 5, with_ties = FALSE) |&gt;
-  summarise(slowa = paste(slowo, collapse = ", ")) |&gt;
-  mutate(punkt = str_trunc(punkt, 40, side = "left"))</code></pre>
-    <p class="hint">Pomoże: ćwiczenie 52 i części 10-11 wykładu. Dopisz <code>library(tidytext)</code>
-      w chunku <code>setup</code>. Każde dopisane słowo to decyzja, więc opisz ją w części
-      <b>Metoda</b>.</p>
+    <h3>6. Model</h3>
+    <p>W chunku <code>model</code> zrób tabelę dokument × słowo i model LDA z czterema
+      tematami. Ile wierszy i kolumn ma tabela? Jaka część jej komórek to zera? Do czego
+      służy <code>seed</code>?</p>
+    <pre><code>k &lt;- 4
+dtm &lt;- tresc |&gt;
+  count(doc_id, lemat) |&gt;
+  cast_dtm(doc_id, lemat, n)
+model &lt;- LDA(dtm, k = k, method = "Gibbs",
+             control = list(seed = 2026, alpha = 50 / k,
+                            iter = 1000, burnin = 200))
+zera &lt;- 1 - length(dtm$v) / (nrow(dtm) * ncol(dtm))</code></pre>
+    <p class="hint">Pomoże: ćwiczenia 67 i 71. Wpisz w konsoli <code>dtm</code>: R pokaże
+      rozmiar i <i>Sparsity</i>, czyli udział zer. Ten sam udział to <code>zera</code>:
+      <code>dtm$v</code> trzyma tylko komórki bez zera. W raporcie wpisz
+      <code>`r round(100 * zera)`</code>%. <code>alpha = 50 / k</code> to wartość
+      domyślna, zapisana jawnie: przy innym k zmienia się sama. Przy k = 4 to 12,5, dużo
+      jak na krótkie wypowiedzi (zobaczysz to w pytaniu 8). Ziarno ustala start losowania
+      w metodzie Gibbsa, więc każdy Knit daje ten sam model.</p>
   </div>
 
   <div class="q">
-    <h3>11. Sąsiedzi Twojego słowa</h3>
-    <p>W chunku <code>sasiedzi</code> sprawdź, z jakimi słowami chodzi w parze Twoje słowo
-      z pytania 9. Wpisz jego wspólny początek do <code>moje</code>. Reszta to kod z części 12
-      wykładu, w którym wzorzec zastąpił „krs”. Wypisz tabelę istotnych sąsiadów przez
-      <code>knitr::kable()</code> z podpisem. Ile ich jest? Które mówią coś o debacie, a które
-      są gramatyką albo śladem cięcia słów? Potem zmień okno z 5 na 2 i uruchom chunk jeszcze
-      raz. Które słowa zostały, a które zniknęły?</p>
-    <pre><code>moje &lt;- "^slowo"
-okno &lt;- 5
-g2 &lt;- function(a, r1, c1, n) {
-  o &lt;- cbind(a, r1 - a, c1 - a, n - r1 - c1 + a)
-  e &lt;- cbind(r1 * c1, r1 * (n - c1), (n - r1) * c1,
-             (n - r1) * (n - c1)) / n
-  2 * rowSums(ifelse(o &gt; 0, o * log(o / e), 0))
-}
-pozycje &lt;- slowa |&gt;
-  group_by(plik) |&gt;
-  mutate(poz = row_number()) |&gt;
-  ungroup()
-srodek &lt;- pozycje |&gt;
-  filter(str_detect(slowo, moje)) |&gt;
-  select(plik, p0 = poz)
-sasiedzi &lt;- srodek |&gt;
-  inner_join(pozycje, by = "plik", relationship = "many-to-many") |&gt;
-  filter(abs(poz - p0) &lt;= okno, poz != p0) |&gt;
-  distinct(plik, poz, slowo)
-N &lt;- nrow(pozycje)
-C1 &lt;- nrow(sasiedzi)
-kolokacje &lt;- sasiedzi |&gt;
-  count(slowo, name = "O11") |&gt;
-  inner_join(count(pozycje, slowo, name = "R1"), by = "slowo") |&gt;
-  mutate(E11 = R1 * C1 / N) |&gt;
-  filter(O11 &gt;= 3, O11 &gt; E11) |&gt;
-  mutate(G2 = g2(O11, R1, C1, N),
-         p = pchisq(G2, df = 1, lower.tail = FALSE)) |&gt;
-  filter(p * n() &lt; 0.05) |&gt;
-  arrange(desc(G2)) |&gt;
-  select(slowo, O11, R1, G2)</code></pre>
-    <p class="hint">Najpierw obejrzyj, co złapał wzorzec:
-      <code>unique(str_subset(slowa$slowo, moje))</code>. Na przykład <code>"^sąd"</code> łapie
-      też „sądownictwa”, więc do tabeli weszliby sąsiedzi Krajowej Rady Sądownictwa. Gdy
-      istotnych słów jest mniej niż trzy, Twoje słowo jest za rzadkie. Wybierz takie, które
-      w pytaniu 9 padło we wszystkich formach co najmniej 30 razy. Liczbę sąsiadów wstaw kodem
-      inline, <code>nrow(kolokacje)</code>, a na koniec przywróć okno 5.</p>
+    <h3>7. Tematy</h3>
+    <p>W chunku <code>tematy</code> weź osiem słów o najwyższej beta w każdym temacie
+      i wypisz tabelę przez <code>knitr::kable()</code> z podpisem. Pod tabelą nazwij każdy
+      temat i powiedz, po których słowach.</p>
+    <pre><code>tematy &lt;- tidy(model, matrix = "beta") |&gt;
+  group_by(topic) |&gt;
+  slice_max(beta, n = 8, with_ties = FALSE) |&gt;
+  summarise(slowa = paste(term, collapse = ", "))</code></pre>
+    <p class="hint">Pomoże: ćwiczenie 72. Tabelę wypisz tak:
+      <code>knitr::kable(tematy, caption = paste("Tematy modelu LDA, k =", k))</code>. Beta to
+      udział słowa w temacie. Słowa ogólne, np. „czas”, „pytanie”, „sprawa”, pomiń przy
+      nazywaniu, chyba że razem z innymi coś znaczą („pytanie” i „rząd”): sprawdź to
+      w tekstach z pytania 8.
+      Numer tematu nic nie znaczy: przy innym ziarnie ten sam temat dostanie inny numer.</p>
   </div>
 
   <div class="q">
-    <h3>12. Zapisz i opisz</h3>
-    <p>Zapisz tabelę: <code>write_csv(mowy, "sejm_mowy.csv")</code>. Wczytaj ją z powrotem:
-      <code>spr &lt;- read_csv("sejm_mowy.csv")</code>. W konsoli sprawdź liczbę wierszy
-      i polskie litery przez <code>nrow(spr)</code> i <code>spr$mowca[1]</code>. Potem napisz cztery
-      zdania wniosków: co jest w korpusie, co usunięto i dlaczego, co pokazały słowa kluczowe
-      i sąsiedzi Twojego słowa, czego te dane nie pokazują.</p>
-    <p class="hint">Plik <code>sejm_mowy.csv</code> zachowaj, bo będzie potrzebny na następnych
-      zajęciach. Sprawdź, czy raport buduje się po <i>Session → Restart R</i>.</p>
+    <h3>8. Tematy i debaty</h3>
+    <p>W chunku <code>debaty</code> weź dla każdej wypowiedzi temat o najwyższej gamma
+      i porównaj go z debatą. Wypisz tabelę krzyżową przez <code>knitr::kable()</code>
+      z podpisem. Debata jest znaleziona, gdy ponad połowa jej wypowiedzi ma ten sam główny
+      temat, a w żadnej innej debacie ten temat nie ma ponad połowy wypowiedzi. Oświadczenia
+      i Inne to nie debaty, więc ich nie oceniasz. Debata może być znaleziona i zarazem
+      podzielona. Które debaty model znalazł?
+      Które dwie debaty trafiły do jednego tematu, a którą model podzielił na dwa tematy?
+      W ilu wypowiedziach główny temat ma udział (gamma) mniejszy niż połowa? Na koniec
+      sprawdź nazwy z pytania 7: przeczytaj początek trzech wypowiedzi o najwyższej gamma
+      w każdym temacie i podaj w raporcie, kto je wygłosił.</p>
+    <pre><code>glowny &lt;- tidy(model, matrix = "gamma") |&gt;
+  group_by(document) |&gt;
+  slice_max(gamma, n = 1, with_ties = FALSE) |&gt;
+  ungroup() |&gt;
+  left_join(select(mowy, doc_id, debata), by = c("document" = "doc_id"))
+krzyzowa &lt;- glowny |&gt;
+  count(topic, debata) |&gt;
+  pivot_wider(names_from = topic, values_from = n, values_fill = 0) |&gt;
+  arrange(debata)</code></pre>
+    <p class="hint">Pomoże: ćwiczenie 72. Gamma to udział tematu w wypowiedzi. Mieszane
+      wypowiedzi policzysz przez <code>sum(glowny$gamma &lt; 0.5)</code>, a liczbę z tabeli
+      wstawisz tak: <code>`r krzyzowa[["3"]][krzyzowa$debata == "Węgiel"]`</code> (nazwa
+      kolumny to liczba, więc w cudzysłowie i podwójnych nawiasach), a liczbę wypowiedzi
+      w debacie tak: <code>`r sum(mowy$debata == "Węgiel")`</code>. Wśród wypowiedzi o najwyższej
+      gamma mogą być oświadczenia: to normalne, bo temat to słowa, a nie punkt obrad. <code>count(topic, debata)</code>
+      zaczyna od tematu, więc kolumny idą po kolei 1, 2, 3, 4. Tak wiele wypowiedzi jest
+      mieszanych z powodu dużej alpha: każdy z 4 tematów dostaje 12,5 dodatkowego, udawanego
+      słowa, więc przy 69 słowach, czyli medianie, gamma wynosi najwyżej
+      (69 + 12,5) / (69 + 4 · 12,5) ≈ 0,68. To górna granica. Te same udawane słowa działają
+      też przy losowaniu: słowo łatwo trafia do tematu, którego w wypowiedzi prawie nie ma,
+      więc gamma jest zwykle dużo niższa. Wypowiedź, w której po czyszczeniu zostało mniej
+      niż 25 słów (<code>dlugosc$n &lt; 25</code>), jest zawsze mieszana. Teksty wypowiedzi
+      z tematu 1 obejrzysz w konsoli tak (dla innych tematów zmień numer). Na końcu jest
+      <code>pull()</code>, bo tabela w konsoli ucina długi tekst:</p>
+    <pre><code>glowny |&gt;
+  filter(topic == 1) |&gt;
+  slice_max(gamma, n = 3) |&gt;
+  left_join(select(mowy, doc_id, mowca, tekst), by = c("document" = "doc_id")) |&gt;
+  mutate(tekst = paste0(mowca, " (gamma ", round(gamma, 2), "): ", str_sub(tekst, 1, 600))) |&gt;
+  pull(tekst)</code></pre>
   </div>
+
+  <div class="q">
+    <h3>9. Ziarno i k</h3>
+    <p>Zmień w chunku <code>model</code> ziarno z 2026 na 7 i uruchom chunki
+      <code>model</code>, <code>tematy</code> i <code>debaty</code> jeszcze raz. Potem wróć
+      do ziarna 2026 i sprawdź <code>k &lt;- 3</code> oraz <code>k &lt;- 6</code>. Które
+      tematy wracają w każdym modelu, a które się zmieniają? Co dzieje się z debatą o KRS?
+      Na koniec przywróć <code>k &lt;- 4</code> i ziarno 2026, bo z tym modelem jest raport.</p>
+    <p class="hint">Pomoże: ćwiczenie 73. Tematy porównuj po słowach, nie po numerach. Wyniki zapisuj na kartce, a nie w chunkach:
+      raport pokazuje jeden model. Tabelę krzyżową wypisz w konsoli, wpisując
+      <code>krzyzowa</code>. Opisz wyniki w części <b>Wnioski</b>. Liczby z tego pytania
+      możesz wpisać ręcznie, bo pochodzą z innych modeli niż ten w raporcie.</p>
+  </div>
+
+  <h2>Dla chętnych</h2>
+  <ul>
+    <li>Odpowiedzi na te zadania pisz w części <b>Dla chętnych</b> szablonu. Liczby możesz
+      wpisać ręcznie. Zmieniaj kod w konsoli albo na chwilę w chunku <code>model</code>,
+      a potem przywróć <code>tresc</code>, k = 4, ziarno 2026 i <code>alpha = 50 / k</code>.</li>
+    <li>Ustaw <code>alpha = 0.1</code> zamiast <code>50 / k</code>. Ile teraz jest
+      wypowiedzi mieszanych? Co mówi to o tym, skąd się biorą?</li>
+    <li>Model nie rozdzielił dwóch ustaw okołobudżetowych, na rok 2023 i 2024. Czy mówią
+      tymi samymi słowami? Zbuduj model z <code>k &lt;- 2</code> tylko na nich: zamiast
+      <code>tresc</code> weź <code>filter(tresc, doc_id %in% mowy$doc_id[mowy$debata %in%
+      c("Budżet23", "Budżet24")])</code>. Potem sprawdź, czy na całym korpusie rozdziela je
+      <code>k &lt;- 6</code>. Na co model zużywa tematy?</li>
+    <li>Zbuduj model z <code>k &lt;- 3</code> tylko na debacie o KRS:
+      <code>filter(tresc, doc_id %in% mowy$doc_id[mowy$debata == "KRS"])</code>. Porządek
+      obrad już nie pomaga, ale pomoże mówca. Zrób dla nowego modelu nową tabelę <code>glowny</code>,
+      a w <code>left_join()</code> weź <code>select(mowy, doc_id, debata, mowca)</code>. Kto
+      mówi w którym temacie? Wystarczy sprawdzić na stronie Sejmu klub 3–4 pierwszych mówców
+      w każdym temacie.</li>
+  </ul>
 
   <h2>Gdy utkniesz</h2>
-  <p>Trzy pierwsze sytuacje nie dają żadnego błędu, dlatego po każdym kroku patrz na wynik.</p>
+  <p>Pięć pierwszych sytuacji nie daje żadnego błędu, dlatego po każdym kroku patrz na wynik.</p>
   <div class="table-wrap">
   <table>
     <tr><th>Co widzisz</th><th>Co to znaczy i co zrobić</th></tr>
-    <tr><td>„PoseÅ‚” zamiast „Poseł”</td>
-      <td>Brakuje kodowania. Pisz <code>read_html(plik, encoding = "UTF-8")</code>.</td></tr>
-    <tr><td>Tabela <code>surowe</code> ma 2370 wierszy zamiast 139</td>
-      <td>Akapity nie zostały sklejone, więc każdy jest osobnym wierszem. Użyj
-        <code>paste(..., collapse = " ")</code>.</td></tr>
-    <tr><td>W kolumnie same <code>NA</code></td>
-      <td>Selektor nic nie znalazł, zwykle przez literówkę w klasie. Sprawdź go na stronie
-        <a href="lab4-rvest.html">Co widzi rvest</a>.</td></tr>
-    <tr><td><code>nie znaleziono obiektu 'surowe'</code> i w komunikacie <code>[proby]</code></td>
-      <td>W chunku <code>proby</code> użyto tabeli, która powstaje niżej. Usuń tę linię
-        i wpisz ją w konsoli.</td></tr>
-    <tr><td><code>nie znaleziono obiektu 'tekst'</code></td>
-      <td>Tabela jest pusta, bo R nie widzi folderu <code>sejm</code>. Musi leżeć obok pliku
-        <code>.Rmd</code>.</td></tr>
-    <tr><td><code>'sejm/030.html' does not exist in current working directory</code></td>
-      <td>Folder roboczy jest inny. Ustaw go przez <i>Session → Set Working Directory → To
-        Source File Location</i> albo pobierz dane.</td></tr>
-    <tr><td><code>nie można otworzyć adresu URL</code></td>
-      <td>Skrypt nie połączył się z serwerem. Sprawdź internet i uruchom go jeszcze raz: pobierze
-        tylko to, czego brakuje.</td></tr>
-    <tr><td><code>nie udało się znaleźć funkcji 'read_html'</code></td>
-      <td>Brakuje <code>library(rvest)</code> w chunku <code>setup</code>. Tak samo przy
-        <code>unnest_tokens</code> brakuje <code>library(tidytext)</code>.</td></tr>
-    <tr><td><code>there is no package called 'stopwords'</code></td>
+    <tr><td>Liczby nie zgadzają się z tymi na stronie (np. 40899 słów, 39 częstych lematów),
+      a słowa tematów nie pasują do przeczytanych wypowiedzi</td>
+      <td>Plik <code>adnotacje.rds</code> jest ze starej wersji <code>sejm_mowy.csv</code>.
+        Usuń go i zrób Knit jeszcze raz.</td></tr>
+    <tr><td>Wyniki zmieniają się przy każdym Knit</td>
+      <td>Brakuje ziarna. Pisz <code>control = list(seed = 2026, ...)</code>.</td></tr>
+    <tr><td>W tabeli krzyżowej kolumny tematów nie idą po kolei, np. 1, 4, 3, 2</td>
+      <td>Tabela zaczyna się od debaty. Pisz <code>count(topic, debata)</code>, nie
+        <code>count(debata, topic)</code>.</td></tr>
+    <tr><td>Liczba w raporcie nie zgadza się z tabelą krzyżową</td>
+      <td>Pewnie piszesz <code>krzyzowa[[3]]</code>. Bez cudzysłowu R bierze trzecią kolumnę,
+        czyli temat 2. Pisz <code>krzyzowa[["3"]]</code>.</td></tr>
+    <tr><td>W tabeli krzyżowej jest <code>NA</code></td>
+      <td>Debata nie ma wypowiedzi w tym temacie. Dopisz
+        <code>values_fill = 0</code> w <code>pivot_wider()</code>.</td></tr>
+    <tr><td><code>'sejm_mowy.csv' does not exist in current working directory</code></td>
+      <td>Plik musi leżeć obok <code>.Rmd</code>. Ustaw folder roboczy przez <i>Session →
+        Set Working Directory → To Source File Location</i>. Jeśli pliku nie ma wcale, uruchom
+        w konsoli <code>source("pobierz_mowy.R")</code>.</td></tr>
+    <tr><td><code>nie udało się znaleźć funkcji 'read_html'</code> przy
+      <code>source("pobierz_mowy.R")</code></td>
+      <td>Brakuje pakietu rvest. Uruchom raz w konsoli
+        <code>install.packages("rvest")</code> i potem jeszcze raz skrypt.</td></tr>
+    <tr><td><code>zmienna all(c("doc_id", "text") %in% colnames(x)) nie ma wartości TRUE</code></td>
+      <td>udpipe dostał całą tabelę. Daj mu tylko dwie kolumny:
+        <code>select(mowy, doc_id, text = tekst)</code>.</td></tr>
+    <tr><td><code>nie można otworzyć adresu URL</code>, a potem <code>containing the language
+        model does not exist</code></td>
+      <td>Pierwsze uruchomienie pobiera model języka i nie połączyło się z serwerem. Sprawdź
+        internet i uruchom chunk jeszcze raz. Jeśli w folderze został plik
+        <code>.udpipe</code>, usuń go.</td></tr>
+    <tr><td><code>external pointer is not valid</code> przy <code>udpipe()</code></td>
+      <td>Pobieranie modelu się urwało i plik <code>polish-pdb-ud-2.5-191206.udpipe</code> jest
+        niepełny. Usuń go z folderu, wpisz w konsoli <code>options(timeout = 600)</code> i zrób
+        Knit jeszcze raz albo weź plik od prowadzącego.</td></tr>
+    <tr><td><code>nie udało się znaleźć funkcji 'LDA'</code></td>
+      <td>Brakuje <code>library(topicmodels)</code> w chunku <code>setup</code>. Tak samo
+        <code>udpipe()</code> potrzebuje <code>library(udpipe)</code>, <code>cast_dtm()</code>
+        i <code>tidy()</code> potrzebują <code>library(tidytext)</code>, a
+        <code>pivot_wider()</code> potrzebuje <code>library(tidyr)</code>.</td></tr>
+    <tr><td><code>nie ma pakietu o nazwie ‘reshape2’</code> przy <code>tidy()</code></td>
+      <td>Funkcja <code>tidy()</code> dla modelu LDA potrzebuje pakietu reshape2. Uruchom raz
+        w konsoli <code>install.packages("reshape2")</code>.</td></tr>
+    <tr><td><code>nie ma pakietu o nazwie ‘topicmodels’</code></td>
       <td>Pakiet nie jest zainstalowany. Uruchom raz w konsoli
-        <code>install.packages("stopwords")</code>.</td></tr>
-    <tr><td>Tabela <code>kolokacje</code> jest pusta albo ma jedno słowo</td>
-      <td>Twoje słowo pada za rzadko albo wzorzec nic nie łapie. Sprawdź
-        <code>unique(str_subset(slowa$slowo, moje))</code> i weź częstsze słowo.</td></tr>
+        <code>install.packages("topicmodels")</code>. Na Linuksie najpierw
+        <code>sudo apt install libgsl-dev</code>.</td></tr>
   </table>
   </div>
 
   <h2>Krótkie pytania</h2>
   <ul>
-    <li><b>Dlaczego nie RCrawler, skoro jest w programie?</b> Pakiet usunięto z CRAN w 2025 roku,
-      więc zwykła instalacja już nie działa. To samo robimy przez rvest.</li>
-    <li><b>Czy mogę porównać kluby poselskie?</b> Nie na tych danych. API Sejmu podaje
-      <b>dzisiejszy</b> klub posła, a nie ten z grudnia 2023.</li>
-    <li><b>Czy teksty niewygłoszone są gorsze?</b> Nie, ale nikt ich nie powiedział na sali,
-      a pytamy o to, o czym mówiono. Przy innym pytaniu mogłyby zostać.</li>
-    <li><b>Czy mogę tak pobrać dowolną stronę?</b> Technicznie często tak, ale najpierw odpowiedz
-      na cztery pytania z części „Czy wolno pobierać strony?”.</li>
-    <li><b>Dlaczego dane leżą na moim dysku?</b> Raport czyta zapisane strony, więc Knit nie
-      pyta serwera za każdym razem, a wynik się nie zmieni, gdy strona się zmieni.</li>
+    <li><b>Skąd mam wiedzieć, ile tematów wybrać?</b> Nie ma jednej dobrej liczby. Perplexity
+      liczone na tych samych wypowiedziach spada tu przy każdym k, więc go nie wskaże. Wybierasz k, przy którym tematy dają się
+      nazwać i powtarzają się przy innym ziarnie.</li>
+    <li><b>Dlaczego wynik jest inny niż w trenażerze?</b> Trenażer pokazuje model bez
+      progu „ponad połowa wypowiedzi” i bez sklejonych par. Tutaj przygotowanie tekstu jest
+      inne, więc tematy też są trochę inne.</li>
+    <li><b>Czy temat to debata?</b> Nie. Temat to słowa, które padają razem. Debata może
+      mieć dwa tematy, a dwie debaty mogą mieć jeden.</li>
+    <li><b>Dlaczego „polski” i „prawo” zniknęły?</b> Padają w ponad połowie wypowiedzi,
+      więc stop lista z pytania 2 je wycięła. To koszt progu.</li>
+    <li><b>Dlaczego model nie rozdzielił ustaw okołobudżetowych?</b> Mają wspólne słowa
+      ustaw okołobudżetowych (projekt, kwota, miliard_złoty, wynagrodzenie), a resztą się
+      różnią (nauczyciele i samorządy w 2024, sędziowie i prokuratorzy w 2023). Przy czterech
+      tematach wspólna warstwa wystarcza, bo model zużywa tematy na największe różnice
+      w całym korpusie, np. na 61 wypowiedzi o KRS, a dwie małe debaty przegrywają.
+      Sprawdzisz to w zadaniach dla chętnych.</li>
+    <li><b>Dlaczego w tematach jest „sprawiedliwość”?</b> To często część nazwy partii
+      „Prawo i Sprawiedliwość”. Nazwa ma trzy słowa, a sklejamy tylko pary sąsiednich słów,
+      więc zostają osobne „prawo” i „sprawiedliwość”, a „prawo” wyciął jeszcze próg. Część
+      to też „Minister Sprawiedliwości”. Słowo w temacie
+      trzeba czytać w tekście. Przy k = 4 i ziarnie 2026
+      nie ma go w pierwszej ósemce, ale pojawia się w modelach z pytania 9.</li>
   </ul>
 
   <h2>Co sprawdzi prowadzący</h2>
   <ul>
     <li>Raport buduje się przyciskiem Knit po <i>Restart R</i>.</li>
-    <li>Tabela <code>mowy</code> ma poprawną liczbę wierszy, a polskie litery są całe.</li>
-    <li>Każda liczba w tekście pochodzi z kodu inline.</li>
-    <li>Raport mówi, co usunięto z danych i dlaczego: strony bez mówcy i bez punktu, teksty
-      niewygłoszone, wtrącenia marszałka i reakcje sali.</li>
-    <li>Słowo z pytania 9 jest Twoje i policzone na trzy sposoby.</li>
-    <li>Raport mówi, co dopisano do listy zwrotów, jakie było okno i które istotne słowa
-      są tylko gramatyką albo śladem cięcia słów.</li>
+    <li>Liczby zgadzają się z kodem z tej strony, np. 133 wypowiedzi i 39 częstych lematów,
+      a raport pokazuje model z k = 4 i ziarnem 2026.</li>
+    <li>Każda liczba w tekście pochodzi z kodu inline, poza numerami tematów, liczbami z pytania 9 i z zadań dla
+      chętnych.</li>
+    <li>Raport mówi, co usunięto z tekstu, co sklejono i w jakiej kolejności.</li>
+    <li>Każdy temat ma nazwę, a nazwa wynika ze słów z tabeli i z przeczytanych wypowiedzi.
+      Raport podaje, czyje wypowiedzi przeczytano.</li>
+    <li>Część <b>Odpowiedzi na pytania</b> ma odpowiedź na każde pytanie.</li>
+    <li>Raport mówi, której debaty model nie rozdzielił i dlaczego, oraz co zmienia inne
+      ziarno i inne k.</li>
     <li>Na stronie HTML nie ma kodu ani komunikatów pakietów, a każda tabela ma podpis.</li>
   </ul>
 
   <h2>Źródło danych</h2>
   <div class="source">
-    <p>Stenogram 1. posiedzenia Sejmu RP X kadencji, 20 grudnia 2023 r., pobierany z publicznego
-      <a href="https://api.sejm.gov.pl">API Sejmu</a>. Skrypt pobiera strony bezpośrednio stamtąd,
-      a kurs ich nie zmienia. Kurs nie jest związany z Kancelarią Sejmu.</p>
+    <p>Tabela <code>sejm_mowy.csv</code>, którą tworzy skrypt <code>pobierz_mowy.R</code>: wypowiedzi z 1. posiedzenia Sejmu
+      RP X kadencji, 20 grudnia 2023 r., z publicznego <a href="https://api.sejm.gov.pl">API
+      Sejmu</a>. Lematy i części mowy daje model <code>polish-pdb</code> pakietu udpipe
+      (Universal Dependencies). Kurs nie jest związany z Kancelarią Sejmu.</p>
   </div>
 </main>
 </body>

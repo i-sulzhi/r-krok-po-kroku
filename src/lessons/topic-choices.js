@@ -181,7 +181,7 @@ export const topicChoices = {
       general: 'Jeszcze nie to. Zapisz wiersze KRS modelu k = 6, ziarno 2026, jako `krs` i policz `sum(krs$n >= 5)`.',
     },
     success: 'Dobrze. Przy k = 6 KRS jest w trzech tematach.',
-    note: 'Temat dostaje nazwę od badacza, który przeczytał jego słowa i jego mowy.',
+    note: 'Temat nazywa badacz po lekturze. W laboratorium 4 zbudujesz taki model sam, na tych samych wypowiedziach.',
 
     nearMisses: [
       { name: 'no threshold', expect: 'noFilter', code: `${KRS}\nnrow(krs)` },

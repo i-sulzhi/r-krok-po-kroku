@@ -238,36 +238,48 @@ generator (D109), `cumsum()`, ggplot2 bars and lines. New:
   beta; a document as a stacked bar of gamma; the one Gibbs step as the two counts and the
   product for each topic (the "what happens" panel of 70).
 
-## 6. Lab 6 at home: a model on the whole corpus
+## 6. Lab 4 at home (written as lab 6): a model on the whole corpus
 
-In RStudio, an .Rmd from a starter like lab 4's, on the corpus students already have
-(`sejm_mowy.csv`) and udpipe's Polish model of lecture 8. Steps, each tied to an exercise:
+D192 made this lab the course's lab 4, in place of the rvest lab of D141: files
+`lab/lab4.html`, `lab/lab4.Rmd`, `lab/pobierz_mowy.R`; key `lab/lab4-klucz.Rmd` and
+`lab/PLAN4.md`. "Lab 6" below is the old name.
 
-1. Lemmas and parts of speech with `udpipe()` for all 133 speeches (56), lower-cased.
-2. The pairs with O/E above a threshold and O at least 8 joined into one token (69), on
-   the full text, before any word is dropped (D189: pairs made after the stop list join
-   words that were not neighbours), but only pairs of two content words (neither in the
-   stop list of step 3), or "pani_marszałek" and "wysoki_izba" bring the politeness topic
-   back (D190).
-3. The corpus' stop list: stopwords-iso, the forms of address, the words in more than half
-   of the speeches (67).
-4. Nouns, adjectives and proper nouns kept (68); a joined pair keeps the part of speech of
-   its first word.
-5. `cast_dtm()`, then `LDA(dtm, k = 4, method = "Gibbs", control = list(seed = 2026,
-   alpha = 12.5, iter = 1000, burnin = 200))` (66, 70). The exercises' stored model has
-   no step 3's half-of-speeches threshold (D189); the key is computed on this lab's model.
-6. Top words per topic and a name for each topic, written by the student (71).
-7. The top topic of each speech against `punkt` (71).
-8. The same with another seed and with k = 3 and k = 6; which topics survive (72).
-9. A short report: the topics, their names, the crosstab, and one paragraph on what the
-   model could not separate (the two budgets) and why.
+Written in D191: `lab/lab6.html` (questions), `lab/lab6.Rmd` (starter), key
+`lab/lab6-klucz.Rmd` and `lab/PLAN6.md` (local only, in `.git/info/exclude`). In RStudio,
+on lab 4's `sejm_mowy.csv`, with udpipe's `polish-pdb` model (about 25 MB, downloaded on the
+first run; the annotation is cached in `adnotacje.rds`). Nine questions, each with the code
+given and tied to an exercise:
 
-Home questions for the strong: alpha set by hand (`control = list(alpha = 0.1)`) and its
-effect on the share of mixed speeches; the coal topic without "rząd" and "pytanie"; a
-model on the KRS debate alone, where the agenda no longer tells the topics apart.
+1. Lemmas and parts of speech with `udpipe()` (56, 69), lower-cased; the debate of each
+   speech from `punkt`.
+2. The stop list: stopwords-iso, 11 forms of address, the lemmas in more than half of the
+   speeches (68). Defined here, applied in step 5.
+3. Pairs of adjacent lemmas in a sentence with O/E (70); phrases: O >= 8, O/E >= 20, both
+   words outside the stop list and starting with a letter (no "pani marszałek", no
+   "15 październik").
+4. Phrases joined into one token on the full text, before anything is dropped (D189);
+   the second word of a joined pair is removed, so overlapping pairs lose ("krajowy_rada"
+   takes "rada" from "rada_sądownictwo").
+5. Stop list and numbers out; NOUN, ADJ and PROPN kept (69); a joined pair keeps the part
+   of speech of its first word.
+6. `cast_dtm()`, then `LDA(dtm, k = k, method = "Gibbs", control = list(seed = 2026,
+   alpha = 50 / k, iter = 1000, burnin = 200))` (67, 71).
+7. Eight top words per topic, named by the student (72).
+8. The top topic of each speech against the debate, `count(topic, debata)` so the columns
+   come in order (72).
+9. Seed 7, k = 3 and k = 6 tried in the console; the report keeps k = 4, seed 2026 (73).
 
-The key's numbers are those of section 3; the key itself is computed again when the lab is
-written, on the exact preparation of the starter.
+For the strong: alpha 0.1 (mixed speeches 100 -> 5); a model on the KRS debate alone.
+
+Key (WSL, R 4.5.2, udpipe 0.8.16, topicmodels 0.2.17, knitted from scratch in about 30 s
+including the annotation): 40 899 tokens, 4 481 lemmas; 39 frequent lemmas (new beyond
+stopwords-iso: "chcieć", "mieć", "państwo", "polski", "prawo", "rok", "ustawa"); 67 phrases;
+"pani marszałek" O = 134, O/E = 122; "krajowy_rada" 104, "rada_sądownictwo" 6,
+"sądownictwo" 145; 14 376 tokens and 3 140 lemmas left, shortest speech 15, median 69; dtm
+133 x 3 140, 98% zeros. Topics: budgets (26 of 27), political dispute (KRS 24), coal and
+government (coal 22 of 31), judiciary (KRS 36); 100 of 133 speeches mixed, mostly short ones
+(alpha 12.5). The budgets are not one vocabulary: alone, k = 2 separates them (2024
+teachers and local government, 2023 courts); k = 4 is too few.
 
 ## 7. The session, 90 minutes
 

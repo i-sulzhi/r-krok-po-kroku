@@ -5346,3 +5346,100 @@ expert ~89, instructor ~88 (site; lab 6 ~15), student ~83. Fixed after it:
 Still open after round 3: lab 6 itself (the instructor's main gap), a picture of the
 Gibbs step and of beta and gamma, a colour legend in 66, per-lecture filter in the report,
 Polish teacher notes, `topicmodels` on the "Dalej w RStudio" page.
+
+## D191: Lab 6, a topic model in RStudio
+
+Lab 6 written after the plan in the design doc, section 6: `lab/lab6.html` (nine questions,
+each with its code and the exercise that helps), `lab/lab6.Rmd` (starter), linked in the
+menu as "Laboratorium 6 w RStudio, tematy w tekście" and copied to the build. Key
+`lab/lab6-klucz.Rmd` and `lab/PLAN6.md` stay local (`.git/info/exclude`), like labs 2-4.
+
+- **Data:** lab 4's `sejm_mowy.csv`; no new download except udpipe's `polish-pdb` model on
+  the first run (24.3 MB). The annotation is cached in `adnotacje.rds`, so Knit takes
+  seconds after the first run.
+- **Order:** lemmas; the stop list is defined; pairs counted on the full text and joined
+  only when both words are outside the stop list (so "pani marszałek", O/E 122, does not
+  come back); then the stop list, numbers and parts of speech; then `cast_dtm()` and
+  `LDA()` with `alpha = 50 / k` written out, so k = 3 and k = 6 change it themselves.
+- **The lab's own model** (the stored model of the exercises has no half-of-speeches
+  threshold and no pairs, D189): budgets 26 of 27 in one topic, coal 21 of 31, KRS split
+  35 / 26 between the judiciary and a political topic; 98 of 133 speeches mixed.
+- **Checked:** the key knits from scratch in WSL; a copy of the starter filled with the
+  page's code knits from an empty folder in 31 s with the model download, and gives the
+  key's numbers. The errors in "Gdy utkniesz" were provoked in R.
+- Exercise 73's note now points to lab 6.
+
+**Audit round 1** (student ~85, expert ~80, instructor ~82). Fixed:
+- **Joining bug:** in "krajowy rada sądownictwo" the old code also dropped "sądownictwo"
+  (258 words lost). Now a phrase does not start where the previous word could start one
+  (`start`); 881 phrases, 881 words removed, "sądownictwo" 145. A simplification: in
+  four-word chains 45 phrase starts are lost; the page says so.
+- **Phrases always kept** through the part-of-speech filter: udpipe tags "miliard" as X,
+  so "miliard_złoty" (56) used to vanish.
+- **Budgets:** the key said the two budgets "speak the same words"; a model on the
+  budgets alone (k = 2) separates them, and more topics on the whole corpus do not (k = 6,
+  k = 8): the model spends topics on the KRS debate, 52% of the words. A "Dla chętnych"
+  item tests both.
+- **Mixed speeches:** question 8 explains the alpha ceiling, (69 + 12.5) / (69 + 50) =
+  0.68 at the median length; the key says 100 of 133 are mostly short speeches.
+- **Stale cache:** `adnotacje.rds` is rebuilt when `sejm_mowy.csv` is newer.
+- Inline code for the share of zeros and for numbers from the crosstab; a criterion for
+  "a debate found"; reading the two top speeches per topic; numbers of question 9 may be
+  typed; "izbo" replaces "proszę" (lemma "prosić", never matched); exercises 57 and 59 for
+  udpipe; install notes (answer "no" to building from source, Fedora); model file from the
+  teacher; time with the exercises; grading notes in the key; rubric checks the numbers and
+  the k = 4, seed 2026 model; phone width of the help table.
+
+**Audit round 2** (student ~89, expert ~89, instructor ~88). Fixed: the help table's column
+order (1, 4, 3, 2 with this model, said as "not in order"); the `start` rule described as
+the code does it, with the four-word example; the criterion "found" excludes two debates in
+one topic; "ustawy okołobudżetowe" instead of budgets; the alpha ceiling as 69 + 4 · 12,5,
+and speeches under 25 words are always mixed; three top speeches with their speakers, named
+in the report and in the rubric; the `krzyzowa[[3]]` trap; a "Dla chętnych" section in the
+starter; "sprawiedliwość" as the party name; perplexity "on the same speeches"; the cache
+note for a replaced file; library-to-function mapping; grading notes for every question in
+`PLAN6.md` (accepted names, the "found" table, phrases that are not names, trainer
+numbers).
+
+**Audit round 3** (student ~87, expert ~90, instructor ~86). Fixed: `reshape2` added to the
+install line and the help table (`tidy()` for LDA calls `reshape2::melt`, a Suggests-only
+dependency of tidytext); the "found" criterion now needs over half of the speeches and
+excludes Oświadczenia and Inne, and the key's conclusions say the budgets are joined, not
+found; the reading code ends in `pull()` (a tibble cut the text to the console width); the
+mixed-speech explanation adds that alpha acts during sampling, not only through the ceiling;
+the short question on why the budgets stay together; topic names under the question 7 table
+in the key; caption `paste("... k =", k)`; console vs chunk for the extras; grading weights,
+question 6 and 9 notes, the model file in Moodle and the third top speeches in `PLAN6.md`.
+
+**Audit round 4** (student ~89, expert ~92, instructor ~88). Fixed: check numbers next to
+questions 1, 3 and 5; the three-word joining example spelled out; participles tagged ADJ
+with a verb lemma ("dotyczyć") explained; the seed explained in question 6; an inline
+example for the speeches per debate; Oświadczenia among the top speeches is normal; "compare
+topics by words"; the budgets share procedure words and differ in the rest (not "different
+words"); "sprawiedliwość" explained by three-word names; a help row for a broken model
+download (`external pointer is not valid`, delete the file, `options(timeout = 600)`);
+topic numbers may be typed. `PLAN6.md`: the third budget speaker (H. Kowalczyk), rules for
+39 vs 7 in question 2, "split" in question 8, trainer conclusions in question 9, point
+splits and rubric deductions, the bonus size.
+
+## D192. The topic lab replaces lab 4
+
+The author decided that the topic-model lab (D191) is the course's lab 4, in place of the
+rvest lab of D141, which is removed from the menu.
+
+- Files: `lab/lab6.*` became `lab/lab4.html` and `lab/lab4.Rmd`; the local key and notes are
+  `lab/lab4-klucz.Rmd` and `lab/PLAN4.md`. The old rvest lab's page, starter, key and notes
+  are kept locally in `lab/archiwum-lab4-rvest/` (in `.git/info/exclude`); its page and
+  starter are in git history.
+- Data: the lab no longer depends on a CSV the student built earlier. `lab/pobierz_mowy.R`
+  (replacing `pobierz_sejm.R`) downloads the 139 transcript pages from the Sejm API, one per
+  second, and builds `sejm_mowy.csv` with the old lab 4 key's parsing and cleaning. Run from
+  an empty folder in WSL it took 3 min 40 s and gave a file byte-identical to the old one
+  (md5 `134306c3...`), so every number of D191 holds. `rvest` joins the install line; a help
+  row covers a missing rvest and a missing CSV.
+- Menu: one entry, "Laboratorium 4 w RStudio, tematy w tekście". Exercise texts and the
+  trainer's notes now say "laboratorium 4" for the topic lab.
+- Kept for now: the lecture 7 report page `lab/lab4-wyklad.*` with `lab4-strona.html` and
+  "Co widzi rvest" (`lab4-rvest.html`). They still say that lab 4 builds the corpus with
+  rvest; whether to remove or rewrite them is the author's call.
+
