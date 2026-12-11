@@ -5483,3 +5483,11 @@ scene 4 is one pipe: `filter(!is.na(nastepne))`, `mutate(para = paste(lemat, nas
 "rada" counts twice. The "Twoja kolej" chips use the same pipe style. Same numbers: 12
 pairs, "krajowy rada" and "rada sądownictwo" 2 each.
 
+## D196. Exercise 70 draws the trigram conclusion
+
+The author noted that scene 4 stopped one step short: the pairs "krajowy rada" and
+"rada sądownictwo" overlap, and together they are the trigram "krajowy rada sądownictwo".
+The scene now says so ("to razem trójka „krajowy rada sądownictwo”, 2 razy"), and the first
+"Twoja kolej" chip builds trigrams with `lead(lemat, 2)` inside `group_by(zdanie)`; on the
+three sentences it ranks "krajowy rada sądownictwo" first with 2 (checked in the browser).
+

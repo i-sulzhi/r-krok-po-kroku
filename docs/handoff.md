@@ -456,6 +456,7 @@ of exercise 21 in D70 by D74).
 | D193 | Lab 4 fixes after three student runs; trainer opens exercise N from #N | 69fade6 (2026-12-11) |
 | D194 | Exercise 70: `lead()` first on the bare column, the table built in setup only | b89e659 (2026-12-11) |
 | D195 | Exercise 70: pair counting in one short pipe; says why "rada" counts twice | 425763a (2026-12-11) |
+| D196 | Exercise 70: two overlapping pairs are one trigram; trigram chip with `lead(lemat, 2)` | (pending) |
 
 ## 5. State on 2026-10-26
 

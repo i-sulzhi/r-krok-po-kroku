@@ -3,6 +3,8 @@
  *
  * D195: the setup holds scene 3's `pary`, so the pair-counting scene is three short steps
  * in one pipe and says why a three-word name matters (its middle word counts twice).
+ * D196: the scene draws the conclusion, two overlapping pairs are one trigram, and a
+ * "Twoja kolej" chip builds the trigrams with `lead(lemat, 2)`.
  *
  * Exercise 69 of the lecture 9 plan (70 on the site since D182). `lead()` is first shown
  * on the bare column (D194: building the table in the scene's code hid what it does), then
@@ -116,7 +118,7 @@ export const topicNgrams = {
       pick: 'zdania |>\n  group_by(zdanie) |>\n  mutate(nastepne = lead(lemat))',
     },
     {
-      say: 'Pary są z lematów. Nazwa z trzech słów to dwie pary, więc „rada” liczy się dwa razy.',
+      say: '„krajowy rada” i „rada sądownictwo” to razem trójka „krajowy rada sądownictwo”, 2 razy.',
       code: PAIRS,
       pick: PAIRS,
     },
@@ -138,9 +140,16 @@ export const topicNgrams = {
   ],
 
   play: {
-    say: 'Twoja kolej. Zrób pary bez `group_by()` albo sklej je znakiem „_”.',
+    say: 'Twoja kolej. Zrób trójki z `lead(lemat, 2)` albo pary bez `group_by()`.',
     code: PAIRS,
     chips: [
+      `pary |>
+  group_by(zdanie) |>
+  mutate(trzecie = lead(lemat, 2)) |>
+  ungroup() |>
+  filter(!is.na(trzecie)) |>
+  mutate(trojka = paste(lemat, nastepne, trzecie)) |>
+  count(trojka, sort = TRUE)`,
       `zdania |>
   mutate(nastepne = lead(lemat)) |>
   filter(!is.na(nastepne)) |>
