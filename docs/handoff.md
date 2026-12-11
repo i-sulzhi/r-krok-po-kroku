@@ -451,8 +451,8 @@ of exercise 21 in D70 by D74).
 | D188 | Exercise 73 "Wybory badacza: k i ziarno": six stored models (k = 3, 4, 6; seeds 2026 and 7) as debate × topic tables, both budgets always together, perplexity that never turns; the task counts KRS topics with at least 5 speeches at k = 6 (3) | 3e66480 |
 | D189 | Lecture 9 fixes after a student and an expert audit: stop-list framing, `delta` for the word prior, two wrong diagnoses (68, 71), smoothing of 43%, ordered topic columns, seed changes the split, perplexity defined, lab call with iter and burnin, lead()/lag() caption and dplyr badge | 3f62686 |
 | D190 | Lecture 9, second audit round (student, expert, instructor): the word factor in the Gibbs step, alpha as the cause of mixed speeches, seed splits the coal debate, threshold rule, starter and more diagnoses in 66, 69, 71, 72, lab 6 order | b11dd0b |
-| D191 | Lab 6 in RStudio: a topic model on lab 4's table (udpipe, stop list, content-word pairs, parts of speech, LDA), question page, starter, menu link; key local | (pending) |
-| D192 | The topic lab replaces lab 4 (rvest): lab/lab4.html, lab4.Rmd, pobierz_mowy.R builds sejm_mowy.csv; old lab 4 key archived locally | (pending) |
+| D191 | Lab 6 in RStudio: a topic model on lab 4's table (udpipe, stop list, content-word pairs, parts of speech, LDA), question page, starter, menu link; key local | 6516052 (2026-12-11) |
+| D192 | The topic lab replaces lab 4 (rvest): lab/lab4.html, lab4.Rmd, pobierz_mowy.R builds sejm_mowy.csv; old lab 4 key archived locally | 6516052 (2026-12-11) |
 
 ## 5. State on 2026-10-26
 
