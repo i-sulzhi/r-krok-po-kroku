@@ -5463,3 +5463,12 @@ Fixed from their reports:
 - "Pomoże: ćwiczenie N" are links `../#N`; the trainer opens exercise N from an address
   ending in `#N` once the person is chosen, then clears the hash (`openPlace`, app.js).
 
+## D194. Exercise 70 shows `lead()` on the bare column first
+
+The author found the first scene of exercise 70 misleading: its code built the table
+`zdania` with `data.frame(...)` and only the last line used `lead()`. The table already
+comes from the setup, so scene 1 is now just `lead(zdania$lemat)`: the picture draws each
+word with the next one under it and NA at the end. Scene 2 puts the shifted column next to
+the word with `mutate()` and shows the sentence-crossing trap ("sprawiedliwość" gets "to").
+Seven scenes, as before.
+

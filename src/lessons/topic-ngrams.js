@@ -1,8 +1,9 @@
 /**
  * Lesson: pairs of words, n-grams -- module 15, lecture 9 (D178, D185).
  *
- * Exercise 69 of the lecture 9 plan (70 on the site since D182). `lead()` puts the next
- * word next to each word, `paste()` makes the pair, `count()` ranks the pairs; lecture 7's
+ * Exercise 69 of the lecture 9 plan (70 on the site since D182). `lead()` is first shown
+ * on the bare column (D194: building the table in the scene's code hid what it does), then
+ * puts the next word next to each word, `paste()` makes the pair, `count()` ranks the pairs; lecture 7's
  * O/E tells a phrase from a frequent pair.
  *
  * Three real sentences of 2023-12-20 as udpipe's lemmas (speeches 59, 84 and 83 of the
@@ -93,8 +94,13 @@ export const topicNgrams = {
 
   scenes: [
     {
-      say: '`lead()` stawia obok słowa następne. Ale „sprawiedliwość” dostaje „to” z innego zdania.',
-      code: `${ZDANIA}\n${NEXT}`,
+      say: '`lead()` przesuwa kolumnę o jedno miejsce w górę. Na końcu zostaje NA.',
+      code: 'lead(zdania$lemat)',
+      pick: 'lead(zdania$lemat)',
+    },
+    {
+      say: 'W `mutate()` staje obok. Ale „sprawiedliwość” dostaje „to” z innego zdania.',
+      code: NEXT,
       pick: 'lead(lemat)',
     },
     {
