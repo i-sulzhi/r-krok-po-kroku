@@ -458,7 +458,7 @@ of exercise 21 in D70 by D74).
 | D195 | Exercise 70: pair counting in one short pipe; says why "rada" counts twice | 425763a (2026-12-11) |
 | D196 | Exercise 70: two overlapping pairs are one trigram; trigram chip with `lead(lemat, 2)` | bb3c72b (2026-12-11) |
 | D197 | Exercises 60 and 62: shift with `lag()` instead of `c(NA, x[-n])`; comma decimals | 64413ec (2026-12-14) |
-| D198 | Exercise 60: negation as problem, then `lag()`, then the plus with "nie" next to it | (pending) |
+| D198 | Exercise 60: negation as problem, then `lag()`, then the plus with "nie" next to it | b47be9a (2026-12-14) |
 
 ## 5. State on 2026-10-26
 
