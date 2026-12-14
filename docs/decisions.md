@@ -5502,3 +5502,13 @@ makes the column `przed` with `lag()` and points at the "nie" before "praworząd
 exercise 70 use one pair of functions, `lag()` and `lead()`. Its chip already used
 `lag(tab$lemat, 2)`. Decimals in the texts of 60 and 62 are now Polish commas (2,1; 1,3).
 
+## D198. Exercise 60: negation starts from the problem
+
+The author found the negation part of exercise 60 confusing even with `lag()`: it began with
+the tool, so it was not clear why the column is shifted. Now three scenes go problem, tool,
+result. Scene 5 joins the sentence with the lexicon and gets one row, "praworządność" +1,
+though the sentence says "a nie praworządności": the lexicon scores each word on its own.
+Scene 6 says the word needs its neighbour and shows `mutate(przeczenie, przed = lag(lemat))`,
+the picture drawing each word over the one before it. Scene 7 joins again and the plus now
+has "nie" next to it ("Taki plus trzeba odwrócić"); exercise 62 turns it over. Seven scenes.
+

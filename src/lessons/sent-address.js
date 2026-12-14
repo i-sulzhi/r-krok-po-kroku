@@ -29,6 +29,9 @@
  *
  * D197: the shift is `lag()` on the bare column (as `lead()` in exercise 70), not the base
  * idiom `c(NA, x[-n])`; the negation scene points at the "nie" in column `przed`.
+ * D198: the negation part starts from the problem (the lexicon scores "praworządność" +1
+ * in "a nie praworządności"), then `lag()` as the way to see the word before, then the
+ * joined row with "nie" next to the plus.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -149,16 +152,21 @@ export const sentAddress = {
       tap: 'caly$plus - caly$z_adresu - caly$minus',
     },
     {
-      say: '`lag()` przesuwa kolumnę o jedno miejsce w dół. Na początku zostaje NA.',
-      code: 'lag(przeczenie$lemat)',
-      pick: 'lag(przeczenie$lemat)',
+      say: 'Zdanie mówi „a nie praworządności”, a słownik daje plus. Każde słowo ocenia osobno.',
+      code: 'inner_join(przeczenie, slownik, by = "lemat")',
+      pick: 'inner_join(przeczenie, slownik, by = "lemat")',
     },
     {
-      say: 'Słownik liczy plus w „a nie praworządności”. Kolumna `przed` pokazuje przed nim „nie”.',
-      code: `przeczenie$przed <- lag(przeczenie$lemat)
+      say: 'Żeby zobaczyć „nie”, słowo potrzebuje sąsiada. `lag()` stawia obok słowo sprzed niego.',
+      code: 'mutate(przeczenie, przed = lag(lemat))',
+      pick: 'lag(lemat)',
+    },
+    {
+      say: 'Teraz przy plusie za „praworządność” widać „nie”. Taki plus trzeba odwrócić.',
+      code: `przeczenie <- mutate(przeczenie, przed = lag(lemat))
 inner_join(przeczenie, slownik, by = "lemat")`,
       pick: 'inner_join(przeczenie, slownik, by = "lemat")',
-      tap: 'lag(przeczenie$lemat)',
+      tap: 'lag(lemat)',
     },
   ],
 
