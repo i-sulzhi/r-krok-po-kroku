@@ -5491,3 +5491,14 @@ The scene now says so ("to razem trójka „krajowy rada sądownictwo”, 2 razy
 "Twoja kolej" chip builds trigrams with `lead(lemat, 2)` inside `group_by(zdanie)`; on the
 three sentences it ranks "krajowy rada sądownictwo" first with 2 (checked in the browser).
 
+## D197. Exercises 60 and 62 shift with `lag()`
+
+Exercise 60 showed the word before each word with the base idiom
+`n <- nrow(przeczenie); przeczenie$przed <- c(NA, przeczenie$lemat[-n])`, the same kind of
+code the author found misleading in exercise 70 (D194). Scene 5 is now `lag(przeczenie$lemat)`
+on the bare column (the picture draws NA first, then each word one place lower), and scene 6
+makes the column `przed` with `lag()` and points at the "nie" before "praworządności". Exercise
+62 makes `przed` with `lag()` too (scene code and the task's solution), so lecture 8 and
+exercise 70 use one pair of functions, `lag()` and `lead()`. Its chip already used
+`lag(tab$lemat, 2)`. Decimals in the texts of 60 and 62 are now Polish commas (2,1; 1,3).
+

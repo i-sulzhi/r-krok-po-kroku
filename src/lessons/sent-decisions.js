@@ -85,15 +85,13 @@ kroki <- data.frame(
 const JOIN = 'tab <- left_join(tab, slownik, by = "lemat")';
 const STOP = 'stop <- stop[stop != "nie"]\ntab$stop <- tab$lemat %in% stop | tab$slowo %in% stop';
 const ADDR = 'adres <- c("pani", "pan", "wysoki", "szanowny",\n           "poseł", "marszałek", "izba", "izbo",\n           "minister", "premier")\ntab$adres <- tab$lemat %in% adres';
-const FLIP = `n <- nrow(tab)
-tab$przed <- c(NA, tab$lemat[-n])
+const FLIP = `tab$przed <- lag(tab$lemat)
 tab$ocena <- if_else(tab$przed %in% "nie",
                     -tab$wydzwiek, tab$wydzwiek)`;
 const KEEP = 'zostaje <- tab[!tab$stop & !tab$adres &\n                 tab$lemat != "nie", ]';
 const SOLUTION = `tab2 <- left_join(tab2, slownik, by = "lemat")
 stop <- stop[stop != "nie"]
-n <- nrow(tab2)
-tab2$przed <- c(NA, tab2$lemat[-n])
+tab2$przed <- lag(tab2$lemat)
 tab2$ocena <- if_else(tab2$przed %in% "nie",
                      -tab2$wydzwiek, tab2$wydzwiek)
 tab2$stop <- tab2$lemat %in% stop |
@@ -157,7 +155,7 @@ export const sentDecisions = {
       tap: '!tab$stop & !tab$adres',
     },
     {
-      say: 'Lista stop podnosi bilans, bo słów jest mniej. Na wszystkich słowach wyszło nam 1.3.',
+      say: 'Lista stop podnosi bilans, bo słów jest mniej. Na wszystkich słowach wyszło nam 1,3.',
       code: 'kroki',
       pick: 'kroki',
       show: { col: 'KRS', noSum: true },

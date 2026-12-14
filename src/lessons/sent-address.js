@@ -26,6 +26,9 @@
  * chce", nominative 298). The filter by lemma drops both, and that is right here: neither
  * carries tone, the plus of "pani" comes from plWordNet's senses (a lady, a teacher). Counting
  * politeness itself would need the case, `feats` has it ("Case=Voc").
+ *
+ * D197: the shift is `lag()` on the bare column (as `lead()` in exercise 70), not the base
+ * idiom `c(NA, x[-n])`; the negation scene points at the "nie" in column `przed`.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -140,26 +143,22 @@ export const sentAddress = {
       tap: '!oceny$lemat %in% adres',
     },
     {
-      say: 'Bilans to plusy minus minusy na 100 słów. Bez **340** plusów od powitań spada z 2.1 do 1.3.',
+      say: 'Bilans to plusy minus minusy na 100 słów. Bez **340** plusów od powitań spada z 2,1 do 1,3.',
       code: DAY,
       pick: 'round(100 * bilans / caly$slowa, 1)',
       tap: 'caly$plus - caly$z_adresu - caly$minus',
     },
     {
-      say: '`c(NA, lemat[-n])` przesuwa kolumnę o jeden w dół. Każde słowo widzi teraz słowo przed sobą.',
-      code: `n <- nrow(przeczenie)
-przeczenie$przed <- c(NA, przeczenie$lemat[-n])
-przeczenie[, c("lemat", "przed")]`,
-      pick: 'przeczenie[, c("lemat", "przed")]',
-      tap: 'przeczenie$lemat[-n]',
+      say: '`lag()` przesuwa kolumnę o jedno miejsce w dół. Na początku zostaje NA.',
+      code: 'lag(przeczenie$lemat)',
+      pick: 'lag(przeczenie$lemat)',
     },
     {
-      say: 'Słownik liczy plus w „a nie praworządności”. Przeczenia „nie” przed nim nie widzi.',
-      code: `n <- nrow(przeczenie)
-przeczenie$przed <- c(NA, przeczenie$lemat[-n])
+      say: 'Słownik liczy plus w „a nie praworządności”. Kolumna `przed` pokazuje przed nim „nie”.',
+      code: `przeczenie$przed <- lag(przeczenie$lemat)
 inner_join(przeczenie, slownik, by = "lemat")`,
       pick: 'inner_join(przeczenie, slownik, by = "lemat")',
-      tap: 'c(NA, przeczenie$lemat[-n])',
+      tap: 'lag(przeczenie$lemat)',
     },
   ],
 
