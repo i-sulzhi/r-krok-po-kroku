@@ -130,6 +130,14 @@ function describeStep(entry, ctx) {
     const fresh = columnCaption(entry.value, ctx.show.col, ctx.show);
     if (fresh) return { pic: el('div.pic-plain', renderDataFrame(entry.value, { newCols: [fresh.at] })), caption: fresh.caption };
   }
+  // show.shift on a table: the "L" that lag() makes (D199).
+  const shifted = ctx.show?.shift && isDataFrame(entry.value) ? shiftClass(entry.value, ctx.show.shift) : null;
+  if (shifted) {
+    return {
+      pic: el('div.pic-plain', renderDataFrame(entry.value, { label: node.type === 'Ident' ? node.name : null, cellClass: shifted.cell })),
+      caption: shifted.caption,
+    };
+  }
   switch (node.type) {
     case 'Paren': {
       const inner = childFor(entry, node.expr);
@@ -834,6 +842,39 @@ function ringClass(df, spec) {
     const own = cores.map((c, k) => (Math.abs(c - r) <= span ? tag[Math.min(k, 1)] : null)).filter(Boolean);
     const key = [...new Set(own)].join('');
     return key ? `rv-ring rv-ring-${key}` : 'rv-ring rv-ring-a';
+  };
+}
+
+/**
+ * Scene show.shift = {from, to, words}: mirrored "L"s over the table that lag(from) made.
+ * Down column `to` (the word before) over two rows, then left to the word in `from`: read
+ * in that order the three cells give three words as they were spoken, a trigram. Each
+ * word in `words` gets its own L, the first green, the second blue (the colours of the
+ * windows in exercise 54); the word itself has the strong frame. Read from the table, so
+ * the frames match the data.
+ */
+function shiftClass(df, spec) {
+  const names = (getNames(df)?.values || []).map(String);
+  const fi = names.indexOf(spec.from);
+  const ti = names.indexOf(spec.to);
+  if (fi < 0 || ti < 0) return null;
+  const tag = ['a', 'b'];
+  const ls = [].concat(spec.words || spec.word).slice(0, 2).map((w) => {
+    const r = df.values[fi].values.findIndex((x) => String(x) === w);
+    return r < 1 ? null : { r, words: [df.values[ti].values[r - 1], df.values[ti].values[r], w].map(String) };
+  });
+  if (!ls.length || ls.some((l) => !l)) return null;
+  const said = (l) => `„${l.words.join(' ')}”`;
+  return {
+    cell: (row, col) => {
+      for (let k = 0; k < ls.length; k++) {
+        const { r } = ls[k];
+        if (row === r && col === fi) return `rv-core rv-core-${tag[k]}`;
+        if (col === ti && (row === r || row === r - 1)) return `rv-ring rv-ring-${tag[k]}`;
+      }
+      return null;
+    },
+    caption: t('fx.shift', { to: spec.to, first: said(ls[0]), more: ls.slice(1).map(said).join(', ') || said(ls[0]) }),
   };
 }
 

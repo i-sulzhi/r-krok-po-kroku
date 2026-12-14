@@ -222,6 +222,7 @@ export const plUI = {
   'xl.mixed': 'W arkuszu każda komórka ma swój typ. Liczby stoją z prawej, a tekst z lewej.',
   'xl.fill': 'Formułę wpisujesz raz i przeciągasz w dół. Tu powstaje {n|formuła|formuły|formuł}.',
   'xl.blank': 'Funkcja w arkuszu pomija puste komórki bez słowa. Tu pominęła {n|komórkę|komórki|komórek}.',
+  'fx.shift': 'Czytaj jak lustrzane L: dwa słowa w dół w kolumnie {to}, potem w lewo. Wychodzą trzy słowa po kolei z tekstu: {first}, {more}. Tak czyta się każdy wiersz.',
   'fx.sheet': 'To jak arkusz w Excelu. Są tu {rows|wiersz|wiersze|wierszy} danych i {cols|kolumna|kolumny|kolumn}, a R nazywa taką tabelę data.frame.',
   'fx.dollar.sheet': 'Kolumna {letter} wychodzi z arkusza i kładzie się poziomo. Komórka {letter}2 to teraz [1], bo w wierszu 1 są nazwy.',
   'fx.table.absent': 'Nie ma wiersza dla {names}, bo table() liczy tylko wartości obecne w danych.',

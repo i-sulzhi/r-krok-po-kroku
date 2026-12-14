@@ -45,6 +45,8 @@
  *   excel: {kind, col?, name?}  the same step as a spreadsheet does it, beside the
  *                     R picture: 'mixed' (c() of mixed types), 'fill' (x op k,
  *                     a dragged-down formula), 'blank' (an aggregate over gaps)
+ *   shift: {from, to, words}  table -- mirrored "L"s of lag(), up to two: two cells of
+ *                     `to` down to the row of each word, then left to it in `from`
  *   rows: true        condition on a table column (df$x == v) -- drawn along the
  *                     table's rows, the answer as a column beside them
  *                     a column taken with $ lies down with its sheet addresses

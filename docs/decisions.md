@@ -5512,3 +5512,13 @@ Scene 6 says the word needs its neighbour and shows `mutate(przeczenie, przed = 
 the picture drawing each word over the one before it. Scene 7 joins again and the plus now
 has "nie" next to it ("Taki plus trzeba odwrócić"); exercise 62 turns it over. Seven scenes.
 
+## D199. Exercise 60: the table after `lag()` reads as trigrams
+
+The author's idea: in the table made by `mutate(przeczenie, przed = lag(lemat))` a mirrored
+"L" reads three words in the order they were spoken. Two cells down column `przed`, then
+left to `lemat`: rows 10-11 give "a nie praworządność", rows 2-3 "pan minister bodnar".
+Scene 6 now prints the table (`print(przeczenie)`) and frames two such Ls, green for
+"praworządność" and blue for "bodnar" (the window colours of exercise 54); the caption says
+every row reads this way. The picture is a new scene option, `show.shift = {from, to,
+words}` (focus.js `shiftClass`), read from the table so the frames always match the data.
+

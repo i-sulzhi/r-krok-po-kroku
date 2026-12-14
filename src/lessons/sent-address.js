@@ -158,8 +158,11 @@ export const sentAddress = {
     },
     {
       say: 'Żeby zobaczyć „nie”, słowo potrzebuje sąsiada. `lag()` stawia obok słowo sprzed niego.',
-      code: 'mutate(przeczenie, przed = lag(lemat))',
-      pick: 'lag(lemat)',
+      code: `przeczenie <- mutate(przeczenie, przed = lag(lemat))
+print(przeczenie)`,
+      pick: 'print(przeczenie)',
+      show: { shift: { from: 'lemat', to: 'przed', words: ['praworządność', 'bodnar'] } },
+      tap: 'lag(lemat)',
     },
     {
       say: 'Teraz przy plusie za „praworządność” widać „nie”. Taki plus trzeba odwrócić.',
