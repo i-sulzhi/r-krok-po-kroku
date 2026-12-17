@@ -80,6 +80,12 @@ import { topicGibbs } from './topic-gibbs.js';
 import { topicResult } from './topic-result.js';
 import { topicChoices } from './topic-choices.js';
 import { qcaSets } from './qca-sets.js';
+import { qcaTable } from './qca-table.js';
+import { qcaNecessary } from './qca-necessary.js';
+import { qcaSufficient } from './qca-sufficient.js';
+import { qcaTruth } from './qca-truth.js';
+import { qcaReduce } from './qca-reduce.js';
+import { qcaLm } from './qca-lm.js';
 
 export const LESSONS = [
   vectors,
@@ -156,6 +162,12 @@ export const LESSONS = [
   topicResult,
   topicChoices,
   qcaSets,
+  qcaTable,
+  qcaNecessary,
+  qcaSufficient,
+  qcaTruth,
+  qcaReduce,
+  qcaLm,
 ];
 
 /**

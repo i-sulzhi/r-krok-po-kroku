@@ -36,6 +36,11 @@ LR <- data.frame(
   STB = c(10, 4, 6, 6, 9, 5, 11, 10, 13, 5, 9, 2, 21, 19, 7, 12, 6, 4),
   SURV = c(-9, 10, 7, -6, 4, 10, -9, -8, -1, 8, -9, 10, -6, -9, -4, -8, 10, 10))`;
 
+/** The set table of exercise 75 on, made on screen there and kept in later setups. */
+export const ZB = `zb <- mutate(LR, DEV = DEV > 550, URB = URB > 50,
+             LIT = LIT > 75, IND = IND > 30,
+             STB = STB < 10, SURV = SURV > 0)`;
+
 const SET = 'rozwiniete <- LR$DEV > 550';
 const PLOT = `ggplot(LR, aes(x = DEV, y = SURV)) +
   geom_text(aes(label = kraj))`;

@@ -5563,3 +5563,35 @@ poor country kept democracy); Austria and Germany, rich and fallen, which an ave
 effect does not show; so QCA asks "is the country in the set" (550 USD, 10 countries);
 and the threshold 600 trap. The `sum()` scene and the separate Poland scene went; the task
 is unchanged.
+
+## D203. Exercises 75-80: QCA from zero, each step "why" before "how"
+
+The author asked the rest of lecture 10 to follow exercise 74: explain the method from
+zero and never present a step as obvious when it needs a reason; every exercise answers
+why, what for, what we get and how it helps before it shows how. Six exercises, all with
+the R of lectures 1-5 (no new engine code), numbers checked in WSL R and in FACTS:
+
+- 75 "Tabela tak albo nie" (`qca-table`): Poland and Finland are hard to compare in
+  numbers; yes/no answers make the comparison readable (`mutate()`, `zb`); STB turns
+  round (`<`); the two countries differ only in wealth and stability; przypadek, warunek,
+  wynik. Task `sum(zb$DEV & zb$STB)`, 8.
+- 76 "Bez czego się nie da" (`qca-necessary`): the question first; survivors only;
+  `mean()` of TRUE/FALSE as a share; DEV 1 = warunek konieczny; URB 0.5 is not; Austria and
+  Germany show necessary is not enough. Task `mean(przetrwaly$LIT)`, 1.
+- 77 "Co wystarcza" (`qca-sufficient`): the other question; developed 0.8 = spójność;
+  the exceptions are unstable; developed and stable 1 = warunek wystarczający; pokrycie
+  8 / 8 says the recipe takes in every survivor. Task: spójność of STB, 8 / 11.
+- 78 "Tabela prawdy" (`qca-truth`): one combination at a time is slow, so group the
+  countries (`group_by()` + `summarise()`) on the three necessary conditions; one row is a
+  combination; Hungary and Poland share a row; 8 possible, 6 seen; the empty rows; survival
+  only in one row. Task: rows where every democracy fell, 5.
+- 79 "Dwa wiersze, jeden przepis" (`qca-reduce`): a shorter recipe is easier to check;
+  the rule on a real pair (FI, IE against FR, SE, differing only in IND); for LIT there is
+  no pair, so dropping it is an assumption about a country that never existed; two roads
+  to collapse. Task: developed but unstable, 2.
+- 80 "To samo przez lm()" (`qca-lm`): what regression says about the same 18 rows (DEV
+  p = 0.051, R² 0.68), the QCA recipe as a `table()` with no exception, different
+  questions. Task: R², 0.68.
+
+The first scene that uses `zb` creates it on screen (the test rule for setup vectors), so
+each exercise shows again how the set table is made.

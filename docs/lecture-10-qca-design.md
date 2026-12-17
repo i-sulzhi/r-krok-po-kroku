@@ -106,7 +106,8 @@ five predictors: the regression says little, the sets give a clean answer with n
 
 ## 4. Exercises on the site
 
-Seven exercises, 74 to 80, module 16, lecture 10. Each: scenes, a sandbox, one checked
+Seven exercises, 74 to 80, module 16, lecture 10, built in D202 and D203; every scene
+says why before how. Each: scenes, a sandbox, one checked
 task. From 75 on, the setup also holds `zb`, the set table made on screen in 75.
 
 **74. "Zbiór zamiast zmiennej"** (D200, rewritten in D202). The data set and why not
@@ -146,7 +147,7 @@ stability alone, `mean(zb$SURV[zb$STB])`, 0.727 (8 of 11).
 Scenes: one row is one combination, not one country; Hungary and Poland share a row;
 three yes/no conditions give 2 × 2 × 2 = 8 combinations, the table shows 6; the two
 missing ones are developed and illiterate, a country that did not exist; only one row
-survived. Task: in how many combinations were there countries? 6.
+survived. Task: in how many rows did every democracy fall? 5.
 
 **79. "Dwa wiersze, jeden przepis".** Minimisation by hand, Ragin's rule. Scenes: the
 survival row DEV·LIT·STB and the empty row DEV·~LIT·STB, one under the other, differing
