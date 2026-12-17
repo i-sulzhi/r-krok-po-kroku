@@ -461,8 +461,8 @@ of exercise 21 in D70 by D74).
 | D198 | Exercise 60: negation as problem, then `lag()`, then the plus with "nie" next to it | b47be9a (2026-12-14) |
 | D199 | Exercise 60: mirrored "L"s in the lag() table read trigrams; new `show.shift` | f3ada26 (2026-12-14) |
 | D200 | Lecture 10 (QCA) starts: exercise 74 "Zbiór zamiast zmiennej", module 16, Lipset data | 18ac050 (2026-12-17) |
-| D201 | Lecture 10 plan rebuilt from zero with the R of the course; 7 exercises, no new engine | (pending) |
-| D202 | Exercise 74 rewritten: the data set, the empty corner of the plot, why not regression | (pending) |
+| D201 | Lecture 10 plan rebuilt from zero with the R of the course; 7 exercises, no new engine | 79f0a03 (2026-12-17) |
+| D202 | Exercise 74 rewritten: the data set, the empty corner of the plot, why not regression | 79f0a03 (2026-12-17) |
 
 ## 5. State on 2026-10-26
 
