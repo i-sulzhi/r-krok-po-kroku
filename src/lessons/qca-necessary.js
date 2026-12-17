@@ -47,22 +47,22 @@ export const qcaNecessary = {
       pick: 'przetrwaly',
     },
     {
-      say: 'Żeby to sprawdzić, patrzymy tylko na kraje, gdzie przetrwała. Wszystkie 8 ma `DEV` = TRUE.',
+      say: '„Bez niej nigdzie” znaczy: jest wszędzie, gdzie jest wynik. Patrzymy więc na te 8 krajów.',
       code: `${KEEP}\nprzetrwaly$DEV`,
       pick: 'przetrwaly$DEV',
     },
     {
-      say: 'Przy wielu krajach oczy zawodzą. `mean()` z TRUE/FALSE daje udział TRUE: tu 1, czyli 100%.',
+      say: 'Wszędzie TRUE. `mean()` z TRUE/FALSE daje udział TRUE: tu 1, czyli w 100% krajów.',
       code: `${KEEP}\nmean(przetrwaly$DEV)`,
       pick: 'mean(przetrwaly$DEV)',
     },
     {
-      say: 'Udział 1 znaczy: bez bogactwa demokracja nie przetrwała nigdzie. To **warunek konieczny**.',
-      code: `${KEEP}\nmean(przetrwaly$DEV)`,
-      pick: 'mean(przetrwaly$DEV)',
+      say: 'Udział 1: bez bogactwa demokracja nie przetrwała nigdzie. To **warunek konieczny**.',
+      code: 'filter(zb, !DEV, SURV)',
+      pick: 'filter(zb, !DEV, SURV)',
     },
     {
-      say: 'Miasta dają tylko 0,5: połowa krajów, gdzie przetrwała, była wiejska. To nie konieczne.',
+      say: 'Miasta dają tylko 0,5: połowa tych krajów była wiejska. To nie jest warunek konieczny.',
       code: `${KEEP}\nmean(przetrwaly$URB)`,
       pick: 'mean(przetrwaly$URB)',
     },
@@ -84,7 +84,7 @@ export const qcaNecessary = {
   },
 
   task: {
-    prompt: 'Jaki udział krajów, gdzie demokracja przetrwała, umiał czytać (`LIT`)? Czy to warunek konieczny?',
+    prompt: 'W jakiej części krajów, gdzie demokracja przetrwała, ponad 75% ludzi umiało czytać (`LIT`)? Czy to warunek konieczny?',
     starter: `${KEEP}\n`,
     check,
     solution: SOLUTION,
@@ -97,14 +97,16 @@ export const qcaNecessary = {
       all: 'To udział we wszystkich 18 krajach. Pytanie jest tylko o kraje, gdzie demokracja przetrwała.',
       reversed: 'To odwrotne pytanie: ile krajów piśmiennych przetrwało. Weź kraje z `SURV` i kolumnę `LIT`.',
       column: 'Wyszło 1, ale z innej kolumny. Pytanie jest o `LIT`.',
+      count: 'To liczba krajów. Pytanie jest o część, czyli udział: `mean()`.',
       general: 'Jeszcze nie to. Weź `przetrwaly` i policz `mean()` kolumny `LIT`.',
     },
     success: 'Dobrze. Udział to 1, więc to warunek konieczny.',
-    note: 'Warunek konieczny to nie przyczyna. Mówi tylko, że bez niego wyniku nie było.',
+    note: '`LIT` ma 13 z 18 krajów. Cecha obecna prawie wszędzie jest konieczna, ale mało mówi.',
 
     nearMisses: [
       { name: 'all countries', expect: 'all', code: 'mean(zb$LIT)' },
       { name: 'the other direction', expect: 'reversed', code: 'mean(zb$SURV[zb$LIT])' },
+      { name: 'a count, not a share', expect: 'count', code: `${KEEP}\nsum(przetrwaly$LIT)` },
       { name: 'wrong column', expect: 'column', code: `${KEEP}\nmean(przetrwaly$DEV)` },
       { name: 'a number typed in', expect: 'typed', code: '1' },
     ],
@@ -115,6 +117,7 @@ export const qcaNecessary = {
       if (near(x, 13 / 18)) return 'all';
       if (near(x, 8 / 13)) return 'reversed';
       if (near(x, 1)) return 'column';
+      if (x === 8) return 'count';
       return 'general';
     },
   },

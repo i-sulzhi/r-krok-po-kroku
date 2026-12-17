@@ -5595,3 +5595,34 @@ the R of lectures 1-5 (no new engine code), numbers checked in WSL R and in FACT
 
 The first scene that uses `zb` creates it on screen (the test rule for setup vectors), so
 each exercise shows again how the set table is made.
+
+## D204: lecture 10 after the first audit (student and expert)
+
+Two auditors with no context (a second-year student on the live site, a QCA methodologist
+with R) scored the lecture about 62. Confirmed in WSL R and in the engine, and fixed:
+
+- Engine: `table()` with two named arguments returned `integer(0)`; it now raises the
+  cross-table message, like `table(a, b)`. Exercise 80 counts the recipe with `count()`.
+  The `geom_text()` caption no longer says "słupek" only (it draws on points too).
+- 74: the 18 countries are a purposive selection, not "all such countries"; Lipset gave
+  the theory, not the cases. The columns are named on screen. The case against plain
+  regression is honest: the correlation is 0.74, but the empty corner is a pattern, and
+  Austria and Germany are a question, not noise.
+- 76: why only survivors (necessity means "present wherever the outcome is"); LIT is
+  trivially necessary (13 of 18).
+- 77: spójność with its direction; coverage `sum(oba$SURV) / sum(zb$SURV)` (the old
+  `nrow()` form gave 1.375 for STB); Austria's 10 governments: at `STB <= 10` spójność
+  drops to 0.89.
+- 78-79 (variant A): the truth table is built on DEV, URB, STB, chosen from theory. The
+  old choice, the three necessary conditions, made the single survival row circular, and
+  the FI/IE vs FR/SE pair came from a five-condition table the student never built. Now
+  the two survival rows differ only in URB, the rule works on the student's own rows, and
+  `minimize()` gives `DEV*STB` with and without remainders. Task 78: 4. Terms named once:
+  sprzeczność, reszta logiczna, rozwiązanie. Collapse is analysed on its own, as
+  sufficiency of ~DEV and of ~STB.
+- 80: R² as separate average effects; regression with a "rich and stable" column reaches
+  R² = 1 too, but only when the combination is guessed (the engine has no `*` in formulas,
+  so the column is made with `mutate()`).
+
+Left out: hiding the goal ("CEL") of a task, which is the same in all 80 exercises.
+

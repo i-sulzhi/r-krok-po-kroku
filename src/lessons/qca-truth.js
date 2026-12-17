@@ -4,10 +4,12 @@
  * Why first: checking combinations one `filter()` at a time is slow and easy to get wrong.
  * The truth table (tabela prawdy) lists every combination of conditions once, with how
  * many countries have it and how many of them kept democracy. How: `group_by()` and
- * `summarise()` from lecture 3. Three conditions, the three that were necessary (DEV, LIT,
- * STB), so the table has 2 x 2 x 2 = 8 possible rows and fits on a screen (D201). Numbers
- * from WSL R: 6 rows hold countries, survival only in "developed, literate, stable" (8 of
- * 8); the two missing rows are developed and illiterate, which no country was.
+ * `summarise()` from lecture 3. Three conditions chosen from theory, not from the result
+ * (D204, after the audit: choosing the necessary ones made the answer circular): wealth,
+ * towns and stability (DEV, URB, STB), so 2 x 2 x 2 = 8 possible rows. Numbers from WSL R:
+ * 6 rows hold countries; survival in two rows, FI FR IE SE and BE CZ NL UK, 4 of 4 each;
+ * the two empty rows are poor and urban, which no country was; Poland shares a row with
+ * Greece, Hungary, Portugal and Spain.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -16,7 +18,7 @@ import { QCA_SETUP, ZB } from './qca-sets.js';
 
 const SETUP = `${QCA_SETUP}\n${ZB}`;
 export const TABELA = `tabela <- zb |>
-  group_by(DEV, LIT, STB) |>
+  group_by(DEV, URB, STB) |>
   summarise(krajow = n(), przetrwalo = sum(SURV))`;
 const SOLUTION = `${TABELA}\nsum(tabela$przetrwalo == 0)`;
 
@@ -25,10 +27,10 @@ const number = (raw) => {
   return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
 };
 
-/** In five of the six combinations every democracy fell. */
+/** In four of the six combinations every democracy fell. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
-  return number(value) === 5 ? { ok: true } : { ok: false, reason: 'wrong-value' };
+  return number(value) === 4 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
 
@@ -42,25 +44,25 @@ export const qcaTruth = {
 
   scenes: [
     {
-      say: 'Sprawdzanie kombinacji po jednej trwa. Zbierzmy kraje o tych samych odpowiedziach.',
-      code: `${ZB}\ncount(zb, DEV, LIT, STB)`,
-      pick: 'count(zb, DEV, LIT, STB)',
+      say: 'Szukaliśmy przepisu po kawałku. **Tabela prawdy** pokazuje naraz wszystkie kombinacje cech.',
+      code: `${ZB}\ncount(zb, DEV, URB, STB)`,
+      pick: 'count(zb, DEV, URB, STB)',
     },
     {
-      say: 'Bierzemy trzy warunki, które były konieczne. `summarise()` dopisuje, ile krajów przetrwało.',
+      say: 'Trzy warunki z teorii: bogactwo, miasta i stabilność. Wybór warunków to decyzja badacza.',
       code: `${TABELA}\ntabela`,
       pick: 'tabela',
     },
     {
-      say: 'To **tabela prawdy**. Jeden wiersz to jedna kombinacja cech, a nie jeden kraj.',
+      say: 'Wiersz to kombinacja cech, nie kraj. `przetrwalo` mówi, w ilu krajach z wiersza przetrwała.',
       code: `${TABELA}\ntabela`,
       pick: 'tabela',
-      tap: 'group_by(DEV, LIT, STB)',
+      tap: 'sum(SURV)',
     },
     {
-      say: 'Węgry i Polska są w jednym wierszu: biedne, piśmienne, niestabilne. Obie upadły.',
-      code: 'filter(zb, !DEV, LIT, !STB)',
-      pick: 'filter(zb, !DEV, LIT, !STB)',
+      say: 'Polska jest w jednym wierszu z Grecją, Węgrami, Portugalią i Hiszpanią. Wszędzie upadła.',
+      code: 'filter(zb, !DEV, !URB, !STB)',
+      pick: 'filter(zb, !DEV, !URB, !STB)',
     },
     {
       say: 'Trzy pytania tak/nie dają 2 × 2 × 2 = 8 kombinacji. W tabeli jest tylko 6.',
@@ -68,22 +70,22 @@ export const qcaTruth = {
       pick: 'nrow(tabela)',
     },
     {
-      say: 'Brakuje krajów bogatych, gdzie mało kto czytał. Takich nie było. To **puste wiersze**.',
-      code: 'filter(zb, DEV, !LIT)',
-      pick: 'filter(zb, DEV, !LIT)',
+      say: 'Brakuje krajów biednych z dużymi miastami: takich nie było. To **puste wiersze**.',
+      code: 'filter(zb, !DEV, URB)',
+      pick: 'filter(zb, !DEV, URB)',
     },
     {
-      say: 'Demokracja przetrwała tylko w jednym wierszu: bogate, piśmienne i stabilne, 8 z 8.',
+      say: 'Demokracja przetrwała w dwóch wierszach. Każdy to gotowy przepis wystarczający, ale długi.',
       code: `${TABELA}\nfilter(tabela, przetrwalo > 0)`,
       pick: 'filter(tabela, przetrwalo > 0)',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Zbuduj tabelę z innych warunków i policz puste wiersze.',
+    say: 'Twoja kolej. Tabela z `DEV` i `LIT` ma wiersz 8 z 10: część przetrwała, część nie. To **sprzeczność**.',
     code: `${TABELA}\ntabela`,
     chips: [
-      'zb |>\n  group_by(DEV, URB) |>\n  summarise(krajow = n(), przetrwalo = sum(SURV))',
+      'zb |>\n  group_by(DEV, LIT) |>\n  summarise(krajow = n(), przetrwalo = sum(SURV))',
       'zb |>\n  group_by(DEV, URB, LIT, IND, STB) |>\n  summarise(krajow = n(), przetrwalo = sum(SURV))',
     ],
   },
@@ -104,21 +106,21 @@ export const qcaTruth = {
       countries: 'To liczba krajów, gdzie upadła. Pytanie jest o wiersze, czyli kombinacje.',
       general: 'Jeszcze nie to. Policz wiersze tabeli z `przetrwalo == 0`.',
     },
-    success: 'Dobrze. W 5 z 6 kombinacji demokracja upadła wszędzie.',
-    note: 'Z pięcioma warunkami byłoby 32 kombinacje na 18 krajów. Pustych wierszy byłoby więcej niż pełnych.',
+    success: 'Dobrze. W 4 z 6 kombinacji upadła wszędzie.',
+    note: 'Z pięcioma warunkami byłyby 32 kombinacje na 18 krajów. Pustych wierszy byłoby więcej niż pełnych.',
 
     nearMisses: [
       { name: 'all rows', expect: 'rows', code: `${TABELA}\nnrow(tabela)` },
       { name: 'survival rows', expect: 'survived', code: `${TABELA}\nsum(tabela$przetrwalo > 0)` },
       { name: 'countries, not rows', expect: 'countries', code: 'sum(!zb$SURV)' },
-      { name: 'a number typed in', expect: 'typed', code: '5' },
+      { name: 'a number typed in', expect: 'typed', code: '4' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed' && typedIn(code)) return 'typed';
       const x = number(value);
       if (x === 6) return 'rows';
-      if (x === 1) return 'survived';
+      if (x === 2) return 'survived';
       if (x === 10) return 'countries';
       return 'general';
     },

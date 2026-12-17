@@ -75,29 +75,34 @@ STB 1, URB 0.5, IND 0.75. All eight survivors were developed, literate and stabl
 countries, Austria and Germany fell), STB 0.727 (11), LIT 0.615 (13). The combination
 `DEV & STB`: 1.0, 8 countries, all eight survivors (coverage 8 / 8 = 1).
 
-**Truth table on three conditions** (`group_by(DEV, LIT, STB)`):
+**Truth table on three conditions** (`group_by(DEV, URB, STB)`; D204: chosen from theory,
+wealth and towns from Lipset's modernisation plus political stability, not from the
+necessity results, which made the old table DEV, LIT, STB circular):
 
-| DEV | LIT | STB | countries | survived |
+| DEV | URB | STB | countries | survived |
 |---|---|---|---|---|
-| no | no | no | GR, PT, ES | 0 of 3 |
-| no | no | yes | IT, RO | 0 of 2 |
-| no | yes | no | HU, PL | 0 of 2 |
-| no | yes | yes | EE | 0 of 1 |
-| yes | no | no | none | |
-| yes | no | yes | none | |
-| yes | yes | no | AU, DE | 0 of 2 |
-| yes | yes | yes | BE, CZ, FI, FR, IE, NL, SE, UK | 8 of 8 |
+| no | no | no | GR, HU, PL, PT, ES | 0 of 5 |
+| no | no | yes | EE, IT, RO | 0 of 3 |
+| no | yes | no | none | |
+| no | yes | yes | none | |
+| yes | no | no | AU | 0 of 1 |
+| yes | no | yes | FI, FR, IE, SE | 4 of 4 |
+| yes | yes | no | DE | 0 of 1 |
+| yes | yes | yes | BE, CZ, NL, UK | 4 of 4 |
 
-Six of eight rows hold countries; two are empty: no developed country was illiterate.
+Six of eight rows hold countries; two are empty (reszta logiczna): no poor country was
+urban. Four rows fell everywhere.
 
-**Minimisation.** Without the empty rows the answer is one row, `DEV*LIT*STB`. If the
-empty row "developed, illiterate, stable" is assumed to survive, the two rows differ only
-in LIT and merge into `DEV*STB` (the package: `minimize(tt)` gives `DEV*LIT*STB`,
-`minimize(tt, include = "?")` gives `DEV*STB`, both consistency 1, coverage 1). The short
-answer rests on a country that never existed.
+**Minimisation.** The two survival rows differ only in URB, so URB goes and `DEV*STB`
+stays: Ragin's rule on two real rows of the student's own table. The package agrees:
+`minimize(tt)` and `minimize(tt, include = "?")` both give `DEV*STB` (WSL R, scratchpad
+verify.R), consistency 1, coverage 1. The empty rows are poor, the solution speaks of rich
+countries, so here they change nothing. The old LIT example (an empty row needed for the
+short answer) moves to the lab and to a sandbox chip in 79.
 
-**Two roads to collapse.** The ten fallen democracies are not developed or not stable:
-poor but stable (EE, IT, RO), rich but unstable (AU, DE), both (GR, PT, ES, HU, PL).
+**Two roads to collapse.** Analysed on its own (asymmetry): every poor country fell
+(`mean(!biedne$SURV)` = 1) and every unstable one fell (1); poor but stable (EE, IT, RO),
+rich but unstable (AU, DE), both (GR, PT, ES, HU, PL).
 Different combinations, the same outcome (equifinality, named in a note).
 
 **`lm()` on the raw data** (`SURV ~ DEV + URB + LIT + IND + STB`): R² 0.675, DEV 0.030
@@ -141,28 +146,27 @@ the combination `DEV & STB`: eight countries, all survived, spójność 1, a **w
 wystarczający**; it covers all eight survivors, **pokrycie** 8 / 8. Task: the spójność of
 stability alone, `mean(zb$SURV[zb$STB])`, 0.727 (8 of 11).
 
-**78. "Tabela prawdy".** Countries grouped by their combination of conditions, with
-`group_by()` and `summarise()` from lecture 3:
-`group_by(zb, DEV, LIT, STB) |> summarise(krajow = n(), przetrwalo = sum(SURV))`.
-Scenes: one row is one combination, not one country; Hungary and Poland share a row;
-three yes/no conditions give 2 × 2 × 2 = 8 combinations, the table shows 6; the two
-missing ones are developed and illiterate, a country that did not exist; only one row
-survived. Task: in how many rows did every democracy fall? 5.
+**78. "Tabela prawdy".** Why: the recipe was found piece by piece; the table shows all
+combinations at once. Conditions from theory (wealth, towns, stability), the choice named
+as the researcher's. `group_by(zb, DEV, URB, STB) |> summarise(krajow = n(), przetrwalo =
+sum(SURV))`. Scenes: one row is a combination; Poland shares a row with GR, HU, PT, ES;
+8 possible, 6 seen; the empty rows are poor and urban; survival in two rows, each already a
+long sufficient recipe. Sandbox: `group_by(DEV, LIT)` shows a row with 8 of 10, a
+**sprzeczność**. Task: in how many rows did every democracy fall? 4.
 
-**79. "Dwa wiersze, jeden przepis".** Minimisation by hand, Ragin's rule. Scenes: the
-survival row DEV·LIT·STB and the empty row DEV·~LIT·STB, one under the other, differing
-only in LIT; if the empty row is assumed to survive too, LIT does not matter and the
-recipe is `DEV & STB`; `filter(zb, DEV, STB)` checks it: eight countries, all survived;
-the short recipe rests on an assumption about a country that never existed (pusty wiersz);
-the fallen ten are not developed or not stable: two different roads to the same end.
-Task: how many fallen democracies were developed but unstable? `sum(zb$DEV & !zb$STB)`,
-2 (Austria, Germany).
+**79. "Dwa wiersze, jeden przepis".** Why: a condition that does not change the outcome
+explains nothing. Scenes: the two survival rows; they differ only in URB; Ragin's rule
+merges them, URB goes; the **rozwiązanie** "rich and stable" covers the same 8 countries;
+the empty rows (reszta logiczna) are poor and do not matter here; collapse asked on its
+own: all poor fell, all unstable fell, five had both. Task: how many countries were rich
+but unstable? 2 (Austria, Germany), both fell.
 
 **80. "To samo przez lm()".** Lecture 5 on the same 18 rows. Scenes: `lm(SURV ~ DEV +
-URB + LIT + IND + STB, data = LR)`; DEV p = 0.051, the rest not significant; R² 0.675; the
-regression answers "how much on average", QCA "which combinations, and which countries";
-when to use which: few cases and combinations (QCA), many cases and average effects
-(regression). Task: R² of the model, 0.68.
+URB + LIT + IND + STB, data = LR)`; DEV p = 0.051, the rest not significant; R² 0.675, each
+condition a separate average effect; the QCA recipe counted with `count(zb, przepis = DEV
+& STB, SURV)`: 10 / 0 and 0 / 8; regression with a column "rich and stable" made by
+`mutate()` reaches R² = 1 too, but only if the combination is guessed (two separate sets:
+0.81); different questions, not different sizes. Task: R² of the model, 0.68.
 
 Each exercise's `note` names one honest limit: the threshold (74), case knowledge (75),
 necessity is not cause (76), consistency below 1 in real data (77), many empty rows with
@@ -183,10 +187,11 @@ the plan stay local (`lab/lab5-klucz.Rmd`, `lab/PLAN5.md`).
 
 1. Install and load QCA; `data(LR)`; make the sets with `mutate()` as in exercise 75 and
    check them against the package's `LC` with `all.equal()`.
-2. `truthTable()` on DEV, LIT, STB: the same eight rows as exercise 78, now with the
+2. `truthTable()` on DEV, URB, STB: the same eight rows as exercise 78, now with the
    package's names (OUT, n, incl, cases). Find Poland.
-3. `minimize()` without and with the empty rows (`include = "?"`): `DEV*LIT*STB` and
-   `DEV*STB`, as in exercise 79. Read `incl` and `cov` as spójność and pokrycie.
+3. `minimize()`: `DEV*STB`, as in exercise 79. Then the same on DEV, LIT, STB, where the
+   short answer needs an empty row: `DEV*LIT*STB` without and `DEV*STB` with
+   `include = "?"`. Read `incl` and `cov` as spójność and pokrycie.
 4. All five conditions: 32 rows, 9 with countries. Which answer does `minimize()` give
    now, and how many empty rows did it use?
 5. One paragraph: what the sets said that `lm()` did not, and what they cannot say.

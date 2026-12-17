@@ -42,17 +42,17 @@ export const qcaTable = {
 
   scenes: [
     {
-      say: 'Czym różnią się Polska i Finlandia? W liczbach trudno to ocenić, skale są różne.',
+      say: 'Finlandia utrzymała demokrację, Polska nie. Czym się różnią? W liczbach trudno to ocenić.',
       code: TWO,
       pick: TWO,
     },
     {
-      say: 'Łatwiej porównać odpowiedzi „tak” i „nie”. Pytanie pierwsze: czy kraj był bogaty?',
+      say: 'Łatwiej porównać odpowiedzi „tak” albo „nie”. Pytanie pierwsze: czy kraj był bogaty?',
       code: 'mutate(LR, DEV = DEV > 550)',
       pick: 'mutate(LR, DEV = DEV > 550)',
     },
     {
-      say: 'Tak samo z resztą. Każdy próg to pytanie badacza, np. czy połowa ludzi żyje w miastach.',
+      say: 'Tak samo z resztą. Progi wybiera badacz z teorii, np. czy połowa ludzi żyje w miastach.',
       code: `${ZB}\nzb`,
       pick: 'zb',
       tap: 'URB > 50',
@@ -64,12 +64,12 @@ export const qcaTable = {
       tap: 'STB < 10',
     },
     {
-      say: 'Teraz widać: Polska i Finlandia różnią się tylko bogactwem i stabilnością.',
+      say: 'Teraz widać: różnią się tylko bogactwem i stabilnością. Może to one zdecydowały?',
       code: `${ZB}\n${TWO_SETS}`,
       pick: TWO_SETS,
     },
     {
-      say: 'W QCA kraj to **przypadek**, kolumna tak/nie to **warunek**, a `SURV` to **wynik**.',
+      say: 'W QCA kraj to **przypadek**, cecha tak/nie to **warunek**, a `SURV` to **wynik**.',
       code: `${ZB}\nfilter(zb, kraj == "PL")`,
       pick: 'filter(zb, kraj == "PL")',
     },
@@ -86,7 +86,7 @@ export const qcaTable = {
   },
 
   task: {
-    prompt: 'Ile krajów było naraz bogatych (`DEV`) i stabilnych (`STB`)? Policz to w tabeli `zb`.',
+    prompt: 'Ile krajów było naraz bogatych (`DEV`) i stabilnych (`STB`)? Co się z nimi stało, zobaczymy dalej.',
     starter: `${ZB}\n`,
     check,
     solution: SOLUTION,

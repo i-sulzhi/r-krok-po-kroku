@@ -240,13 +240,15 @@ export function registerStructures(reg) {
   });
 
   reg('table', ({ args, interp, node }) => {
-    const x = arg(args, 0) ?? R_NULL;
-    if (isNull(x)) return mkInteger([], { names: mkCharacter([]) });
     // A cross table is not drawn here. Counting the first variable alone would be a
-    // wrong answer that looks right, so say so and point at what does work.
-    if (args.filter((a) => !a.name).length > 1) {
+    // wrong answer that looks right, so say so and point at what does work. Named
+    // arguments count too: `table(a = x, b = y)` is the same cross table (D204).
+    const counted = args.filter((a) => !a.name || !['useNA', 'exclude', 'dnn', 'deparse.level'].includes(a.name));
+    if (counted.length > 1) {
       throw new RError('err.tableTwoWay', node);
     }
+    const x = counted[0]?.value ?? R_NULL;
+    if (isNull(x)) return mkInteger([], { names: mkCharacter([]) });
     const labelsOf = isFactor(x)
       ? factorToCharacter(x).values
       : coerceVector(x, 'character', { trace: null }).values;
@@ -260,8 +262,9 @@ export function registerStructures(reg) {
     // R labels the table with `deparse(substitute(x))`, so `table(plec)` prints a
     // "plec" header and `table(df$plec)` prints a blank one. Students read that line
     // as the question the table answers, so it is worth reproducing exactly.
-    const argNode = (node?.args || []).find((a) => !a.name)?.value;
-    const dnn = argNode && argNode.type === 'Ident' ? argNode.name : '';
+    const first = (node?.args || []).find((a) => !a.name || !['useNA', 'exclude', 'dnn', 'deparse.level'].includes(a.name));
+    const argNode = first?.value;
+    const dnn = first?.name || (argNode && argNode.type === 'Ident' ? argNode.name : '');
     return mkInteger(counts, {
       names: mkCharacter(levels),
       class: mkCharacter(['table']),

@@ -464,6 +464,7 @@ of exercise 21 in D70 by D74).
 | D201 | Lecture 10 plan rebuilt from zero with the R of the course; 7 exercises, no new engine | 79f0a03 (2026-12-17) |
 | D202 | Exercise 74 rewritten: the data set, the empty corner of the plot, why not regression | 79f0a03 (2026-12-17) |
 | D203 | Exercises 75-80: QCA from zero with the R of the course, why before how | 5d52944 (2026-12-17) |
+| D204 | Lecture 10 after the audit: truth table on DEV, URB, STB, honest case against regression, coverage formula, two-way table() error | (pending) |
 
 ## 5. State on 2026-10-26
 

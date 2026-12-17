@@ -1,25 +1,27 @@
 /**
- * Lesson: two rows, one recipe -- module 16, lecture 10 (D203).
+ * Lesson: two rows, one recipe -- module 16, lecture 10 (D203, rebuilt in D204).
  *
- * Why first: the truth table's answer is long ("developed, literate and stable"). A shorter
- * recipe says which conditions really matter and is easier to check against the cases.
- * QCA shortens it with one rule (Ragin; Potocki and Lassota: "Abc porównujemy z ABc i
- * otrzymujemy Ac"): two rows with the same outcome that differ in one condition only
- * merge, and that condition goes. The real pair in the data: Finland and Ireland against
- * France and Sweden, the same in everything but IND, all survived. For LIT there is no such
- * pair, because no developed country was illiterate; dropping LIT means assuming such a
- * country would have survived, which is what `minimize(include = "?")` does in the lab
- * (DEV*STB). Then the other side: the ten collapses were poor or unstable, two roads to
- * the same end. Numbers from WSL R (scratchpad qnew.R).
+ * Why first: the truth table of 78 has two survival rows, and each is a sufficient recipe
+ * with three parts. Is every part needed? A condition that does not change the outcome
+ * does not explain it. QCA shortens the recipe with one rule (Ragin; Potocki and Lassota:
+ * "Abc porównujemy z ABc i otrzymujemy Ac"): two rows with the same outcome that differ
+ * in one condition only merge, and that condition goes. D204 builds this on the student's
+ * own table (DEV, URB, STB): the two survival rows differ only in URB, so URB goes and
+ * DEV*STB stays, which is what `minimize()` gives with and without remainders (WSL R,
+ * scratchpad verify.R). The empty rows (poor and urban) are named "reszta logiczna" once.
+ * Then the other outcome, analysed on its own: every poor country fell and every unstable
+ * one fell (sufficiency of ~DEV and ~STB for collapse, 1 each); five had both.
  */
 
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
 import { QCA_SETUP, ZB } from './qca-sets.js';
+import { TABELA } from './qca-truth.js';
 
-const SETUP = `${QCA_SETUP}\n${ZB}`;
-const PAIR = 'filter(zb, kraj %in% c("FI", "IE", "FR", "SE"))';
-const FALLEN = 'filter(zb, !SURV) |> count(DEV, STB)';
+const SETUP = `${QCA_SETUP}\n${ZB}\n${TABELA}`;
+const PAIR = 'filter(zb, DEV, STB)';
+const POOR = 'biedne <- filter(zb, !DEV)';
+const SHAKY = 'chwiejne <- filter(zb, !STB)';
 const SOLUTION = 'sum(zb$DEV & !zb$STB)';
 
 const number = (raw) => {
@@ -44,55 +46,55 @@ export const qcaReduce = {
 
   scenes: [
     {
-      say: 'Przepis „bogate, piśmienne, stabilne” ma trzy części. Krótszy łatwiej sprawdzić.',
-      code: `${ZB}\nfilter(zb, DEV, LIT, STB)`,
-      pick: 'filter(zb, DEV, LIT, STB)',
+      say: 'Tabela dała dwa przepisy z trzema częściami. Czy każda część jest potrzebna?',
+      code: `${ZB}\n${TABELA}\nfilter(tabela, przetrwalo > 0)`,
+      pick: 'filter(tabela, przetrwalo > 0)',
     },
     {
-      say: 'Zasada QCA: dwa wiersze z tym samym wynikiem, różne w jednej cesze. Tu taka para krajów.',
+      say: 'Cecha, która nie zmienia wyniku, nic nie wyjaśnia. Te dwa wiersze różnią się tylko `URB`.',
+      code: `${TABELA}\nfilter(tabela, przetrwalo > 0)`,
+      pick: 'filter(tabela, przetrwalo > 0)',
+      tap: 'przetrwalo > 0',
+    },
+    {
+      say: 'Zasada QCA: dwa wiersze z tym samym wynikiem, różne w jednej cesze, łączymy. `URB` odpada.',
       code: PAIR,
       pick: PAIR,
     },
     {
-      say: 'Różni je tylko `IND`, a wynik ten sam. `IND` nie gra tu roli: dwa wiersze stają się jednym.',
-      code: PAIR,
-      pick: PAIR,
-      tap: 'kraj %in% c("FI", "IE", "FR", "SE")',
+      say: 'Zostaje krótki przepis: bogate i stabilne. To **rozwiązanie**. Obejmuje te same 8 krajów.',
+      code: `${PAIR}$SURV`,
+      pick: `${PAIR}$SURV`,
     },
     {
-      say: 'Dla `LIT` takiej pary nie ma: bogatych krajów bez czytania nie było. Ten wiersz jest pusty.',
-      code: 'filter(zb, DEV, !LIT)',
-      pick: 'filter(zb, DEV, !LIT)',
+      say: 'Puste wiersze (**reszta logiczna**) nie przeszkadzają: są biedne, a przepis mówi o bogatych.',
+      code: 'filter(zb, !DEV, URB)',
+      pick: 'filter(zb, !DEV, URB)',
     },
     {
-      say: 'Jeśli założymy, że taki kraj też by przetrwał, `LIT` odpada. Zostaje: bogate i stabilne.',
-      code: 'filter(zb, DEV, STB)',
-      pick: 'filter(zb, DEV, STB)',
+      say: 'A upadek? Pytamy osobno. Wśród krajów biednych demokracja upadła w każdym.',
+      code: `${POOR}\nmean(!biedne$SURV)`,
+      pick: 'mean(!biedne$SURV)',
     },
     {
-      say: 'Ten krótszy przepis stoi na założeniu o kraju, którego nie było. Badacz musi to napisać.',
-      code: 'filter(zb, DEV, STB)$SURV',
-      pick: 'filter(zb, DEV, STB)$SURV',
-    },
-    {
-      say: 'A upadek? Kraje biedne albo niestabilne: dwie różne drogi do tego samego końca.',
-      code: FALLEN,
-      pick: FALLEN,
+      say: 'Wśród niestabilnych też w każdym. Dwie drogi do jednego końca; 5 krajów miało obie.',
+      code: `${SHAKY}\nmean(!chwiejne$SURV)`,
+      pick: 'mean(!chwiejne$SURV)',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Poszukaj innych par krajów, które różnią się jedną cechą.',
+    say: 'Twoja kolej. Spróbuj tej zasady na tabeli z `LIT` zamiast `URB`: tam para wypada w pustym wierszu.',
     code: PAIR,
     chips: [
+      'zb |>\n  group_by(DEV, LIT, STB) |>\n  summarise(krajow = n(), przetrwalo = sum(SURV))',
+      'filter(zb, DEV, !LIT)',
       'filter(zb, kraj %in% c("AU", "DE"))',
-      'filter(zb, kraj %in% c("BE", "CZ", "NL", "UK", "FR", "SE"))',
-      'filter(zb, !DEV, STB)',
     ],
   },
 
   task: {
-    prompt: 'Ile demokracji upadło w krajach bogatych, ale niestabilnych? To druga droga do upadku.',
+    prompt: 'Ile krajów było bogatych, ale niestabilnych? Wszystkie upadły: to druga droga do upadku.',
     starter: '',
     check,
     solution: SOLUTION,
@@ -107,8 +109,8 @@ export const qcaReduce = {
       fallen: 'To wszystkie upadłe demokracje. Zostaw tylko bogate i niestabilne.',
       general: 'Jeszcze nie to. Połącz `zb$DEV & !zb$STB` i policz `sum()`.',
     },
-    success: 'Dobrze. To Austria i Niemcy: 2 kraje.',
-    note: 'Pakiet QCA robi to upraszczanie sam: `minimize()`. W laboratorium da ten sam przepis.',
+    success: 'Dobrze. To Austria i Niemcy: oba kraje upadły.',
+    note: 'Pakiet QCA robi to upraszczanie sam: `minimize()`. W laboratorium da ten sam przepis `DEV*STB`.',
 
     nearMisses: [
       { name: 'poor and stable', expect: 'poorStable', code: 'sum(!zb$DEV & zb$STB)' },

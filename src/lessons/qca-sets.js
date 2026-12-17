@@ -68,9 +68,14 @@ export const qcaSets = {
 
   scenes: [
     {
-      say: 'Lipset (1959) opisał 18 demokracji Europy z lat 1918–1939. Jeden wiersz to jeden kraj.',
+      say: '18 demokracji Europy z lat 1918–1939, wybranych do porównania. Jeden wiersz to jeden kraj.',
       code: 'LR',
       pick: 'LR',
+    },
+    {
+      say: '`DEV` dochód (USD), `URB` miasta (%), `LIT` czytanie (%), `IND` robotnicy (%), `STB` rządy.',
+      code: 'names(LR)',
+      pick: 'names(LR)',
     },
     {
       say: '`SURV` to ocena ustroju od −10 do 10: plus to demokracja, minus jej upadek. Polska ma −6.',
@@ -78,29 +83,24 @@ export const qcaSets = {
       pick: 'LR$SURV',
     },
     {
-      say: 'To nie próba, tylko wszystkie takie kraje. 18 wierszy to za mało na regresję z pięcioma x.',
-      code: 'nrow(LR)',
-      pick: 'nrow(LR)',
+      say: 'Dane wyglądają ilościowo. Korelacja bogactwa z przetrwaniem to 0,74: związek jest silny.',
+      code: 'cor(LR$DEV, LR$SURV)',
+      pick: 'cor(LR$DEV, LR$SURV)',
     },
     {
-      say: 'Kraje nie leżą na linii. Lewa góra jest pusta: żaden biedny kraj nie utrzymał demokracji.',
+      say: 'Ale wykres mówi więcej: lewa góra jest pusta. Żaden biedny kraj nie utrzymał demokracji.',
       code: PLOT,
       pick: PLOT,
     },
     {
-      say: 'Austria i Niemcy były bogate, a demokracja upadła. Średni efekt regresji tego nie pokaże.',
+      say: 'Austria i Niemcy: bogate, a upadły. Dla regresji to szum, dla QCA pytanie: co je różni?',
       code: 'filter(LR, DEV > 550, SURV < 0)',
       pick: 'filter(LR, DEV > 550, SURV < 0)',
     },
     {
-      say: 'QCA pyta więc nie „ile”, tylko „czy kraj jest w **zbiorze**”. Próg 550 USD daje 10 krajów.',
+      say: 'QCA pyta nie „o ile”, tylko „czy kraj jest w **zbiorze** bogatych”. Próg 550 USD: 10 krajów.',
       code: `${SET}\nLR$kraj[rozwiniete]`,
       pick: 'LR$kraj[rozwiniete]',
-    },
-    {
-      say: 'Przy progu 600 wypadają CZ i FI, a obie demokracje przetrwały. Próg to decyzja badacza.',
-      code: 'LR$kraj[LR$DEV > 600]',
-      pick: 'LR$kraj[LR$DEV > 600]',
     },
   ],
 
@@ -110,7 +110,7 @@ export const qcaSets = {
     chips: [
       'LR$kraj[LR$URB > 50]',
       'LR$kraj[LR$SURV > 0]',
-      'sum(LR$DEV > 500)',
+      'LR$kraj[LR$DEV > 600]',
     ],
   },
 
@@ -131,7 +131,7 @@ export const qcaSets = {
       general: 'Jeszcze nie to. Zrób warunek na kolumnie `LIT` i policz go `sum()`.',
     },
     success: 'Dobrze. Piśmiennych krajów jest 13, z Polską.',
-    note: 'Polska ma 76,9%, więc jest tuż nad progiem. Pakiet QCA zapisuje zbiory jako 0 i 1.',
+    note: 'Próg to decyzja badacza: przy 600 USD wypadają CZ i FI, choć demokracja tam przetrwała.',
 
     nearMisses: [
       { name: 'outside the set', expect: 'outside', code: 'sum(LR$LIT <= 75)' },

@@ -639,7 +639,7 @@ for (const l of LESSONS) {
     ['plot-order', 'ankieta |> count(miasto) |> ggplot(aes(x = reorder(miasto, n), y = n)) + geom_col()', 'reorder(miasto, n)', /^Poziomy według n, od najmniejszej wartości: Gdańsk, Warszawa, Kraków/],
     ['plot-order', 'ggplot(ankieta, aes(x = fct_relevel(miasto, "Warszawa"))) + geom_bar()', 'fct_relevel(miasto, "Warszawa")', /^Wskazane poziomy idą na początek: Warszawa, Gdańsk, Kraków/],
     ['plot-report', 'ggplot(wynik, aes(x = opinia, y = procent)) + geom_col() + geom_text(aes(label = paste0("n = ", n)), vjust = -0.5)', 'paste0("n = ", n)', /skleja kawałki.*„n = 5”, „n = 3”/],
-    ['plot-report', 'ggplot(wynik, aes(x = opinia, y = procent)) + geom_col() + geom_text(aes(label = paste0("n = ", n)), vjust = -0.5)', 'geom_text(aes(label = paste0("n = ", n)), vjust = -0.5)', /pisze przy każdym słupku wynik paste0/],
+    ['plot-report', 'ggplot(wynik, aes(x = opinia, y = procent)) + geom_col() + geom_text(aes(label = paste0("n = ", n)), vjust = -0.5)', 'geom_text(aes(label = paste0("n = ", n)), vjust = -0.5)', /pisze przy każdym słupku albo punkcie wynik paste0/],
     ['plot-build', 'ggplot(wyniki, aes(x = miasto, y = procent, fill = plec)) + geom_col(position = "dodge") + geom_text(aes(label = n), position = position_dodge(0.9))', 'position_dodge(0.9)', /^position_dodge\(0\.9\) przesuwa napisy/],
     ['plot-fill', 'ggplot(ankieta, aes(x = miasto, fill = plec)) + geom_bar()', 'ggplot(ankieta, aes(x = miasto, fill = plec)) + geom_bar()', /3 słupki, kolor «plec» dzieli je na 5 części/],
     ['plot-build', 'ggplot(wyniki, aes(x = miasto, y = procent, fill = plec)) + geom_col()', 'ggplot(wyniki, aes(x = miasto, y = procent, fill = plec)) + geom_col()', /sumują: 3 słupki z 6 części, najwyższy to 140/],

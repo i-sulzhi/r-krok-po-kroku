@@ -3,11 +3,14 @@
  *
  * Why first: the students know regression (lecture 5), so the fair question is what it
  * would have said about the same 18 countries, and what QCA added. How: `lm()` on the raw
- * numbers and `summary()`, then the QCA recipe as a `table()`. Numbers from WSL R: R² 0.675,
- * DEV 0.030 per USD with p = 0.051, the other four not significant (p 0.16 to 0.71). The
- * recipe "developed and stable" splits the countries without an exception (10 / 0 and
- * 0 / 8). Closing idea: different questions, "how much on average" against "which
- * combinations and which countries"; neither is wrong.
+ * numbers and `summary()`, then the QCA recipe counted with `count()` (the engine draws no
+ * two-way `table()`, D204). Numbers from WSL R: R² 0.675, DEV 0.030 per USD with p = 0.051,
+ * the other four not significant (p 0.16 to 0.71). The recipe "developed and stable" splits
+ * the countries without an exception (10 / 0 and 0 / 8). D204, after the audit: the fair
+ * comparison is regression on the same sets: a column for "developed and stable" gives
+ * R² = 1 (two separate sets 0.81), but only if the researcher guessed that combination;
+ * QCA searches the combinations itself. The engine has no `DEV * STB` in formulas, so the
+ * combination is a column made with `mutate()`, which says the same thing more plainly.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -17,7 +20,9 @@ import { QCA_SETUP, ZB } from './qca-sets.js';
 const SETUP = `${QCA_SETUP}\n${ZB}`;
 const MODEL = `model <- lm(SURV ~ DEV + URB + LIT + IND + STB,
             data = LR)`;
-const SPLIT = 'table(przepis = zb$DEV & zb$STB, przetrwala = zb$SURV)';
+const SPLIT = 'count(zb, przepis = DEV & STB, SURV)';
+const COMBO = `liczby <- mutate(zb, SURV = as.numeric(SURV),
+                 oba = DEV & STB)`;
 const SOLUTION = `${MODEL}\nround(summary(model)$r.squared, 2)`;
 
 const number = (raw) => {
@@ -53,7 +58,7 @@ export const qcaLm = {
       tap: 'DEV',
     },
     {
-      say: '`R²` to 0,68: model coś wyjaśnia. Ale nie mówi, w których krajach i przy jakich warunkach.',
+      say: '`R²` to 0,68, ale każdy warunek ma tu osobny, średni efekt. O kombinacjach model milczy.',
       code: `${MODEL}\nsummary(model)$r.squared`,
       pick: 'summary(model)$r.squared',
     },
@@ -61,6 +66,11 @@ export const qcaLm = {
       say: 'Przepis QCA dzieli kraje bez wyjątku: bogate i stabilne przetrwały, reszta upadła.',
       code: `${ZB}\n${SPLIT}`,
       pick: SPLIT,
+    },
+    {
+      say: 'Regresja z kolumną „bogate i stabilne” też trafia: `R²` = 1. Ale kombinację trzeba zgadnąć.',
+      code: `${COMBO}\nsummary(lm(SURV ~ oba, data = liczby))$r.squared`,
+      pick: 'summary(lm(SURV ~ oba, data = liczby))$r.squared',
     },
     {
       say: 'Regresja pyta „o ile średnio”, QCA „przy jakich kombinacjach i gdzie”. To różne pytania.',
@@ -74,8 +84,8 @@ export const qcaLm = {
     code: `${MODEL}\nsummary(model)`,
     chips: [
       'summary(lm(SURV ~ DEV, data = LR))$r.squared',
-      'table(przepis = zb$DEV, przetrwala = zb$SURV)',
-      'table(przepis = zb$STB, przetrwala = zb$SURV)',
+      'count(zb, przepis = DEV, SURV)',
+      `${COMBO}\nsummary(lm(SURV ~ DEV + STB, data = liczby))$r.squared`,
     ],
   },
 
@@ -94,7 +104,7 @@ export const qcaLm = {
       general: 'Jeszcze nie to. Weź `summary(model)$r.squared`.',
     },
     success: 'Dobrze. R² to 0,68.',
-    note: 'QCA: mało przypadków i kombinacje. Regresja: dużo przypadków i średnie efekty.',
+    note: 'Różnica nie leży w liczbie krajów, tylko w pytaniu: średni efekt czy kombinacja warunków.',
 
     nearMisses: [
       { name: 'adjusted R²', expect: 'adj', code: `${MODEL}\nsummary(model)$adj.r.squared` },

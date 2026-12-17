@@ -42,14 +42,20 @@ export const qcaSufficient = {
 
   scenes: [
     {
-      say: 'Odwrotnie: czy jest cecha, z którą demokracja przetrwała zawsze? Weźmy kraje bogate.',
+      say: 'Drugie pytanie: czy z jakąś cechą demokracja przetrwała zawsze? Bierzemy kraje z cechą.',
       code: `${ZB}\n${RICH}\nbogate`,
       pick: 'bogate',
     },
     {
-      say: 'Przetrwało 0,8 z nich. QCA nazywa to **spójnością**: jak często cecha idzie z wynikiem.',
+      say: 'Przetrwała w 8 z 10, czyli 0,8. To **spójność**: jaka część krajów z cechą ma wynik.',
       code: `${RICH}\nmean(bogate$SURV)`,
       pick: 'mean(bogate$SURV)',
+    },
+    {
+      say: 'Kierunek jest odwrotny niż przy koniecznym: tam filtr po wyniku, tu po cesze.',
+      code: `${RICH}\nmean(bogate$SURV)`,
+      pick: 'mean(bogate$SURV)',
+      tap: 'filter(zb, DEV)',
     },
     {
       say: 'Wyjątki to Austria i Niemcy. Co je odróżnia? Obie miały dużo rządów: `STB` = FALSE.',
@@ -62,9 +68,14 @@ export const qcaSufficient = {
       pick: 'mean(oba$SURV)',
     },
     {
-      say: 'Przepis jest coś wart, gdy obejmuje wiele przypadków. Ten obejmuje 8 z 8: **pokrycie** 1.',
-      code: `${BOTH}\nnrow(oba) / sum(zb$SURV)`,
-      pick: 'nrow(oba) / sum(zb$SURV)',
+      say: 'Przepis dla jednego kraju mało wyjaśnia. Ten obejmuje 8 z 8 przetrwałych: **pokrycie** 1.',
+      code: `${BOTH}\nsum(oba$SURV) / sum(zb$SURV)`,
+      pick: 'sum(oba$SURV) / sum(zb$SURV)',
+    },
+    {
+      say: 'Austria miała równo 10 rządów. Przy progu `STB <= 10` spójność spadłaby do 0,89.',
+      code: 'inne <- filter(LR, DEV > 550, STB <= 10)\nmean(inne$SURV > 0)',
+      pick: 'mean(inne$SURV > 0)',
     },
   ],
 
@@ -94,8 +105,8 @@ export const qcaSufficient = {
       all: 'To udział we wszystkich krajach. Najpierw zostaw same stabilne.',
       general: 'Jeszcze nie to. Zostaw kraje z `STB` i policz `mean()` kolumny `SURV`.',
     },
-    success: 'Dobrze. Spójność to 0,73: przetrwało 8 z 11.',
-    note: 'W prawdziwych danych spójność rzadko wynosi 1. Badacze przyjmują np. 0,8 i więcej.',
+    success: 'Dobrze. 0,73: sama stabilność nie wystarcza.',
+    note: 'Próg spójności wybiera badacz, często 0,8. Przy nim samo bogactwo już by wystarczyło.',
 
     nearMisses: [
       { name: 'the necessity question', expect: 'necessary', code: 'mean(zb$STB[zb$SURV])' },
