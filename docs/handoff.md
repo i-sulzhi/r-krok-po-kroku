@@ -460,7 +460,7 @@ of exercise 21 in D70 by D74).
 | D197 | Exercises 60 and 62: shift with `lag()` instead of `c(NA, x[-n])`; comma decimals | 64413ec (2026-12-14) |
 | D198 | Exercise 60: negation as problem, then `lag()`, then the plus with "nie" next to it | b47be9a (2026-12-14) |
 | D199 | Exercise 60: mirrored "L"s in the lag() table read trigrams; new `show.shift` | f3ada26 (2026-12-14) |
-| D200 | Lecture 10 (QCA) starts: exercise 74 "Zbiór zamiast zmiennej", module 16, Lipset data | (pending) |
+| D200 | Lecture 10 (QCA) starts: exercise 74 "Zbiór zamiast zmiennej", module 16, Lipset data | 18ac050 (2026-12-17) |
 
 ## 5. State on 2026-10-26
 
