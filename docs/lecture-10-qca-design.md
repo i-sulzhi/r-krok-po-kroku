@@ -1,227 +1,216 @@
 # Lecture 10 design: why democracy survived (QCA)
 
 Plan for topic 7 of the syllabus, "Pakiet QCA - zupełnie inne (i ważne) spojrzenie na
-analizę danych". Written 2026-12-15 on the Windows PC. Every number below was computed in
-WSL R 4.5.2 with QCA 3.26 and admisc 0.43 (scratchpad scripts q2.R, q3.R, q4.R).
+analizę danych". First version 2026-12-15; **rewritten 2026-12-17** after the author's
+review (D201): the first version made the method harder than the code, the problem lecture
+9 had. Every number below was computed in WSL R with QCA 3.26 and dplyr (scratchpad
+`qnew.R`).
 
-`docs/curriculum.md` kept QCA out of the trainer on purpose. This plan proposes to bring it
-in, the way sentiment and topic models came in (lectures 8 and 9): the mechanism on the
-site, the real package in RStudio.
+## 1. The brief
 
-## 1. Scope and the split between site and RStudio
+Second-year students have basic statistics and the R of this course. None of them has
+met QCA. The lecture must build the logic of the method from zero, **with the R they
+already know**, and let them touch it enough to know how it is done and why. Mastery is
+not the goal.
 
-**Research question.** Why did democracy survive the inter-war years in some European
-countries and collapse in others? Poland is one of the 18 cases (May Coup, 1926). The data
-is Lipset's (1959), shipped with the QCA package in four versions: raw (`LR`), crisp
-(`LC`), multi-value (`LM`) and fuzzy (`LF`). Five conditions: development (`DEV`, GDP per
-head in USD), urbanisation (`URB`, %), literacy (`LIT`, %), industrial labour (`IND`, %),
-government stability (`STB`, number of cabinets); outcome `SURV`.
+Rules that follow from this:
 
-**The one idea of the lecture.** Lecture 5 asked "how much does y change when x grows".
-QCA asks "which combinations of conditions go with the outcome". It thinks in sets, not
-in variables: a country is in the set of developed countries or not (or partly), and the
-question is whether one set sits inside another.
+- **No new R in the trainer.** Every step is a tool from lectures 1-5: a comparison
+  (`>`), `mutate()`, `filter()`, `mean()` of a TRUE/FALSE column, `count()`,
+  `group_by()` + `summarise()`, `lm()`. No `calibrate()`, `truthTable()`, `minimize()`
+  or `pof()` on the site, so no new engine code. The real package appears once, in the
+  lab, where it gives the same answer the student already found by hand.
+- **One idea per exercise**, named in plain Polish first and in the method's term second
+  ("udział przetrwałych wśród rozwiniętych, czyli **spójność**").
+- **Three conditions, not five, for the truth table.** Three give 2³ = 8 rows that fit on a
+  screen and on a board; five give 32. The five-condition table is a lab question.
+- **Crisp sets only on the site.** Fuzzy sets get one sentence in a note and an optional
+  lab question ("dla chętnych").
 
-**On the site** (the mechanism, on 18 rows anyone can read): turning a number into set
-membership, the 2 × 2 table of sufficiency and necessity, consistency and coverage, the
-truth table with its empty rows, Boolean reduction of two rows into one, what the empty
-rows (logical remainders) do to the answer, the negated outcome, fuzzy calibration, and
-the same data through `lm()` for contrast.
+Inspiration: the INTRAC guide (Simister and Scholz 2017: QCA asks why change happened in
+some cases and not others; 10-50 cases; scoring into 0/1 with a stated criterion; several
+paths to the same outcome; go back to the cases), the HSE student-society explainer
+(the ten steps from question to robustness), and for Polish terms Potocki and Lassota,
+"Jakościowa analiza porównawcza (QCA) jako nowa metoda badawcza w nauce o polityce",
+Studia Politologiczne 59 (2021).
 
-**In RStudio** (lab 5): `calibrate()`, `truthTable()`, `minimize()` and `pof()` from the
-real package on the same data, then on a second data set the student calibrates alone.
+## 2. Polish vocabulary (from Potocki and Lassota)
 
-## 2. What students get wrong without seeing it
+| English | Polish, as in the article | on the site |
+|---|---|---|
+| QCA | jakościowa analiza porównawcza | same |
+| case | przypadek | przypadek (kraj) |
+| condition | warunek (przyczynowy), cecha | warunek |
+| outcome | wynik, stan końcowy | wynik |
+| crisp set | zmienna dychotomiczna (crisp set) | zbiór: tak albo nie |
+| truth table | tabela prawdy | tabela prawdy |
+| configuration | konfiguracja (cech), kombinacja warunków | kombinacja warunków |
+| necessary / sufficient | warunek konieczny / wystarczający | same |
+| consistency / coverage | spójność / pokrycie | same |
+| minimisation | minimalizacja, zasada minimalizacji | upraszczanie (minimalizacja) |
+| logical remainder | brak przypadku (reminder) | pusty wiersz |
+| calibration | kalibracja | named once, in a note |
 
-- **A correlation is not a set relation.** Development "explains" survival in `lm()`
-  only weakly (p = 0.051), yet in sets it is airtight: no undeveloped country survived.
-  Students read the weak coefficient as "development hardly matters".
-- **Necessary is not sufficient.** Every surviving democracy was developed (necessity,
-  inclN = 1), but two developed ones fell, Austria and Germany (sufficiency, inclS = 0.8).
-  Students merge the two into "development leads to democracy".
-- **The threshold is a decision.** Where 550 USD sits decides which side Czechoslovakia
-  (586) and Finland (590) fall on. Students take the crisp table as data, not as a choice.
-- **Empty rows are assumptions.** Five conditions give 32 configurations; only 9 have a
-  country. The short answer `DEV*STB` exists only because QCA treated some of the 23
-  empty rows as if they would survive. Students read the parsimonious solution as a
-  finding about real countries.
-- **Asymmetry.** The recipe for collapse is not the recipe for survival turned over:
-  `~SURV` comes from `~DEV*~URB*~IND + DEV*LIT*IND*~STB`. A regression coefficient has one
-  sign for both directions; students expect the same here.
-- **Fuzzy is not probability.** 0.58 for Czechoslovakia means "a bit more in than out of
-  the set of developed countries", not "58% chance".
+The article's minimisation example is the one the lecture uses: "Abc porównujemy z ABc i
+otrzymujemy Ac" (two rows that differ in one condition merge, and that condition goes).
+Note the article writes "tabela prawdy", not "tablica prawdy".
 
-## 3. What the real data shows
+## 3. The data and the numbers
 
-**Raw data and crisp thresholds** (from the package help; each checked against `LC`, all
-TRUE): `DEV > 550`, `URB > 50`, `LIT > 75`, `IND > 30`, `STB < 10` (fewer than ten cabinets
-= stable), `SURV > 0`. Poland: DEV 350, URB 37, LIT 76.9, IND 11.2, STB 21 cabinets, SURV
-−6; crisp 0 0 1 0 0, outcome 0.
+**Cases.** Lipset's 18 inter-war European democracies (`data(LR)` in QCA). Poland is one
+of them (May Coup, 1926). Columns: `DEV` GNP per head (USD), `URB` urban %, `LIT` literate
+%, `IND` industrial workers %, `STB` number of governments, `SURV` survival score
+(positive = democracy survived). In the setup as `LR` with a column `kraj` (exercise 74,
+D200).
 
-**Sufficiency and necessity, crisp** (`pof()`):
+**Sets** (the package's crisp thresholds, each checked against `LC`): `DEV > 550`,
+`LIT > 75`, `STB < 10` (fewer than ten governments = stable), `SURV > 0`; also
+`URB > 50`, `IND > 30` for the lab. Poland: 350 USD, 76.9% literate, 21 governments, so
+not developed, literate, not stable; democracy fell.
 
-| condition | inclS | covS | inclN | covN |
+**Necessity** (share of survivors in the set, `mean(zb$DEV[zb$SURV])`): DEV 1, LIT 1,
+STB 1, URB 0.5, IND 0.75. All eight survivors were developed, literate and stable.
+
+**Sufficiency** (share of survivors in the set, `mean(zb$SURV[zb$DEV])`): DEV 0.8 (10
+countries, Austria and Germany fell), STB 0.727 (11), LIT 0.615 (13). The combination
+`DEV & STB`: 1.0, 8 countries, all eight survivors (coverage 8 / 8 = 1).
+
+**Truth table on three conditions** (`group_by(DEV, LIT, STB)`):
+
+| DEV | LIT | STB | countries | survived |
 |---|---|---|---|---|
-| DEV | 0.800 | 1.000 | 1.000 | 0.800 |
-| URB | 0.800 | 0.500 | 0.500 | 0.800 |
-| LIT | 0.615 | 1.000 | 1.000 | 0.615 |
-| IND | 0.750 | 0.750 | 0.750 | 0.750 |
-| STB | 0.727 | 1.000 | 1.000 | 0.727 |
+| no | no | no | GR, PT, ES | 0 of 3 |
+| no | no | yes | IT, RO | 0 of 2 |
+| no | yes | no | HU, PL | 0 of 2 |
+| no | yes | yes | EE | 0 of 1 |
+| yes | no | no | none | |
+| yes | no | yes | none | |
+| yes | yes | no | AU, DE | 0 of 2 |
+| yes | yes | yes | BE, CZ, FI, FR, IE, NL, SE, UK | 8 of 8 |
 
-`table(DEV, SURV)`: undeveloped 8 collapse, 0 survive; developed 2 collapse (AU, DE),
-8 survive. `table(DEV & STB, SURV)`: 10/0 and 0/8, a perfect split.
+Six of eight rows hold countries; two are empty: no developed country was illiterate.
 
-**Truth table, crisp** (`truthTable(LC, outcome = "SURV", complete = TRUE)`): 32 rows, 9
-with cases, 23 remainders. Rows with cases:
+**Minimisation.** Without the empty rows the answer is one row, `DEV*LIT*STB`. If the
+empty row "developed, illiterate, stable" is assumed to survive, the two rows differ only
+in LIT and merge into `DEV*STB` (the package: `minimize(tt)` gives `DEV*LIT*STB`,
+`minimize(tt, include = "?")` gives `DEV*STB`, both consistency 1, coverage 1). The short
+answer rests on a country that never existed.
 
-| row | DEV URB LIT IND STB | OUT | cases |
-|---|---|---|---|
-| 1 | 0 0 0 0 0 | 0 | GR, PT, ES |
-| 2 | 0 0 0 0 1 | 0 | IT, RO |
-| 5 | 0 0 1 0 0 | 0 | HU, PL |
-| 6 | 0 0 1 0 1 | 0 | EE |
-| 22 | 1 0 1 0 1 | 1 | FI, IE |
-| 23 | 1 0 1 1 0 | 0 | AU |
-| 24 | 1 0 1 1 1 | 1 | FR, SE |
-| 31 | 1 1 1 1 0 | 0 | DE |
-| 32 | 1 1 1 1 1 | 1 | BE, CZ, NL, UK |
+**Two roads to collapse.** The ten fallen democracies are not developed or not stable:
+poor but stable (EE, IT, RO), rich but unstable (AU, DE), both (GR, PT, ES, HU, PL).
+Different combinations, the same outcome (equifinality, named in a note).
 
-**Minimisation, crisp:**
-
-- conservative (no remainders): `DEV*~URB*LIT*STB + DEV*LIT*IND*STB`, coverage 1.
-  Rows 22 and 24 differ only in IND, so IND drops out: that is the Boolean step the
-  exercise shows by hand.
-- parsimonious (`include = "?"`): `DEV*STB`, inclS 1, covS 1, all eight survivors.
-- negated outcome: `~DEV*~URB*~IND + DEV*LIT*IND*~STB`; the first path covers 8 of the 10
-  collapses (Poland among them), the second Austria and Germany.
-
-**Fuzzy.** `LF` is `calibrate()` with `e = 400, c = 550, i = 900` for DEV (checked: 0
-differences in 18 cases; the e = 350 thresholds of the textbook give 8 differences).
-Poland 0.02, Czechoslovakia 0.58, Austria 0.81. Fuzzy inclusion of DEV in SURV is
-Σmin(x, y) / Σx = 0.775, coverage 0.831. The fuzzy truth table with `incl.cut = 0.8`
-keeps only rows 32 (0.904) and 22 (0.804); France and Sweden fall to 0.709, so the fuzzy
-conservative solution is `DEV*URB*LIT*IND*STB + DEV*~URB*LIT*~IND*STB` (inclS 0.870,
-covS 0.658), and the parsimonious one is `DEV*~IND + URB*STB`.
-
-**The same data through `lm()`** (raw `SURV ~ DEV + URB + LIT + IND + STB`): R² 0.675;
-DEV 0.030 per USD (p = 0.051), the other four not significant (p 0.16 to 0.71), IND and
-STB with negative signs. Eighteen cases and five predictors: the regression can say
-little, while the set view gives a clean answer and names the countries behind it.
+**`lm()` on the raw data** (`SURV ~ DEV + URB + LIT + IND + STB`): R² 0.675, DEV 0.030
+per USD (p = 0.051), the other four not significant (p 0.16 to 0.71). Eighteen cases and
+five predictors: the regression says little, the sets give a clean answer with names.
 
 ## 4. Exercises on the site
 
-Eight exercises, 74 to 81 on the site, module 16, lecture 10. Each has scenes, a sandbox
-and one checked task, like lectures 8 and 9. The data in the setup is `LR` (raw) as a
-data frame of 18 rows with country codes; every set is made on screen from it.
+Seven exercises, 74 to 80, module 16, lecture 10. Each: scenes, a sandbox, one checked
+task. From 75 on, the setup also holds `zb`, the set table made on screen in 75.
 
-**74. "Zbiór zamiast zmiennej".** `rozwiniete <- LR$DEV > 550` makes a set. Scenes: the
-raw column; the condition; which countries are in (`rownames(LR)[rozwiniete]`); Poland
-(350) outside; Czechoslovakia (586) and Finland (590) just inside. Trap: moving the
-threshold to 600 throws out two survivors. Task: how many countries are in the set of
-literate countries (`LIT > 75`)? Answer 13.
+**74. "Zbiór zamiast zmiennej"** (D200, rewritten in D202). The data set and why not
+regression: who the 18 countries are; `SURV` as a regime score (Poland -6); 18 rows are the
+whole population, not a sample, and too few for five predictors; `ggplot()` of DEV
+against SURV, where the upper left corner is empty (no poor survivor) and Austria and
+Germany sit rich and fallen, a pattern an average effect hides; so the question becomes
+"is the country in the set" (`LR$DEV > 550`, 10 countries); the threshold 600 throws out
+two survivors. Task: `sum(LR$LIT > 75)`, 13.
 
-**75. "Konieczny czy wystarczający?".** `table(DEV, SURV)` on the crisp sets. Scenes: the
-2 × 2 table; the empty cell (no undeveloped survivor) = necessity; the two developed
-collapses (AU, DE) = not sufficient; inclusion as a share, 8 / 10 = 0.8 and 8 / 8 = 1.
-Task: necessity of STB, the share of survivors that are stable (8 / 8 = 1).
+**75. "Tabela tak albo nie".** The whole data set as sets, with the `mutate()` of
+lecture 2: `zb <- mutate(LR, DEV = DEV > 550, URB = URB > 50, LIT = LIT > 75,
+STB = STB < 10, SURV = SURV > 0)`. Scenes: the conditions become TRUE/FALSE; STB is turned
+round (`<`), because fewer governments means a stable country; the outcome is a set too;
+Poland's row reads "not developed, literate, not stable, fell"; in QCA words a country is
+a **przypadek**, a column a **warunek**, SURV the **wynik**. Task: how many countries are
+both developed and stable? `sum(zb$DEV & zb$STB)`, 8.
 
-**76. "Tablica prawdy".** `count(LC, DEV, URB, LIT, IND, STB, SURV)` gives the 9 observed
-configurations with their countries. Scenes: one row = one recipe, not one country;
-Hungary and Poland share a row; 2^5 = 32 possible rows, 23 with no country. Task: how
-many configurations lead to survival? Answer 3.
+**76. "Bez czego się nie da".** Necessity with `filter()` and `mean()`. Scenes: the eight
+survivors (`filter(zb, SURV)`); every one of them is developed; `mean()` of a TRUE/FALSE
+column is the share of TRUE, here 1: no democracy survived without development, so
+development is a **warunek konieczny**; urbanisation is not (0.5: half the survivors were
+rural). Trap: necessary is not enough, Austria and Germany were developed and fell (the
+next exercise). Task: the share of survivors that were literate, `mean(zb$LIT[zb$SURV])`,
+1, so literacy is necessary too.
 
-**77. "Dwa wiersze, jeden przepis".** Boolean reduction by hand. Rows 22 (FI, IE) and 24
-(FR, SE) differ only in IND, so `DEV*~URB*LIT*STB` covers both. Scenes put the two rows
-one under the other, the differing column lit. Task: which condition drops out of rows
-24 and 32 (FR, SE and BE, CZ, NL, UK)? Answer URB, giving `DEV*LIT*IND*STB`.
+**77. "Co wystarcza".** Sufficiency, the same tools turned round. Scenes: the ten
+developed countries (`filter(zb, DEV)`); eight survived, so the share is 0.8, which QCA
+calls **spójność**; the two exceptions are Austria and Germany, developed but unstable;
+the combination `DEV & STB`: eight countries, all survived, spójność 1, a **warunek
+wystarczający**; it covers all eight survivors, **pokrycie** 8 / 8. Task: the spójność of
+stability alone, `mean(zb$SURV[zb$STB])`, 0.727 (8 of 11).
 
-**78. "Puste wiersze to założenia".** The conservative answer (two paths) against the
-parsimonious one (`DEV*STB`). Scenes: which empty rows `DEV*STB` silently counts as
-survivors (for example 1 1 0 0 1, a developed, urban, illiterate country that never
-existed). Task: how many of the 32 rows does `DEV*STB` cover? Answer 8; of them 3 hold
-countries, 5 are remainders.
+**78. "Tabela prawdy".** Countries grouped by their combination of conditions, with
+`group_by()` and `summarise()` from lecture 3:
+`group_by(zb, DEV, LIT, STB) |> summarise(krajow = n(), przetrwalo = sum(SURV))`.
+Scenes: one row is one combination, not one country; Hungary and Poland share a row;
+three yes/no conditions give 2 × 2 × 2 = 8 combinations, the table shows 6; the two
+missing ones are developed and illiterate, a country that did not exist; only one row
+survived. Task: in how many combinations were there countries? 6.
 
-**79. "Upadek ma swój przepis".** The negated outcome. Scenes: `~DEV*~URB*~IND` covers 8
-collapses, Poland among them; `DEV*LIT*IND*~STB` covers Austria and Germany; the recipe for
-collapse is not "not DEV*STB". Task: which countries follow the second path? AU, DE.
+**79. "Dwa wiersze, jeden przepis".** Minimisation by hand, Ragin's rule. Scenes: the
+survival row DEV·LIT·STB and the empty row DEV·~LIT·STB, one under the other, differing
+only in LIT; if the empty row is assumed to survive too, LIT does not matter and the
+recipe is `DEV & STB`; `filter(zb, DEV, STB)` checks it: eight countries, all survived;
+the short recipe rests on an assumption about a country that never existed (pusty wiersz);
+the fallen ten are not developed or not stable: two different roads to the same end.
+Task: how many fallen democracies were developed but unstable? `sum(zb$DEV & !zb$STB)`,
+2 (Austria, Germany).
 
-**80. "Trochę w zbiorze".** Fuzzy calibration. `calibrate(LR$DEV, thresholds = c(e = 400,
-c = 550, i = 900))` drawn as an S-curve with the 18 countries on it; 550 maps to 0.5.
-Scenes: Poland 0.02, Czechoslovakia 0.58; membership is not probability. Fuzzy inclusion
-Σmin(x, y) / Σx = 0.775. Task: the membership of Austria (720), 0.81.
+**80. "To samo przez lm()".** Lecture 5 on the same 18 rows. Scenes: `lm(SURV ~ DEV +
+URB + LIT + IND + STB, data = LR)`; DEV p = 0.051, the rest not significant; R² 0.675; the
+regression answers "how much on average", QCA "which combinations, and which countries";
+when to use which: few cases and combinations (QCA), many cases and average effects
+(regression). Task: R² of the model, 0.68.
 
-**81. "Ta sama tabela przez lm()".** Lecture 5 on the same 18 rows: R² 0.675, DEV
-p = 0.051. Scenes: the regression's answer next to `DEV*STB`; eighteen cases and five
-predictors. Task: the share of cases the parsimonious solution explains (coverage 1).
-Closing note: when to choose which (few cases, combinations, asymmetry versus many cases,
-average effects).
+Each exercise's `note` names one honest limit: the threshold (74), case knowledge (75),
+necessity is not cause (76), consistency below 1 in real data (77), many empty rows with
+more conditions (78), the assumption behind the short recipe (79), eighteen cases (80).
+Fuzzy sets get one note in 74 or 75: a country can be "partly in" a set (0.58), set by
+`calibrate()` in the lab.
 
 ## 5. What the engine needs
 
-Exercises 74 to 77 need nothing new: `>`, `table()`, `count()`, `sum()`, `pmin()` and
-`rownames()` are in the engine. Exercises 78 to 80 need the package:
+Nothing new. `>`, `<`, `&`, `!`, `mutate()`, `filter()`, `mean()`, `sum()`, `count()`,
+`group_by()`, `summarise()`, `n()` and `lm()` are all in the engine and tested. Each scene
+number goes into the FACTS of `test/lessons.mjs`, computed from the setup.
 
-- `calibrate(x, type = "fuzzy", thresholds = c(e, c, i))`: the logistic formula of the
-  direct method, a few lines; a picture of the S-curve with the cases on it.
-- `truthTable()` and `minimize()` for up to five conditions: Quine-McCluskey on 32 rows
-  is small enough to run for real in JavaScript, with and without remainders.
-- `pof()` for inclusion and coverage, crisp and fuzzy.
+## 6. Lab 5 in RStudio: the package does what you did by hand
 
-All four are checked against the real package by a new oracle file, the way
-`test/diff-python.mjs` checks Python: the outputs of section 3 stored from WSL R and
-compared number by number. If this is too much, the fallback is the udpipe way of
-exercise 57: stored real outputs for the recipes the scenes use, and an honest message
-for any other call.
+`lab/lab5.html` and `lab/lab5.Rmd`, knitted to a report, about 90 minutes. The key and
+the plan stay local (`lab/lab5-klucz.Rmd`, `lab/PLAN5.md`).
 
-## 6. Lab 5 at home: QCA in RStudio
-
-A fifth lab, `lab/lab5.html` and `lab/lab5.Rmd`, knitted to a report like labs 3 and 4.
-
-1. Load `LR`, calibrate all five conditions crisp with the thresholds of section 3, and
-   check the result against `LC` (`all.equal`).
-2. Necessity first (`pof(..., relation = "necessity")`), then the truth table.
-3. Conservative and parsimonious solutions; list the remainders the parsimonious one
-   used (`minimize(..., include = "?")$SA`).
-4. The negated outcome; where Poland sits.
-5. Fuzzy: `LF`, `incl.cut = 0.8`; why France and Sweden drop out.
-6. One paragraph: what QCA says that `lm()` did not.
-
-The key and the numbers stay local (`lab/lab5-klucz.Rmd`, `lab/PLAN5.md`), like the other
-labs. A second data set for question 6 is open (section 9).
+1. Install and load QCA; `data(LR)`; make the sets with `mutate()` as in exercise 75 and
+   check them against the package's `LC` with `all.equal()`.
+2. `truthTable()` on DEV, LIT, STB: the same eight rows as exercise 78, now with the
+   package's names (OUT, n, incl, cases). Find Poland.
+3. `minimize()` without and with the empty rows (`include = "?"`): `DEV*LIT*STB` and
+   `DEV*STB`, as in exercise 79. Read `incl` and `cov` as spójność and pokrycie.
+4. All five conditions: 32 rows, 9 with countries. Which answer does `minimize()` give
+   now, and how many empty rows did it use?
+5. One paragraph: what the sets said that `lm()` did not, and what they cannot say.
+6. Dla chętnych: `calibrate()` makes a fuzzy set of development (e 400, c 550, i 900);
+   Poland 0.02, Czechoslovakia 0.58, Austria 0.81.
 
 ## 7. The session, 90 minutes
 
 | min | part |
 |---|---|
-| 0-10 | The question: Poland 1926, Czechoslovakia to 1938. Why did democracy survive? |
-| 10-25 | Exercises 74-75: sets, necessity and sufficiency |
-| 25-45 | Exercises 76-77: the truth table, reduction by hand on the board |
-| 45-60 | Exercises 78-79: remainders, the recipe for collapse |
-| 60-75 | Exercise 80: fuzzy sets |
-| 75-85 | Exercise 81: the same data through `lm()` |
+| 0-10 | The question: Poland 1926, Czechoslovakia to 1938. Why did democracy survive in some countries? |
+| 10-25 | Exercises 74-75: from numbers to yes/no |
+| 25-45 | Exercises 76-77: necessary and sufficient, on the board as two circles |
+| 45-60 | Exercise 78: the truth table |
+| 60-75 | Exercise 79: two rows into one, by hand on the board |
+| 75-85 | Exercise 80: the same data through `lm()` |
 | 85-90 | Lab 5 handed out |
 
 ## 8. Installation
 
-`install.packages("QCA")` pulls `admisc`. On WSL R 4.5.2 the first try failed: an old
-`admisc` 0.39 was in the user library and QCA 3.26 needs a newer one. Installing both
-together (`install.packages(c("admisc", "QCA"))`) fixed it (admisc 0.43). On Windows R the
-binary installs from CRAN, but Smart App Control may block its DLL on this PC, so WSL is
-the place to check. The lab computers need both packages.
+`install.packages(c("admisc", "QCA"))`. On WSL R the first try failed because an old
+`admisc` 0.39 sat in the user library and QCA 3.26 needs a newer one; installing both
+together fixed it. Only the lab needs the package; the site needs nothing.
 
-## 9. Questions for the author
+## 9. Order of work
 
-1. QCA comes in after topic models although the syllabus has it as topic 7. Fine as
-   lecture 10, or should it move before the text lectures?
-2. Engine: real `calibrate()`, `truthTable()`, `minimize()` and `pof()` in JavaScript
-   (section 5), or stored outputs only?
-3. A second data set for the lab: Lipset only, or also something Polish or European the
-   student calibrates alone (for example ESS country means)?
-4. Is Lipset's data (18 inter-war democracies, published 1959, shipped with the package)
-   right for the course, or do you want another case set?
-
-## 10. Order of work
-
-One exercise at a time, shown before the next, as in lectures 8 and 9: 74, then 75, and
-so on, each pushed only after "Отправляй". The engine part for 78-80 comes before 78.
-Lab 5 after 81, then a review by student and expert agents.
+One exercise at a time, each pushed only after "Отправляй": 75, 76, 77, 78, 79, 80. Then
+lab 5, then a review by student and expert agents on the whole lecture.

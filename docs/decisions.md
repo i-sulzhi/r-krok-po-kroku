@@ -5536,3 +5536,30 @@ FALSE; the set of developed countries; `sum()` counts it (10); Poland (350) outs
 Czechoslovakia (586) and Finland (590) just inside; at 600 both survivors drop out, so the
 threshold is a researcher's decision. Task: how many countries have `LIT > 75`? 13, with
 messages for the complement (5), `length()` (18) and the DEV set (10).
+
+## D201. Lecture 10 rebuilt from zero with the R of the course
+
+The author's review of the first plan: the method had become harder than the code, as in
+lecture 9, and second-year students meet QCA for the first time with only basic
+statistics. The plan (docs/lecture-10-qca-design.md) is rewritten: the logic is built
+from zero with tools from lectures 1-5 (`mutate()`, `filter()`, `mean()` of a TRUE/FALSE
+column, `group_by()` + `summarise()`, `lm()`); no `calibrate()`, `truthTable()`,
+`minimize()` or `pof()` on the site and no new engine code; the truth table on three
+conditions (DEV, LIT, STB: 8 rows, 6 with countries) instead of five (32); crisp sets only,
+fuzzy in a note and a lab extra. Seven exercises, 74-80; exercise 74 stays. Polish terms
+follow Potocki and Lassota (Studia Politologiczne 59, 2021): "tabela prawdy", "spójność",
+"pokrycie", "warunek konieczny / wystarczający". The real package appears in lab 5, where
+it gives the answers the student found by hand.
+
+## D202. Exercise 74 rewritten: the data set, and why not regression
+
+The author asked exercise 74 to introduce the data set and, above all, to say why the
+lecture does not use quantitative methods although the data look quantitative. Seven
+scenes now: who the 18 countries are (Lipset 1959, 1918-1939, one row one country); what
+`SURV` is (a regime score from -10 to 10, Poland -6); 18 rows are all such countries, not
+a sample, and too few for a regression with five x; the `ggplot()` of DEV against SURV
+with country codes, where the points do not lie on a line and the upper left is empty (no
+poor country kept democracy); Austria and Germany, rich and fallen, which an average
+effect does not show; so QCA asks "is the country in the set" (550 USD, 10 countries);
+and the threshold 600 trap. The `sum()` scene and the separate Poland scene went; the task
+is unchanged.

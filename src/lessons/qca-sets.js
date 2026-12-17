@@ -37,6 +37,8 @@ LR <- data.frame(
   SURV = c(-9, 10, 7, -6, 4, 10, -9, -8, -1, 8, -9, 10, -6, -9, -4, -8, 10, 10))`;
 
 const SET = 'rozwiniete <- LR$DEV > 550';
+const PLOT = `ggplot(LR, aes(x = DEV, y = SURV)) +
+  geom_text(aes(label = kraj))`;
 const SOLUTION = 'sum(LR$LIT > 75)';
 
 const number = (raw) => {
@@ -61,29 +63,34 @@ export const qcaSets = {
 
   scenes: [
     {
-      say: 'Dlaczego demokracja przetrwała w jednych krajach, a w innych nie? Oto 18 krajów.',
+      say: 'Lipset (1959) opisał 18 demokracji Europy z lat 1918–1939. Jeden wiersz to jeden kraj.',
       code: 'LR',
       pick: 'LR',
     },
     {
-      say: 'Próg 550 USD dzieli kraje na dwa zbiory: TRUE jest w środku, FALSE poza nim.',
-      code: 'LR$DEV > 550',
-      pick: 'LR$DEV > 550',
+      say: '`SURV` to ocena ustroju od −10 do 10: plus to demokracja, minus jej upadek. Polska ma −6.',
+      code: 'LR$SURV',
+      pick: 'LR$SURV',
     },
     {
-      say: 'Tak powstaje **zbiór** krajów rozwiniętych. Kraj w nim jest albo go nie ma.',
+      say: 'To nie próba, tylko wszystkie takie kraje. 18 wierszy to za mało na regresję z pięcioma x.',
+      code: 'nrow(LR)',
+      pick: 'nrow(LR)',
+    },
+    {
+      say: 'Kraje nie leżą na linii. Lewa góra jest pusta: żaden biedny kraj nie utrzymał demokracji.',
+      code: PLOT,
+      pick: PLOT,
+    },
+    {
+      say: 'Austria i Niemcy były bogate, a demokracja upadła. Średni efekt regresji tego nie pokaże.',
+      code: 'filter(LR, DEV > 550, SURV < 0)',
+      pick: 'filter(LR, DEV > 550, SURV < 0)',
+    },
+    {
+      say: 'QCA pyta więc nie „ile”, tylko „czy kraj jest w **zbiorze**”. Próg 550 USD daje 10 krajów.',
       code: `${SET}\nLR$kraj[rozwiniete]`,
       pick: 'LR$kraj[rozwiniete]',
-    },
-    {
-      say: '`sum()` liczy kraje w zbiorze, bo TRUE liczy się jako 1. Rozwiniętych jest 10.',
-      code: `${SET}\nsum(rozwiniete)`,
-      pick: 'sum(rozwiniete)',
-    },
-    {
-      say: 'Polska (350 USD) jest poza zbiorem. Czechosłowacja i Finlandia są tuż nad progiem.',
-      code: 'filter(LR, kraj %in% c("PL", "CZ", "FI"))',
-      pick: 'filter(LR, kraj %in% c("PL", "CZ", "FI"))',
     },
     {
       say: 'Przy progu 600 wypadają CZ i FI, a obie demokracje przetrwały. Próg to decyzja badacza.',
