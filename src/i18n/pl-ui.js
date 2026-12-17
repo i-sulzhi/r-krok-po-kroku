@@ -726,6 +726,7 @@ export const plUI = {
   'lecture.7': 'Wykład 7. Tekst z internetu',
   'lecture.8': 'Wykład 8. Wydźwięk tekstu',
   'lecture.9': 'Wykład 9. Tematy w tekście',
+  'lecture.10': 'Wykład 10. Porównanie jakościowe (QCA)',
 
   // --- curriculum modules ---
   'module.1': 'Jak myśli R',
@@ -743,6 +744,7 @@ export const plUI = {
   'module.13': 'Od tekstu do słów',
   'module.14': 'Wydźwięk',
   'module.15': 'Tematy',
+  'module.16': 'Zbiory i warunki',
 
   // --- the glossary panel ("Ściąga"): pieces of R found in the code on screen ---
   'gl.title': 'Ściąga',

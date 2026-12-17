@@ -5522,3 +5522,17 @@ Scene 6 now prints the table (`print(przeczenie)`) and frames two such Ls, green
 every row reads this way. The picture is a new scene option, `show.shift = {from, to,
 words}` (focus.js `shiftClass`), read from the table so the frames always match the data.
 
+
+## D200. Lecture 10 (QCA) opens with exercise 74, "Zbiór zamiast zmiennej"
+
+Lecture 10 is qualitative comparative analysis, topic 7 of the syllabus, placed after the
+text lectures (plan: docs/lecture-10-qca-design.md, which replaces the "out of the trainer"
+line in curriculum.md for QCA). Module 16 "Zbiory i warunki". The data are Lipset's 18
+inter-war European democracies as shipped with the QCA package (`data(LR)`, raw values),
+typed into the setup. The package keeps the country codes as row names; the trainer has no
+`rownames()`, so the setup carries them as a column `kraj` (`LR$kraj[rozwiniete]` instead of
+the plan's `rownames(LR)[rozwiniete]`). Six scenes: the table; `LR$DEV > 550` as TRUE and
+FALSE; the set of developed countries; `sum()` counts it (10); Poland (350) outside,
+Czechoslovakia (586) and Finland (590) just inside; at 600 both survivors drop out, so the
+threshold is a researcher's decision. Task: how many countries have `LIT > 75`? 13, with
+messages for the complement (5), `length()` (18) and the DEV set (10).

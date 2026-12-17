@@ -1,0 +1,142 @@
+/**
+ * Lesson: a set instead of a variable -- module 16, lecture 10 (D200).
+ *
+ * Qualitative comparative analysis (QCA) asks which countries belong to a set, not how much
+ * one variable moves another. The data are Lipset's inter-war European democracies as
+ * shipped with the QCA package (`data(LR)`, raw values, 18 countries): DEV is GNP per
+ * capita in USD, URB the urban share, LIT literacy, IND industrial workers, STB the number
+ * of governments, SURV the survival score (positive = democracy survived). Numbers checked
+ * in WSL R with QCA 3.26 (docs/lecture-10-qca-design.md, section 3).
+ *
+ * The package keeps the country codes as row names; the trainer has no `rownames()`, so the
+ * setup carries them as an ordinary column `kraj`, which is also what the student meets in a
+ * tidyverse table. The threshold 550 is the one the package uses for the crisp set (LC).
+ * The trap: moving it to 600 throws out Czechoslovakia (586) and Finland (590), both
+ * survivors, so the threshold is a researcher's decision, not a fact in the data.
+ */
+
+import { typedIn, oneCell } from './schema.js';
+import { isAtomic, rLength } from '../core/rvalue.js';
+
+export const QCA_SETUP = `# Lipset: 18 demokracji Europy między wojnami.
+# DEV dochód na osobę (USD), URB miasta (%),
+# LIT umiejący czytać (%), IND robotnicy (%),
+# STB liczba rządów, SURV przetrwanie (+ tak, - nie)
+LR <- data.frame(
+  kraj = c("AU", "BE", "CZ", "EE", "FI", "FR", "DE", "GR", "HU",
+           "IE", "IT", "NL", "PL", "PT", "RO", "ES", "SE", "UK"),
+  DEV = c(720, 1098, 586, 468, 590, 983, 795, 390, 424,
+          662, 517, 1008, 350, 320, 331, 367, 897, 1038),
+  URB = c(33.4, 60.5, 69, 28.5, 22, 21.2, 56.5, 31.1, 36.3,
+          25, 31.4, 78.8, 37, 15.3, 21.9, 43, 34, 74),
+  LIT = c(98, 94.4, 95.9, 95, 99.1, 96.2, 98, 59.2, 85,
+          95, 72.1, 99.9, 76.9, 38, 61.8, 55.6, 99.9, 99.9),
+  IND = c(33.4, 48.9, 37.4, 14, 22, 34.8, 40.4, 28.1, 21.6,
+          14.5, 29.6, 39.3, 11.2, 23.1, 12.2, 25.5, 32.3, 49.9),
+  STB = c(10, 4, 6, 6, 9, 5, 11, 10, 13, 5, 9, 2, 21, 19, 7, 12, 6, 4),
+  SURV = c(-9, 10, 7, -6, 4, 10, -9, -8, -1, 8, -9, 10, -6, -9, -4, -8, 10, 10))`;
+
+const SET = 'rozwiniete <- LR$DEV > 550';
+const SOLUTION = 'sum(LR$LIT > 75)';
+
+const number = (raw) => {
+  const value = oneCell(raw);
+  return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
+};
+
+/** Thirteen of the eighteen countries have more than 75% literate people. */
+function check({ value, code }) {
+  if (typedIn(code)) return { ok: false, reason: 'typed' };
+  return number(value) === 13 ? { ok: true } : { ok: false, reason: 'wrong-value' };
+}
+check.compare = {};
+
+export const qcaSets = {
+  id: 'qca-sets',
+  module: 16,
+  lecture: 10,
+  requires: ['topic-choices'],
+  title: 'Zbiór zamiast zmiennej',
+  setup: QCA_SETUP,
+
+  scenes: [
+    {
+      say: 'Dlaczego demokracja przetrwała w jednych krajach, a w innych nie? Oto 18 krajów.',
+      code: 'LR',
+      pick: 'LR',
+    },
+    {
+      say: 'Próg 550 USD dzieli kraje na dwa zbiory: TRUE jest w środku, FALSE poza nim.',
+      code: 'LR$DEV > 550',
+      pick: 'LR$DEV > 550',
+    },
+    {
+      say: 'Tak powstaje **zbiór** krajów rozwiniętych. Kraj w nim jest albo go nie ma.',
+      code: `${SET}\nLR$kraj[rozwiniete]`,
+      pick: 'LR$kraj[rozwiniete]',
+    },
+    {
+      say: '`sum()` liczy kraje w zbiorze, bo TRUE liczy się jako 1. Rozwiniętych jest 10.',
+      code: `${SET}\nsum(rozwiniete)`,
+      pick: 'sum(rozwiniete)',
+    },
+    {
+      say: 'Polska (350 USD) jest poza zbiorem. Czechosłowacja i Finlandia są tuż nad progiem.',
+      code: 'filter(LR, kraj %in% c("PL", "CZ", "FI"))',
+      pick: 'filter(LR, kraj %in% c("PL", "CZ", "FI"))',
+    },
+    {
+      say: 'Przy progu 600 wypadają CZ i FI, a obie demokracje przetrwały. Próg to decyzja badacza.',
+      code: 'LR$kraj[LR$DEV > 600]',
+      pick: 'LR$kraj[LR$DEV > 600]',
+    },
+  ],
+
+  play: {
+    say: 'Twoja kolej. Zrób inny zbiór albo przesuń próg i zobacz, kto wypada.',
+    code: `${SET}\nLR$kraj[rozwiniete]`,
+    chips: [
+      'LR$kraj[LR$URB > 50]',
+      'LR$kraj[LR$SURV > 0]',
+      'sum(LR$DEV > 500)',
+    ],
+  },
+
+  task: {
+    prompt: 'Ile krajów jest w zbiorze krajów piśmiennych, czyli takich, gdzie czytać umie ponad 75% ludzi (`LIT`)?',
+    starter: '',
+    check,
+    solution: SOLUTION,
+    hints: [
+      'Zbiór to warunek: `LR$LIT > 75`.',
+      'Kraje w zbiorze policzy `sum()`.',
+    ],
+    messages: {
+      typed: 'Liczba ma wyjść z kodu. Policz ją z kolumny `LIT`.',
+      outside: 'To kraje poza zbiorem. Pytanie jest o kraje, gdzie `LIT` jest większe niż 75.',
+      all: 'To liczba wszystkich krajów. Najpierw zrób warunek `LR$LIT > 75`, potem go policz.',
+      dev: 'To zbiór krajów rozwiniętych z `DEV`. Pytanie jest o kolumnę `LIT`.',
+      general: 'Jeszcze nie to. Zrób warunek na kolumnie `LIT` i policz go `sum()`.',
+    },
+    success: 'Dobrze. Piśmiennych krajów jest 13, z Polską.',
+    note: 'Polska ma 76,9%, więc jest tuż nad progiem. Pakiet QCA zapisuje zbiory jako 0 i 1.',
+
+    nearMisses: [
+      { name: 'outside the set', expect: 'outside', code: 'sum(LR$LIT <= 75)' },
+      { name: 'all countries', expect: 'all', code: 'length(LR$LIT > 75)' },
+      { name: 'wrong column', expect: 'dev', code: 'sum(LR$DEV > 550)' },
+      { name: 'a number typed in', expect: 'typed', code: '13' },
+    ],
+
+    diagnose({ value, code, result }) {
+      if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      const x = number(value);
+      if (x === 5) return 'outside';
+      if (x === 18) return 'all';
+      if (x === 10) return 'dev';
+      return 'general';
+    },
+  },
+};
+
+export default qcaSets;

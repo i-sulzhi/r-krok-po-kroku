@@ -212,6 +212,12 @@ const FACTS = {
     ['14 słów z 24', 'sum(zdania$temat == 1)', 14],
     ['z 24', 'nrow(zdania)', 24],
     ['laboratorium 4', '4', 4]],
+  'qca-sets': [['Oto 18 krajów', 'nrow(LR)', 18],
+    ['Rozwiniętych jest 10', 'sum(LR$DEV > 550)', 10],
+    ['Polska (350 USD)', 'LR$DEV[LR$kraj == "PL"]', 350],
+    ['Przy progu 600 wypadają CZ i FI', 'sum(LR$DEV > 550) - sum(LR$DEV > 600)', 2],
+    ['obie demokracje przetrwały', 'sum(LR$SURV[LR$kraj %in% c("CZ", "FI")] > 0)', 2],
+    ['krajów jest 13', 'sum(LR$LIT > 75)', 13]],
   'topic-dtm': [['114 komórek', 'length(unique(zdania$zdanie)) * length(unique(zdania$lemat))', 114],
     ['tylko 23 wiersze', 'nrow(count(zdania, zdanie, lemat))', 23],
     ['Zera to 80%', 'round(100 * (1 - nrow(count(zdania, zdanie, lemat)) / 114))', 80],
@@ -1272,8 +1278,8 @@ for (const lesson of LESSONS.filter((l) => l.play?.python)) {
 check('the contents list splits into lectures, in walking order', () => {
   const lectures = lessonsByLecture();
   const ids = (modules) => modules.flatMap(([, lessons]) => lessons.map((l) => l.id));
-  if (lectures.map(([n]) => n).join() !== '1,2,3,4,5,6,7,8,9') return `lectures: ${lectures.map(([n]) => n).join()}`;
-  const [first, second, third, fourth, fifth, sixth, seventh, eighth, ninth] = lectures.map(([, modules]) => ids(modules));
+  if (lectures.map(([n]) => n).join() !== '1,2,3,4,5,6,7,8,9,10') return `lectures: ${lectures.map(([n]) => n).join()}`;
+  const [first, second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth] = lectures.map(([, modules]) => ids(modules));
   if (first.length !== 10 || second[0] !== 'filtering') return `lecture 1 has ${first.length}, lecture 2 starts with ${second[0]}`;
   if (second.length !== 7 || third[0] !== 'recoding') return `lecture 2 has ${second.length}, lecture 3 starts with ${third[0]}`;
   if (LESSONS.some((l) => (l.module === 7) !== (l.lecture === 2))) return 'a dplyr exercise outside lecture 2, or the reverse';
@@ -1293,7 +1299,10 @@ check('the contents list splits into lectures, in walking order', () => {
   // Lecture 9 is topic modelling (module 15, D178).
   if (ninth[0] !== 'topic-intro') return `lecture 9 starts with ${ninth[0]}`;
   if (LESSONS.some((l) => (l.module === 15) !== (l.lecture === 9))) return 'a topics exercise outside lecture 9, or the reverse';
-  const flat = [...first, ...second, ...third, ...fourth, ...fifth, ...sixth, ...seventh, ...eighth, ...ninth].join();
+  // Lecture 10 is QCA (module 16, D200).
+  if (tenth[0] !== 'qca-sets') return `lecture 10 starts with ${tenth[0]}`;
+  if (LESSONS.some((l) => (l.module === 16) !== (l.lecture === 10))) return 'a QCA exercise outside lecture 10, or the reverse';
+  const flat = [...first, ...second, ...third, ...fourth, ...fifth, ...sixth, ...seventh, ...eighth, ...ninth, ...tenth].join();
   return flat === LESSONS.map((l) => l.id).join() ? null : `menu order differs from walking order: ${flat}`;
 });
 

@@ -79,6 +79,7 @@ import { topicNgrams } from './topic-ngrams.js';
 import { topicGibbs } from './topic-gibbs.js';
 import { topicResult } from './topic-result.js';
 import { topicChoices } from './topic-choices.js';
+import { qcaSets } from './qca-sets.js';
 
 export const LESSONS = [
   vectors,
@@ -154,6 +155,7 @@ export const LESSONS = [
   topicGibbs,
   topicResult,
   topicChoices,
+  qcaSets,
 ];
 
 /**
