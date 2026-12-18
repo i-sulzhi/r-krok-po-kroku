@@ -303,7 +303,9 @@ export function fitModel({ fnode, formulaEnv, data, dataCode, callText, node, in
       throw e;
     }
   };
-  const response = evalIn(fnode.left);
+  // A TRUE/FALSE outcome is read as 1/0, as R does.
+  const raw = evalIn(fnode.left);
+  const response = isAtomic(raw) && !isFactor(raw) && raw.type === 'logical' ? coerceVector(raw, 'double') : raw;
   if (!isAtomic(response) || isFactor(response) || !['double', 'integer'].includes(response.type)) {
     throw new RError('err.lmResponseNotNumber', fnode.left, { code: responseCode });
   }

@@ -14,7 +14,7 @@
 
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
-import { QCA_SETUP, ZB } from './qca-sets.js';
+import { QCA_SETUP, ZB, ownCode, tableRows } from './qca-sets.js';
 
 const TWO = 'filter(LR, kraj %in% c("PL", "FI"))';
 const TWO_SETS = 'filter(zb, kraj %in% c("PL", "FI"))';
@@ -28,6 +28,10 @@ const number = (raw) => {
 /** Eight countries are both developed and stable. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
+  // The starter builds zb with every column, so look at the student's own lines only.
+  const last = ownCode(code, ZB);
+  if (number(value) === 8 && !(/DEV/.test(last) && /STB/.test(last))) return { ok: false, reason: 'other' };
+  if (/SURV/.test(last)) return { ok: false, reason: 'surv' };
   return number(value) === 8 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
@@ -42,7 +46,7 @@ export const qcaTable = {
 
   scenes: [
     {
-      say: 'Finlandia utrzymała demokrację, Polska nie. Czym się różnią? W liczbach trudno to ocenić.',
+      say: 'Finlandia utrzymała demokrację, Polska nie (`%in%` bierze oba kraje). Czym się różnią?',
       code: TWO,
       pick: TWO,
     },
@@ -52,21 +56,26 @@ export const qcaTable = {
       pick: 'mutate(LR, DEV = DEV > 550)',
     },
     {
-      say: 'Tak samo z resztą. Progi wybiera badacz z teorii, np. czy połowa ludzi żyje w miastach.',
+      say: 'Tak samo dalej: `URB > 50` to większość ludzi w miastach. Wybór progu to **kalibracja**.',
       code: `${ZB}\nzb`,
       pick: 'zb',
       tap: 'URB > 50',
     },
     {
-      say: '`STB` to liczba rządów. Mało rządów to stabilność, więc tu stoi znak <, a nie >.',
+      say: '`STB` po zmianie znaczy „stabilny”. Mało rządów to stabilność, więc tu stoi <, a nie >.',
       code: `${ZB}\nzb`,
       pick: 'zb',
       tap: 'STB < 10',
     },
     {
-      say: 'Teraz widać: różnią się tylko bogactwem i stabilnością. Może to one zdecydowały?',
+      say: 'Na tak/nie różnią się tylko bogactwem i stabilnością. Może to one zdecydowały?',
       code: `${ZB}\n${TWO_SETS}`,
       pick: TWO_SETS,
+    },
+    {
+      say: 'Wynik też jest zbiorem: `SURV > 0`, czyli ustrój bliżej demokracji niż dyktatury.',
+      code: `${ZB}\nzb$SURV`,
+      pick: 'zb$SURV',
     },
     {
       say: 'W QCA kraj to **przypadek**, cecha tak/nie to **warunek**, a `SURV` to **wynik**.',
@@ -81,7 +90,7 @@ export const qcaTable = {
     chips: [
       `${ZB}\nfilter(zb, kraj %in% c("AU", "DE", "CZ"))`,
       `${ZB}\nfilter(zb, DEV, !SURV)`,
-      'filter(mutate(LR, DEV = DEV > 600), kraj %in% c("CZ", "FI"))',
+      'zb6 <- mutate(LR, DEV = DEV > 600)\nfilter(zb6, kraj %in% c("CZ", "FI"))',
     ],
   },
 
@@ -95,28 +104,49 @@ export const qcaTable = {
       'Kraje z TRUE policzy `sum()`.',
     ],
     messages: {
+      table: 'Masz właściwe wiersze, ale to tabela. Policz je: `nrow()`.',
       typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `zb`.',
       dev: 'To tylko kraje bogate. Dodaj drugi warunek: `& zb$STB`.',
       stb: 'To tylko kraje stabilne. Dodaj drugi warunek: `zb$DEV &`.',
       or: 'To kraje bogate albo stabilne (`|`). Pytanie jest o oba naraz: `&`.',
+      surv: 'Bez `SURV`: pytanie jest tylko o bogate i stabilne. Co się z nimi stało, zobaczymy dalej.',
+      other: 'Wyszło 8, ale z innych kolumn. Pytanie jest o `DEV` i `STB` naraz.',
+      devand: 'To kraje bogate z inną cechą. Pytanie jest o `DEV` i `STB` naraz.',
+      stbsign: 'Stabilny to mało rządów: `STB < 10`.',
+      same: 'Znak `==` liczy kraje z tą samą odpowiedzią, także FALSE i FALSE. „Naraz” to `&`.',
+      plus: 'Wyszło 21: kraj z obiema cechami liczy się tu dwa razy. „Naraz” to `&`.',
       general: 'Jeszcze nie to. Połącz dwa warunki znakiem `&` i policz `sum()`.',
     },
     success: 'Dobrze. Bogatych i stabilnych krajów jest 8.',
-    note: 'Kraj może też być „trochę” w zbiorze, np. 0,6. To zbiory rozmyte; są w laboratorium dla chętnych.',
+    note: 'Tu kraj jest w zbiorze albo nie (zbiory ostre). W zbiorach rozmytych może być w nim „trochę”, np. 0,6.',
 
     nearMisses: [
+      { name: 'the right rows, not counted', expect: 'table', code: `${ZB}\nfilter(zb, DEV, STB)` },
       { name: 'only DEV', expect: 'dev', code: `${ZB}\nsum(zb$DEV)` },
       { name: 'only STB', expect: 'stb', code: `${ZB}\nsum(zb$STB)` },
       { name: 'or instead of and', expect: 'or', code: `${ZB}\nsum(zb$DEV | zb$STB)` },
+      { name: 'survivors, not the pair', expect: 'other', code: `${ZB}\nsum(zb$SURV)` },
+      { name: 'equal instead of and', expect: 'same', code: `${ZB}\nsum(zb$DEV == zb$STB)` },
+      { name: 'and survived too', expect: 'surv', code: `${ZB}\nsum(zb$DEV & zb$STB & zb$SURV)` },
+      { name: 'rich and literate', expect: 'devand', code: `${ZB}\nsum(zb$DEV & zb$LIT)` },
+      { name: 'STB sign flipped', expect: 'stbsign', code: `${ZB}\nsum(zb$DEV & LR$STB > 10)` },
+      { name: 'plus instead of and', expect: 'plus', code: `${ZB}\nsum(zb$DEV + zb$STB)` },
       { name: 'a number typed in', expect: 'typed', code: '8' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      if (tableRows(value) === 8) return 'table';
+      if (result?.reason === 'other') return 'other';
+      if (result?.reason === 'surv') return 'surv';
       const x = number(value);
+      if (x === 10 && /&/.test(ownCode(code, ZB))) return 'devand';
       if (x === 10) return 'dev';
       if (x === 11) return 'stb';
+      if (x === 13 && /==/.test(code)) return 'same';
       if (x === 13) return 'or';
+      if (x === 21) return 'plus';
+      if (/STB\s*>/.test(ownCode(code, ZB))) return 'stbsign';
       return 'general';
     },
   },

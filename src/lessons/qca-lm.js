@@ -15,25 +15,31 @@
 
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
-import { QCA_SETUP, ZB } from './qca-sets.js';
+import { QCA_SETUP, ZB, ownCode } from './qca-sets.js';
 
 const SETUP = `${QCA_SETUP}\n${ZB}`;
-const MODEL = `model <- lm(SURV ~ DEV + URB + LIT + IND + STB,
-            data = LR)`;
+const MODEL = `model <- lm(SURV ~ DEV + URB + LIT +
+              IND + STB, data = LR)`;
 const SPLIT = 'count(zb, przepis = DEV & STB, SURV)';
 const COMBO = `liczby <- mutate(zb, SURV = as.numeric(SURV),
                  oba = DEV & STB)`;
-const SOLUTION = `${MODEL}\nround(summary(model)$r.squared, 2)`;
+const SOLUTION = `${COMBO}\nm2 <- lm(SURV ~ DEV + STB, data = liczby)\nround(summary(m2)$r.squared, 2)`;
 
 const number = (raw) => {
   const value = oneCell(raw);
   return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
 };
 
-/** R² of the model, 0.675, accepted rounded or not. */
+/** R² of the two separate sets on the 0/1 outcome, 0.806, accepted rounded or not (D205). */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
-  return Math.abs(number(value) - 0.6752502) < 0.006 ? { ok: true } : { ok: false, reason: 'wrong-value' };
+  const own = ownCode(code, COMBO);
+  if (!/r\.squared/.test(own)) return { ok: false, reason: 'wrong-value' };
+  // Exactly the two sets: an extra column moves R² by less than the tolerance.
+  if (!/SURV\s*~\s*(DEV\s*\+\s*STB|STB\s*\+\s*DEV)\s*[,)]/.test(own.replace(/\b\w+\$/g, ''))) return { ok: false, reason: 'extra' };
+  // 0.8058 as is, or rounded to 0.81; 0.80 is the consistency of DEV, not R².
+  const x = number(value);
+  return Math.abs(x - 0.8057554) < 0.003 || Math.abs(x - 0.81) < 0.0005 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
 
@@ -47,74 +53,96 @@ export const qcaLm = {
 
   scenes: [
     {
-      say: 'Regresję już znamy. Co powie o tych samych 18 krajach? Porównanie pokaże, co dała QCA.',
+      say: 'Regresję znamy z wykładu 5. Co powie o tych 18 krajach? Porównanie pokaże, co dała QCA.',
       code: `${MODEL}\nsummary(model)`,
       pick: 'summary(model)',
     },
     {
-      say: 'Tylko `DEV` jest blisko istotności (p = 0,051). O reszcie regresja nie mówi nic pewnego.',
+      say: 'Tylko `DEV` jest blisko istotności (p = 0,051). 18 krajów to mało na 5 zmiennych.',
       code: `${MODEL}\nsummary(model)`,
       pick: 'summary(model)',
       tap: 'DEV',
     },
     {
-      say: '`R²` to 0,68, ale każdy warunek ma tu osobny, średni efekt. O kombinacjach model milczy.',
+      say: '`R²` to 0,68. Model dodaje efekty zmiennych osobno; sam nie szuka ich kombinacji.',
       code: `${MODEL}\nsummary(model)$r.squared`,
       pick: 'summary(model)$r.squared',
     },
     {
-      say: 'Przepis QCA dzieli kraje bez wyjątku: bogate i stabilne przetrwały, reszta upadła.',
+      say: 'Przy tych progach przepis dzieli kraje bez wyjątku: bogate i stabilne przetrwały.',
       code: `${ZB}\n${SPLIT}`,
       pick: SPLIT,
     },
     {
-      say: 'Regresja z kolumną „bogate i stabilne” też trafia: `R²` = 1. Ale kombinację trzeba zgadnąć.',
+      say: 'Na `SURV` 0/1 kolumna „bogate i stabilne” daje `R²` = 1, ale trzeba ją wskazać samemu.',
       code: `${COMBO}\nsummary(lm(SURV ~ oba, data = liczby))$r.squared`,
       pick: 'summary(lm(SURV ~ oba, data = liczby))$r.squared',
     },
     {
-      say: 'Regresja pyta „o ile średnio”, QCA „przy jakich kombinacjach i gdzie”. To różne pytania.',
+      say: 'Regresja: „o ile średnio”. QCA: „przy jakich kombinacjach”. Wynik dotyczy tych 18 krajów.',
       code: 'filter(zb, DEV, STB)$kraj',
       pick: 'filter(zb, DEV, STB)$kraj',
+    },
+    {
+      say: 'Pakiet QCA robi to samo: tabelę daje `truthTable()`, skracanie `minimize()`. Będzie w RStudio.',
+      code: `${ZB}\ncount(zb, DEV, URB, STB, SURV)`,
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Zbuduj prostszy model albo sprawdź inny przepis tabelą.',
+    say: 'Twoja kolej. NaN i Inf w `summary()` modelu z `oba` znaczą idealne dopasowanie, nie błąd.',
     code: `${MODEL}\nsummary(model)`,
     chips: [
       'summary(lm(SURV ~ DEV, data = LR))$r.squared',
       'count(zb, przepis = DEV, SURV)',
-      `${COMBO}\nsummary(lm(SURV ~ DEV + STB, data = liczby))$r.squared`,
+      `${COMBO}\nsummary(lm(SURV ~ oba, data = liczby))`,
     ],
   },
 
   task: {
-    prompt: 'Ile wynosi `R²` modelu `model` (z dwoma miejscami po przecinku)?',
-    starter: `${MODEL}\n`,
+    prompt: 'Jakie `R²` ma model z `DEV` i `STB` jako osobnymi kolumnami (`SURV` 0/1)?',
+    starter: `${COMBO}\n`,
     check,
     solution: SOLUTION,
     hints: [
-      '`R²` jest w `summary(model)`.',
-      'Wyciągnij go: `summary(model)$r.squared`.',
+      'Zbuduj `lm(SURV ~ DEV + STB, data = liczby)` i zapisz go, np. jako `m2`.',
+      'Potem `round(summary(m2)$r.squared, 2)`.',
     ],
     messages: {
-      typed: 'Liczba ma wyjść z kodu. Wyciągnij ją z `summary(model)`.',
+      typed: 'Liczba ma wyjść z kodu. Zbuduj model i wyciągnij `R²` z `summary()`.',
+      oba: 'To model z kolumną `oba`, czyli z kombinacją. Pytanie jest o `DEV + STB` osobno.',
+      raw: 'To model na surowych liczbach z `LR`. Pytanie jest o zbiory z tabeli `liczby`.',
       adj: 'To skorygowane `R²`. Pytanie jest o zwykłe: `$r.squared`.',
-      general: 'Jeszcze nie to. Weź `summary(model)$r.squared`.',
+      extra: 'To nie jest model z samymi `DEV` i `STB`. Weź `SURV ~ DEV + STB` i nic więcej.',
+      round: 'Zaokrąglij do dwóch miejsc: `round(…, 2)`.',
+      consistency: 'To spójność `DEV`, nie `R²`. Zbuduj `lm()` i weź `$r.squared`.',
+      extract: '`R²` widać w wydruku. Wyciągnij je liczbą: `summary(…)$r.squared`.',
+      general: 'Jeszcze nie to. Weź `lm(SURV ~ DEV + STB, data = liczby)` i jego `$r.squared`.',
     },
-    success: 'Dobrze. R² to 0,68.',
-    note: 'Różnica nie leży w liczbie krajów, tylko w pytaniu: średni efekt czy kombinacja warunków.',
+    success: 'Dobrze. 0,81: osobne efekty nie oddają kombinacji.',
+    note: 'Interakcję w `lm()` trzeba wpisać z góry, jak kolumnę `oba`. QCA sama przegląda kombinacje wybranych warunków.',
 
     nearMisses: [
-      { name: 'adjusted R²', expect: 'adj', code: `${MODEL}\nsummary(model)$adj.r.squared` },
-      { name: 'a number typed in', expect: 'typed', code: '0.68' },
+      { name: 'the combination model', expect: 'oba', code: `${COMBO}\nsummary(lm(SURV ~ oba, data = liczby))$r.squared` },
+      { name: 'the raw model', expect: 'raw', code: `${MODEL}\nsummary(model)$r.squared` },
+      { name: 'raw data, two conditions', expect: 'raw', code: 'summary(lm(SURV ~ DEV + STB, data = LR))$r.squared' },
+      { name: 'adjusted R²', expect: 'adj', code: `${COMBO}\nsummary(lm(SURV ~ DEV + STB, data = liczby))$adj.r.squared` },
+      { name: 'an extra column', expect: 'extra', code: `${COMBO}\nsummary(lm(SURV ~ DEV + STB + LIT, data = liczby))$r.squared` },
+      { name: 'rounded to one place', expect: 'round', code: `${COMBO}\nround(summary(lm(SURV ~ DEV + STB, data = liczby))$r.squared, 1)` },
+      { name: 'consistency, not R²', expect: 'consistency', code: 'mean(zb$SURV[zb$DEV])' },
+      { name: 'the whole summary', expect: 'extract', code: `${COMBO}\nsummary(lm(SURV ~ DEV + STB, data = liczby))` },
+      { name: 'a number typed in', expect: 'typed', code: '0.81' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed' && typedIn(code)) return 'typed';
       const x = number(value);
-      if (Math.abs(x - 0.5398) < 0.01) return 'adj';
+      if (/summary\(/.test(code) && !/r\.squared/.test(code)) return 'extract';
+      if (Math.abs(x - 1) < 0.001) return 'oba';
+      if (Math.abs(x - 0.8) < 0.001) return /r\.squared/.test(code) ? 'round' : /cor\(/.test(code) ? 'general' : 'consistency';
+      if (Math.abs(x - 0.675) < 0.01 || Math.abs(x - 0.608) < 0.005) return 'raw';
+      if (Math.abs(x - 0.780) < 0.01) return 'adj';
+      if (result?.reason === 'extra') return 'extra';
       return 'general';
     },
   },

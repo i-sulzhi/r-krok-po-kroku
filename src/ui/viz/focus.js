@@ -1436,6 +1436,8 @@ function verb(entry, ctx, fname, own) {
       if (!ev) break;
       return { pic: renderGroup(ev), caption: t('fx.group', { by: (ev.data.by || []).join(', '), n: ev.data.count }) };
     }
+    case 'ungroup':
+      return { pic: renderValue(v), caption: t('fx.ungroup') };
     case 'count': {
       const ev = find(EV.DPLYR_GROUP);
       if (!ev) break;

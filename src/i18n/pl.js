@@ -35,6 +35,7 @@ export const pl = {
   'err.cmpFrame': 'W RStudio to zadziała: R porówna każdą komórkę tabeli. Trenażer tego nie umie, więc najpierw zamień tabelę w jeden wektor: unlist(tabela) == 0',
   'err.coerceKind': 'Nie można przekształcić {kind} na typ {to}',
   'err.condEmpty': 'Warunek jest pusty: if potrzebuje wartości TRUE albo FALSE',
+  'err.andAndVector': '{op} bierze jedną wartość, a tu jest ich {n}. Dla całych kolumn użyj pojedynczego {one}.',
   'err.condLength': 'Warunek zawiera {n|wartość|wartości|wartości}, a potrzebna jest dokładnie jedna. Być może chodziło o any(), all() albo ifelse()',
   'err.condNA': 'Warunek wynosi NA. Nie wiadomo, czy jest prawdziwy, czy fałszywy',
   'err.condNotLogical': 'Warunek musi być wartością TRUE albo FALSE',

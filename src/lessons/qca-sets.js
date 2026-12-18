@@ -18,9 +18,25 @@
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
 
-export const QCA_SETUP = `# Lipset: 18 demokracji Europy między wojnami.
+/** The student's own code: the given starter and any `# comment` removed, so a check
+ *  that looks for a column name cannot be passed by the starter or by a comment. */
+export function ownCode(code, starter = '') {
+  return String(code).replace(starter.trim(), '').replace(/#[^\n]*/g, '');
+}
+
+/** True when the student's own code assigns a bare number, e.g. `x <- 8`: a typed answer in disguise. */
+/** Rows of a table answer (a data frame is a list of columns), NaN for anything else. */
+export function tableRows(v) {
+  return v && v.kind === 'list' && v.values?.length ? rLength(v.values[0]) : NaN;
+}
+
+export function hidesNumber(own) {
+  return /(<-|=)\s*-?[\d.]+\s*$/m.test(own);
+}
+
+export const QCA_SETUP = `# Berg-Schlosser i De Meur, warunki Lipseta: 18 krajów.
 # DEV dochód na osobę (USD), URB miasta (%),
-# LIT umiejący czytać (%), IND robotnicy (%),
+# LIT piśmienni (%), IND pracujący w przemyśle (%),
 # STB liczba rządów, SURV przetrwanie (+ tak, - nie)
 LR <- data.frame(
   kraj = c("AU", "BE", "CZ", "EE", "FI", "FR", "DE", "GR", "HU",
@@ -41,7 +57,7 @@ export const ZB = `zb <- mutate(LR, DEV = DEV > 550, URB = URB > 50,
              LIT = LIT > 75, IND = IND > 30,
              STB = STB < 10, SURV = SURV > 0)`;
 
-const SET = 'rozwiniete <- LR$DEV > 550';
+const SET = 'bogate <- LR$DEV > 550';
 const PLOT = `ggplot(LR, aes(x = DEV, y = SURV)) +
   geom_text(aes(label = kraj))`;
 const SOLUTION = 'sum(LR$LIT > 75)';
@@ -54,6 +70,8 @@ const number = (raw) => {
 /** Thirteen of the eighteen countries have more than 75% literate people. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
+  if (hidesNumber(ownCode(code))) return { ok: false, reason: 'typed' };
+  if (!/LIT\s*>=?\s*75\b|75\s*<=?\s*(\w+\$)?LIT/.test(ownCode(code))) return { ok: false, reason: 'wrong-value' };
   return number(value) === 13 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
@@ -68,45 +86,45 @@ export const qcaSets = {
 
   scenes: [
     {
-      say: '18 demokracji Europy z lat 1918–1939, wybranych do porównania. Jeden wiersz to jeden kraj.',
+      say: '18 krajów Europy, które po 1918 r. próbowały demokracji. Jeden wiersz to jeden kraj.',
       code: 'LR',
       pick: 'LR',
     },
     {
-      say: '`DEV` dochód (USD), `URB` miasta (%), `LIT` czytanie (%), `IND` robotnicy (%), `STB` rządy.',
+      say: '`DEV` dochód (USD), `URB` ludność miast (%), `LIT` piśmienni (%), `IND` przemysł (%), `STB` rządy.',
       code: 'names(LR)',
       pick: 'names(LR)',
     },
     {
-      say: '`SURV` to ocena ustroju od −10 do 10: plus to demokracja, minus jej upadek. Polska ma −6.',
+      say: '`SURV` to ocena ustroju (tu od −9 do 10): plus to demokracja, minus upadek. Polska ma −6.',
       code: 'LR$SURV',
       pick: 'LR$SURV',
     },
     {
-      say: 'Dane wyglądają ilościowo. Korelacja bogactwa z przetrwaniem to 0,74: związek jest silny.',
+      say: 'Korelacja bogactwa z przetrwaniem to 0,74. Wykres pokaże, czego korelacja nie mówi.',
       code: 'cor(LR$DEV, LR$SURV)',
       pick: 'cor(LR$DEV, LR$SURV)',
     },
     {
-      say: 'Ale wykres mówi więcej: lewa góra jest pusta. Żaden biedny kraj nie utrzymał demokracji.',
+      say: 'Lewa góra pusta: żaden kraj poniżej 550 USD nie utrzymał demokracji.',
       code: PLOT,
       pick: PLOT,
     },
     {
-      say: 'Austria i Niemcy: bogate, a upadły. Dla regresji to szum, dla QCA pytanie: co je różni?',
+      say: 'AU i DE: bogate, a demokracja upadła. Jakościowa analiza porównawcza (QCA) pyta: dlaczego?',
       code: 'filter(LR, DEV > 550, SURV < 0)',
       pick: 'filter(LR, DEV > 550, SURV < 0)',
     },
     {
-      say: 'QCA pyta nie „o ile”, tylko „czy kraj jest w **zbiorze** bogatych”. Próg 550 USD: 10 krajów.',
-      code: `${SET}\nLR$kraj[rozwiniete]`,
-      pick: 'LR$kraj[rozwiniete]',
+      say: 'Zbiór bogatych: `DEV > 550`. Próg leży w luce: IT ma 517, CZ już 586. Takich krajów jest 10.',
+      code: `${SET}\nLR$kraj[bogate]`,
+      pick: 'LR$kraj[bogate]',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Zrób inny zbiór albo przesuń próg i zobacz, kto wypada.',
-    code: `${SET}\nLR$kraj[rozwiniete]`,
+    say: 'Przesuń próg. AU to tu Austria, CZ Czechosłowacja, DE Niemcy, EE Estonia, IE Irlandia.',
+    code: `${SET}\nLR$kraj[bogate]`,
     chips: [
       'LR$kraj[LR$URB > 50]',
       'LR$kraj[LR$SURV > 0]',
@@ -126,25 +144,31 @@ export const qcaSets = {
     messages: {
       typed: 'Liczba ma wyjść z kodu. Policz ją z kolumny `LIT`.',
       outside: 'To kraje poza zbiorem. Pytanie jest o kraje, gdzie `LIT` jest większe niż 75.',
-      all: 'To liczba wszystkich krajów. Najpierw zrób warunek `LR$LIT > 75`, potem go policz.',
-      dev: 'To zbiór krajów rozwiniętych z `DEV`. Pytanie jest o kolumnę `LIT`.',
+      all: '`length()` liczy wszystkie 18 odpowiedzi, także FALSE. Same TRUE policzy `sum()`.',
+      names: 'To 13 nazw krajów, a pytanie jest o liczbę. Policz warunek: `sum(LR$LIT > 75)`.',
+      fraction: '`LIT` to procenty (0–100), nie ułamek: próg to 75.',
+      dev: 'To zbiór krajów bogatych z `DEV`. Pytanie jest o kolumnę `LIT`.',
       general: 'Jeszcze nie to. Zrób warunek na kolumnie `LIT` i policz go `sum()`.',
     },
-    success: 'Dobrze. Piśmiennych krajów jest 13, z Polską.',
-    note: 'Próg to decyzja badacza: przy 600 USD wypadają CZ i FI, choć demokracja tam przetrwała.',
+    success: 'Dobrze. Piśmiennych krajów jest 13, w tym Polska.',
+    note: 'Próg 75% też ustalili badacze. Przy 80% wypada Polska (76,9%), a tylko ona ma wynik między 75 a 80.',
 
     nearMisses: [
       { name: 'outside the set', expect: 'outside', code: 'sum(LR$LIT <= 75)' },
       { name: 'all countries', expect: 'all', code: 'length(LR$LIT > 75)' },
+      { name: 'a fraction, not a percent', expect: 'fraction', code: 'sum(LR$LIT > 0.75)' },
+      { name: 'names, not a number', expect: 'names', code: 'LR$kraj[LR$LIT > 75]' },
       { name: 'wrong column', expect: 'dev', code: 'sum(LR$DEV > 550)' },
       { name: 'a number typed in', expect: 'typed', code: '13' },
     ],
 
     diagnose({ value, code, result }) {
-      if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      if (result?.reason === 'typed') return 'typed';
+      if (value && value.type === 'character' && rLength(value) === 13) return 'names';
       const x = number(value);
       if (x === 5) return 'outside';
-      if (x === 18) return 'all';
+      if (x === 18 && /LIT\s*>\s*0?\.\d/.test(code)) return 'fraction';
+      if (x === 18 && /length\(/.test(code)) return 'all';
       if (x === 10) return 'dev';
       return 'general';
     },

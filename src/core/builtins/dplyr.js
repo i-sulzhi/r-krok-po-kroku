@@ -584,7 +584,10 @@ function verbSummarise({ args, env, node, interp }) {
   // summarise(hit = sum(hit), na_100 = 100 * hit / slowa) the second `hit` is the
   // group's sum, not the column (D153). `made[k]` holds group k's results so far.
   const made = groups.map(() => ({}));
-  for (const a of args.slice(1)) {
+  // `.groups` is summarise()'s own setting, not a column: "drop" ungroups, "keep" keeps all.
+  const groupsArg = args.slice(1).find((a) => a.name === '.groups');
+  const groupsMode = groupsArg ? String(interp.eval(groupsArg.value, env).values[0]) : 'drop_last';
+  for (const a of args.slice(1).filter((x) => x.name !== '.groups')) {
     // Unnamed, the column is named by its code, as dplyr does: summarise(mean(wiek)) -> `mean(wiek)`.
     const name = a.name || deparse(a.value);
     const results = groups.map((g, k) => {
@@ -624,7 +627,9 @@ function verbSummarise({ args, env, node, interp }) {
   // summarise() peels off the last grouping level and keeps the rest, as dplyr does:
   // after group_by(miasto, plec) the result is still grouped by miasto, so a
   // mutate(n / sum(n)) that follows gives shares within each city.
-  return by.length > 1 ? setAttr(out, 'groups', mkCharacter(by.slice(0, -1))) : out;
+  if (groupsMode === 'drop' || !by.length) return out;
+  const kept = groupsMode === 'keep' ? by : by.slice(0, -1);
+  return kept.length ? setAttr(out, 'groups', mkCharacter(kept)) : out;
 }
 
 function verbCount({ args, env, node, interp }) {

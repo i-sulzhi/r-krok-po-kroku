@@ -15,23 +15,38 @@
 
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
-import { QCA_SETUP, ZB } from './qca-sets.js';
+import { QCA_SETUP, ZB, ownCode, tableRows } from './qca-sets.js';
 import { TABELA } from './qca-truth.js';
 
 const SETUP = `${QCA_SETUP}\n${ZB}\n${TABELA}`;
 const PAIR = 'filter(zb, DEV, STB)';
 const POOR = 'biedne <- filter(zb, !DEV)';
 const SHAKY = 'chwiejne <- filter(zb, !STB)';
-const SOLUTION = 'sum(zb$DEV & !zb$STB)';
+const SOLUTION = `zb |>
+  group_by(DEV, IND, STB) |>
+  summarise(krajow = n(), przetrwalo = sum(SURV)) |>
+  filter(przetrwalo == krajow) |>
+  nrow()`;
 
 const number = (raw) => {
   const value = oneCell(raw);
   return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
 };
 
-/** Two fallen democracies were rich but unstable: Austria and Germany. */
+/** In the DEV, IND, STB table democracy survived everywhere in 2 rows, which differ only in IND (D205). */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
+  // "Someone survived" also gives 2 here; the question is "everyone survived".
+  // The preloaded table is on URB; the task asks for a new one on IND.
+  const own = ownCode(code);
+  // A new table: IND must be a grouping key, not just a variable name.
+  if (!/(group_by|count)\([^)]*IND/.test(own)) return { ok: false, reason: 'shortcut' };
+  // Every survival row must be complete: the survivors are compared with the row size.
+  const sizes = own.replace(/\b\w+\s*=\s*n\(\)/g, '');
+  // "Everyone survived": survivors equal the row size, or a share of 1. A share above 0 is "someone".
+  const complete = /[A-Za-z_]\w*\s*==\s*(\w+\$)?(krajow|n)\b|\b(krajow|n)\s*==\s*(\w+\$)?[A-Za-z_]\w*|(mean\(\s*SURV\s*\)|\/\s*(\w+\$)?(krajow|n)\b)[\s\S]*(==|>=)\s*1\b|all\(\s*SURV\s*\)/.test(sizes)
+    && !/(?<!\/\s*(\w+\$)?)\b(krajow|n)\s*==\s*\d/.test(sizes);
+  if (!complete) return { ok: false, reason: 'any' };
   return number(value) === 2 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
@@ -47,44 +62,44 @@ export const qcaReduce = {
   scenes: [
     {
       say: 'Tabela dała dwa przepisy z trzema częściami. Czy każda część jest potrzebna?',
-      code: `${ZB}\n${TABELA}\nfilter(tabela, przetrwalo > 0)`,
-      pick: 'filter(tabela, przetrwalo > 0)',
+      code: `${ZB}\n${TABELA}\nfilter(tabela, przetrwalo == krajow)`,
+      pick: 'filter(tabela, przetrwalo == krajow)',
     },
     {
-      say: 'Cecha, która nie zmienia wyniku, nic nie wyjaśnia. Te dwa wiersze różnią się tylko `URB`.',
-      code: `${TABELA}\nfilter(tabela, przetrwalo > 0)`,
-      pick: 'filter(tabela, przetrwalo > 0)',
-      tap: 'przetrwalo > 0',
+      say: 'Te dwa wiersze różnią się tylko `URB`, a wynik jest ten sam. Tu `URB` nic nie wyjaśnia.',
+      code: `${TABELA}\nfilter(tabela, przetrwalo == krajow)`,
+      pick: 'filter(tabela, przetrwalo == krajow)',
+      tap: 'przetrwalo == krajow',
     },
     {
-      say: 'Zasada QCA: dwa wiersze z tym samym wynikiem, różne w jednej cesze, łączymy. `URB` odpada.',
+      say: 'To **minimalizacja**: wiersze z tym samym wynikiem, różne w jednym warunku, łączymy bez niego.',
       code: PAIR,
       pick: PAIR,
     },
     {
-      say: 'Zostaje krótki przepis: bogate i stabilne. To **rozwiązanie**. Obejmuje te same 8 krajów.',
+      say: 'Zostaje **rozwiązanie** `DEV*STB → SURV`. W zapisie QCA `*` to „i”, `+` „albo”, `~` „nie”.',
       code: `${PAIR}$SURV`,
       pick: `${PAIR}$SURV`,
     },
     {
-      say: 'Puste wiersze (**reszta logiczna**) nie przeszkadzają: są biedne, a przepis mówi o bogatych.',
+      say: 'Puste wiersze to **reszty logiczne**: nie wiadomo, co w nich. Do `DEV*STB` nie były potrzebne.',
       code: 'filter(zb, !DEV, URB)',
       pick: 'filter(zb, !DEV, URB)',
     },
     {
-      say: 'A upadek? Pytamy osobno. Wśród krajów biednych demokracja upadła w każdym.',
+      say: 'Upadek badamy osobno, bez zakładania lustra (**asymetria**). Biedne upadły wszystkie.',
       code: `${POOR}\nmean(!biedne$SURV)`,
       pick: 'mean(!biedne$SURV)',
     },
     {
-      say: 'Wśród niestabilnych też w każdym. Dwie drogi do jednego końca; 5 krajów miało obie.',
-      code: `${SHAKY}\nmean(!chwiejne$SURV)`,
-      pick: 'mean(!chwiejne$SURV)',
+      say: 'Niestabilne też upadły: dwie drogi to **ekwifinalność**. Lustro `~DEV + ~STB` zakłada reszty.',
+      code: `${SHAKY}\nmean(!chwiejne$SURV)\nsum(!zb$DEV & !zb$STB)`,
+      pick: 'sum(!zb$DEV & !zb$STB)',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Spróbuj tej zasady na tabeli z `LIT` zamiast `URB`: tam para wypada w pustym wierszu.',
+    say: 'Z `LIT` zamiast `URB` nie ma pary do łączenia: bogatych bez `LIT` nie było (pusty wiersz).',
     code: PAIR,
     chips: [
       'zb |>\n  group_by(DEV, LIT, STB) |>\n  summarise(krajow = n(), przetrwalo = sum(SURV))',
@@ -94,37 +109,46 @@ export const qcaReduce = {
   },
 
   task: {
-    prompt: 'Ile krajów było bogatych, ale niestabilnych? Wszystkie upadły: to druga droga do upadku.',
+    prompt: 'Zbuduj tabelę prawdy z `DEV`, `IND` i `STB`. W ilu wierszach demokracja przetrwała we wszystkich krajach?',
     starter: '',
     check,
     solution: SOLUTION,
     hints: [
-      '„Niestabilny” to `!zb$STB`.',
-      'Połącz `zb$DEV & !zb$STB` i policz `sum()`. Wszystkie te kraje upadły.',
+      'Tak jak przy tabeli prawdy: `group_by(DEV, IND, STB)` i `summarise(krajow = n(), przetrwalo = sum(SURV))`.',
+      'Zostaw wiersze, gdzie `przetrwalo == krajow`, i policz je `nrow()`.',
     ],
     messages: {
-      typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `zb`.',
-      poorStable: 'To kraje biedne i stabilne. Pytanie jest o bogate (`DEV`) i niestabilne (`!STB`).',
-      both: 'To kraje biedne i niestabilne. Pytanie jest o bogate i niestabilne.',
-      fallen: 'To wszystkie upadłe demokracje. Zostaw tylko bogate i niestabilne.',
-      general: 'Jeszcze nie to. Połącz `zb$DEV & !zb$STB` i policz `sum()`.',
+      table: 'Masz właściwe wiersze, ale to tabela. Policz je: `nrow()`.',
+      typed: 'Liczba ma wyjść z kodu. Zbuduj tabelę i policz jej wiersze.',
+      shortcut: 'Ta liczba wyszła z gotowej tabeli z `URB`. Zbuduj nową, z `DEV`, `IND` i `STB`.',
+      any: 'Liczba się zgadza, ale to wiersze, gdzie ktoś przetrwał. Pytanie: wszyscy, czyli `przetrwalo == krajow`.',
+      rows: 'To wszystkie wiersze tabeli. Zostaw tylko te, gdzie przetrwała wszędzie.',
+      countries: 'To liczba krajów, a pytanie jest o wiersze, czyli kombinacje.',
+      general: 'Jeszcze nie to. Zbuduj tabelę z `DEV`, `IND`, `STB` i policz wiersze z `przetrwalo == krajow`.',
     },
-    success: 'Dobrze. To Austria i Niemcy: oba kraje upadły.',
-    note: 'Pakiet QCA robi to upraszczanie sam: `minimize()`. W laboratorium da ten sam przepis `DEV*STB`.',
+    success: 'Dobrze. Są 2, różne tylko w IND, więc zostaje DEV i STB.',
+    note: 'Bez reszt upadek to `~DEV*~URB + DEV*~STB`. Samo `~DEV` mówi też o biednych z miastami, a takich nie było.',
 
     nearMisses: [
-      { name: 'poor and stable', expect: 'poorStable', code: 'sum(!zb$DEV & zb$STB)' },
-      { name: 'poor and unstable', expect: 'both', code: 'sum(!zb$DEV & !zb$STB)' },
-      { name: 'all fallen', expect: 'fallen', code: 'sum(!zb$SURV)' },
+      { name: 'someone survived', expect: 'any', code: 'tabela2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nsum(tabela2$przetrwalo > 0)' },
+      { name: 'a share above zero', expect: 'any', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nsum(t2$przetrwalo / t2$krajow > 0)' },
+      { name: 'consistency column above zero', expect: 'any', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nt2 <- mutate(t2, spojnosc = przetrwalo / krajow)\nsum(t2$spojnosc > 0)' },
+      { name: 'mean above zero', expect: 'any', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), s = mean(SURV))\nsum(t2$s > 0)' },
+      { name: 'the right rows, not counted', expect: 'table', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nfilter(t2, przetrwalo == krajow)' },
+      { name: 'the preloaded URB table', expect: 'shortcut', code: 'sum(tabela$przetrwalo == tabela$krajow)' },
+      { name: 'all rows', expect: 'rows', code: 'nrow(count(zb, DEV, IND, STB))' },
+      { name: 'countries', expect: 'countries', code: 'sum(zb$SURV)' },
       { name: 'a number typed in', expect: 'typed', code: '2' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      if (tableRows(value) === 2) return 'table';
       const x = number(value);
-      if (x === 3) return 'poorStable';
-      if (x === 5) return 'both';
-      if (x === 10) return 'fallen';
+      if (x === 5) return 'rows';
+      if (x === 8) return 'countries';
+      if (result?.reason === 'shortcut') return 'shortcut';
+      if (result?.reason === 'any' && x === 2) return 'any';
       return 'general';
     },
   },

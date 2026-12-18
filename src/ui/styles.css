@@ -1200,7 +1200,7 @@ code { font-family: var(--mono); }
 }
 /* a long variant wraps inside its chip instead of widening a phone screen */
 .ls-chip { max-width: 100%; }
-.ls-chip code { font: 500 13px var(--mono); white-space: normal; overflow-wrap: anywhere; }
+.ls-chip code { font: 500 13px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ls-chip:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
 .ls-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .ls-nav-hint { font-size: 12px; color: var(--ink-faint); text-align: center; }

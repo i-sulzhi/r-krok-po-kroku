@@ -349,7 +349,8 @@ export class LessonView {
     mount(this.compareHost, renderCompare(this.goal, mine, {
       goalLabel: t('ls.goal'),
       mineLabel: t('ls.yours'),
-      ok: ok ? true : null,
+      // A rejected answer is not painted green just because its number equals the goal.
+      ok: ok && !(this.verdict && !this.verdict.ok) ? true : null,
     }));
   }
 
@@ -434,6 +435,7 @@ export class LessonView {
 
   renderVerdict() {
     if (!this.verdictHost) return;
+    this.renderCompare(this.live?.result);
     const v = this.verdict;
     const task = this.task;
     if (!v) { mount(this.verdictHost); return; }

@@ -5626,3 +5626,37 @@ with R) scored the lecture about 62. Confirmed in WSL R and in the engine, and f
 
 Left out: hiding the goal ("CEL") of a task, which is the same in all 80 exercises.
 
+
+## D205: lecture 10 after blind audit rounds 2-8
+
+Rounds of three blind auditors (a second-year student in the browser, a QCA methodologist
+with R and the QCA package, a teacher with a headless browser) were run until the scores
+stopped moving for structural reasons. Round 8: expert 86, student 80, teacher 78 (the
+teacher's main finding, the 79 check, is fixed after that round). No auditor found a
+number that disagrees with R in any round. Fixed, each confirmed in the engine or in R:
+
+- Engine: `summarise(.groups = ...)` is honoured; `lm()` reads a TRUE/FALSE outcome as
+  0/1, as R does; `&&`/`||` on whole columns get their own message instead of the `if()`
+  one; `ungroup()` has its own caption; the "Twój wynik" box is no longer green when the
+  answer was rejected; summary() captions say "wierszach", not only "obserwacjach".
+- Checks: every task now reads only the student's own code (`ownCode()`), so the starter
+  cannot satisfy a pattern. Typed or hidden numbers (`x <- 8`, `/ 11`) are rejected.
+  Answers that hit the goal by chance are rejected with their own message: survivors
+  over stable countries (77), "someone survived" in any form (79), the wrong column
+  (77), filtering on LIT itself (76), an extra column in the model (80). Correct
+  variants are accepted: `== FALSE`, `!przetrwalo`, the consistency column, the
+  complement in 78; `przetrwalo / krajow == 1` in 79; rounding in 77; `liczby$` in 80.
+  New near-miss messages: a table instead of a count, a percent instead of a share,
+  `min()`/`all()`, a fraction threshold, the STB sign, the threshold applied twice.
+- Texts: the 550 threshold and calibration are explained in the scenes; the 18
+  countries "tried democracy after 1918"; urbanisation, not "large towns"; necessity
+  consistency is named and its 0.9 benchmark explained; the 0.75-0.8 sufficiency
+  threshold no longer contradicts the contradiction in 78; Lipset and the reason for
+  adding STB are in 78; 79 says asymmetry honestly: the mirror `~DEV + ~STB` rests on
+  the logical remainders, without them the collapse is `~DEV*~URB + DEV*~STB`; 80
+  compares models on the same 0/1 outcome, scopes the result to these 18 cases and
+  thresholds, and a last scene bridges to `truthTable()` and `minimize()` in the lab.
+
+Left out: two deliberate dead-code cheats (an unused variable that only holds a word the
+check looks for); plot label overlap in 74, decimal points in engine captions and the
+375 px width of wide tables, which are engine-wide.

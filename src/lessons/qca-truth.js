@@ -14,12 +14,14 @@
 
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
-import { QCA_SETUP, ZB } from './qca-sets.js';
+import { QCA_SETUP, ZB, ownCode, tableRows } from './qca-sets.js';
 
 const SETUP = `${QCA_SETUP}\n${ZB}`;
 export const TABELA = `tabela <- zb |>
   group_by(DEV, URB, STB) |>
-  summarise(krajow = n(), przetrwalo = sum(SURV))`;
+  summarise(krajow = n(),
+            przetrwalo = sum(SURV)) |>
+  ungroup()`;
 const SOLUTION = `${TABELA}\nsum(tabela$przetrwalo == 0)`;
 
 const number = (raw) => {
@@ -30,6 +32,9 @@ const number = (raw) => {
 /** In four of the six combinations every democracy fell. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
+  // Count rows where nobody survived; max() or min() of a column only lands on 4.
+  const own = ownCode(code, TABELA);
+  if (/\b(max|min)\(/.test(own) || !/przetrwalo\s*(==\s*(0L?|FALSE)|<\s*1)\b|!\s*(\w+\$)?przetrwalo|spojnosc\s*==\s*0|przetrwalo\s*\/\s*(\w+\$)?krajow\s*==\s*0|nrow\(\s*tabela\s*\)\s*-\s*sum\([^)]*przetrwalo\s*>\s*0/.test(own)) return { ok: false, reason: 'wrong-value' };
   return number(value) === 4 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
@@ -44,45 +49,45 @@ export const qcaTruth = {
 
   scenes: [
     {
-      say: 'Szukaliśmy przepisu po kawałku. **Tabela prawdy** pokazuje naraz wszystkie kombinacje cech.',
+      say: 'Przepis znaleźliśmy po kawałku. **Tabela prawdy** pokazuje naraz każdą kombinację cech.',
       code: `${ZB}\ncount(zb, DEV, URB, STB)`,
       pick: 'count(zb, DEV, URB, STB)',
     },
     {
-      say: 'Trzy warunki z teorii: bogactwo, miasta i stabilność. Wybór warunków to decyzja badacza.',
-      code: `${TABELA}\ntabela`,
-      pick: 'tabela',
-    },
-    {
-      say: 'Wiersz to kombinacja cech, nie kraj. `przetrwalo` mówi, w ilu krajach z wiersza przetrwała.',
+      say: 'Lipset: demokracji sprzyjają bogactwo i miasta. Dokładamy `STB`, bo wyjaśnił AU i DE.',
       code: `${TABELA}\ntabela`,
       pick: 'tabela',
       tap: 'sum(SURV)',
     },
     {
-      say: 'Polska jest w jednym wierszu z Grecją, Węgrami, Portugalią i Hiszpanią. Wszędzie upadła.',
+      say: 'Wiersz to kombinacja: Polska dzieli go z Grecją, Węgrami, Portugalią i Hiszpanią.',
       code: 'filter(zb, !DEV, !URB, !STB)',
       pick: 'filter(zb, !DEV, !URB, !STB)',
     },
     {
-      say: 'Trzy pytania tak/nie dają 2 × 2 × 2 = 8 kombinacji. W tabeli jest tylko 6.',
+      say: 'Sam `DEV` dałby wiersz **sprzeczny**: z 10 bogatych 8 przetrwało, 2 nie. `STB` go rozbija.',
+      code: 'count(zb, DEV, SURV)',
+      pick: 'count(zb, DEV, SURV)',
+    },
+    {
+      say: 'Trzy warunki dają 2 × 2 × 2 = 8 kombinacji. Kraje są tylko w 6 z nich.',
       code: `${TABELA}\nnrow(tabela)`,
       pick: 'nrow(tabela)',
     },
     {
-      say: 'Brakuje krajów biednych z dużymi miastami: takich nie było. To **puste wiersze**.',
+      say: 'Brakuje krajów biednych i zurbanizowanych: takich nie było. To **puste wiersze**.',
       code: 'filter(zb, !DEV, URB)',
       pick: 'filter(zb, !DEV, URB)',
     },
     {
-      say: 'Demokracja przetrwała w dwóch wierszach. Każdy to gotowy przepis wystarczający, ale długi.',
-      code: `${TABELA}\nfilter(tabela, przetrwalo > 0)`,
-      pick: 'filter(tabela, przetrwalo > 0)',
+      say: 'Spójność wiersza to `przetrwalo / krajow`. Wiersze z 1 dostają wynik: to dwa przepisy.',
+      code: `${TABELA}\nmutate(tabela, spojnosc = przetrwalo / krajow)`,
+      pick: 'mutate(tabela, spojnosc = przetrwalo / krajow)',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Tabela z `DEV` i `LIT` ma wiersz 8 z 10: część przetrwała, część nie. To **sprzeczność**.',
+    say: 'Twoja kolej. Zbuduj tabelę z innych warunków i poszukaj sprzeczności.',
     code: `${TABELA}\ntabela`,
     chips: [
       'zb |>\n  group_by(DEV, LIT) |>\n  summarise(krajow = n(), przetrwalo = sum(SURV))',
@@ -91,7 +96,7 @@ export const qcaTruth = {
   },
 
   task: {
-    prompt: 'W ilu wierszach tabeli prawdy demokracja upadła we wszystkich krajach (nikt nie przetrwał)?',
+    prompt: 'W ilu wierszach tabeli prawdy demokracja upadła we wszystkich krajach wiersza?',
     starter: `${TABELA}\n`,
     check,
     solution: SOLUTION,
@@ -100,6 +105,8 @@ export const qcaTruth = {
       'Wiersze z TRUE policzy `sum()`.',
     ],
     messages: {
+      partial: '4 się zgadza, ale ten warunek liczy też wiersze, gdzie przetrwała część krajów. Weź `przetrwalo == 0`.',
+      table: 'Masz właściwe wiersze, ale to tabela. Policz je: `nrow()`.',
       typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `tabela`.',
       rows: 'To wszystkie wiersze tabeli. Zostaw te, gdzie `przetrwalo == 0`.',
       survived: 'To wiersze, gdzie demokracja przetrwała. Pytanie jest o te, gdzie upadła wszędzie.',
@@ -107,18 +114,24 @@ export const qcaTruth = {
       general: 'Jeszcze nie to. Policz wiersze tabeli z `przetrwalo == 0`.',
     },
     success: 'Dobrze. W 4 z 6 kombinacji upadła wszędzie.',
-    note: 'Z pięcioma warunkami byłyby 32 kombinacje na 18 krajów. Pustych wierszy byłoby więcej niż pełnych.',
+    note: 'Z pięcioma warunkami byłyby 32 kombinacje, a kraje są w 9. To **ograniczona różnorodność**, więc bierzemy trzy.',
 
     nearMisses: [
+      { name: 'less than all', expect: 'partial', code: `${TABELA}\nsum(tabela$przetrwalo < tabela$krajow)` },
+      { name: 'the right rows, not counted', expect: 'table', code: `${TABELA}\nfilter(tabela, przetrwalo == 0)` },
       { name: 'all rows', expect: 'rows', code: `${TABELA}\nnrow(tabela)` },
       { name: 'survival rows', expect: 'survived', code: `${TABELA}\nsum(tabela$przetrwalo > 0)` },
+      { name: 'rows with more than one country', expect: 'general', code: `${TABELA}\nsum(tabela$krajow > 1)` },
+      { name: 'below four survivors', expect: 'general', code: `${TABELA}\nsum(tabela$przetrwalo < 4)` },
       { name: 'countries, not rows', expect: 'countries', code: 'sum(!zb$SURV)' },
       { name: 'a number typed in', expect: 'typed', code: '4' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      if (tableRows(value) === 4) return 'table';
       const x = number(value);
+      if (x === 4 && /przetrwalo[^\n]*(<|!=)[^\n]*krajow/.test(code)) return 'partial';
       if (x === 6) return 'rows';
       if (x === 2) return 'survived';
       if (x === 10) return 'countries';

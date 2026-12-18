@@ -159,10 +159,16 @@ export class Interpreter {
     // `&&` and `||` short-circuit: the right side may never run, which matters when
     // it would have failed. Students meet this as "why didn't my error happen?".
     if (op === '&&' || op === '||') {
-      const left = asCondition(this.eval(node.left, env), { node: node.left });
+      // A vector here is nearly always `&` or `|` meant for whole columns.
+      const cond = (side) => {
+        const v = this.eval(side, env);
+        if (isAtomic(v) && rLength(v) > 1) throw new RError('err.andAndVector', side, { op, n: rLength(v), one: op[0] });
+        return asCondition(v, { node: side });
+      };
+      const left = cond(node.left);
       if (op === '&&' && !left) { this.trace?.emit(EV.ELEMENTWISE, { op, shortCircuit: true, a: false, result: false, node }); return mkLogical([false]); }
       if (op === '||' && left)  { this.trace?.emit(EV.ELEMENTWISE, { op, shortCircuit: true, a: true, result: true, node }); return mkLogical([true]); }
-      const right = asCondition(this.eval(node.right, env), { node: node.right });
+      const right = cond(node.right);
       return mkLogical([right]);
     }
     if (op === ':') return this.evalColon(node, env);
