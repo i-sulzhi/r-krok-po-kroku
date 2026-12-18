@@ -23,7 +23,8 @@
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
 
-const SETUP = `# Wyniki modelu z laboratorium, policzone w RStudio:
+const SETUP = `# Modele podobne do laboratorium (bez progu połowy
+# mów i bez par), policzone w RStudio:
 # 133 mowy, LDA dla k = 3, 4, 6 i ziaren 2026 i 7.
 # n: ile mów danej debaty ma ten temat na górze
 wyniki <- data.frame(
@@ -109,7 +110,9 @@ const number = (raw) => {
 /** Topics of k = 6, seed 2026, with at least 5 KRS speeches: 3. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
-  return number(value) === 3 ? { ok: true } : { ok: false, reason: 'wrong-value' };
+  if (number(value) !== 3) return { ok: false, reason: 'wrong-value' };
+  // Seed 7 at k = 6 also gives 3 topics (17, 18, 22): the code must pick seed 2026.
+  return /2026|!=\s*7\b/.test(code) ? { ok: true } : { ok: false, reason: 'seed' };
 }
 check.compare = {};
 
@@ -177,6 +180,7 @@ export const topicChoices = {
       typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `wyniki`.',
       noFilter: 'To wszystkie tematy z mowami o KRS, także ten z czterema. Zostaw te z co najmniej 5.',
       bothSeeds: 'To dwa modele naraz. Weź tylko ziarno 2026.',
+      seed: 'Przy ziarnie 7 też wychodzi 3, ale pytanie jest o ziarno 2026. Dodaj ten warunek do kodu.',
       wrongK: 'To model z innym k. Pytanie jest o k = 6, ziarno 2026.',
       general: 'Jeszcze nie to. Zapisz wiersze KRS modelu k = 6, ziarno 2026, jako `krs` i policz `sum(krs$n >= 5)`.',
     },
@@ -187,11 +191,13 @@ export const topicChoices = {
       { name: 'no threshold', expect: 'noFilter', code: `${KRS}\nnrow(krs)` },
       { name: 'both seeds', expect: 'bothSeeds', code: 'krs <- wyniki[wyniki$debata == "KRS" & wyniki$k == 6, ]\nsum(krs$n >= 5)' },
       { name: 'k = 4', expect: 'wrongK', code: 'krs <- wyniki[wyniki$debata == "KRS" & wyniki$k == 4 & wyniki$ziarno == 2026, ]\nsum(krs$n >= 5)' },
+      { name: 'seed 7', expect: 'seed', code: 'krs <- wyniki[wyniki$debata == "KRS" & wyniki$k == 6 & wyniki$ziarno == 7, ]\nsum(krs$n >= 5)' },
       { name: 'a number typed in', expect: 'typed', code: '3' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed') return 'typed';
+      if (result?.reason === 'seed') return 'seed';
       const x = number(value);
       if (x === 4) return 'noFilter';
       if (x === 6) return 'bothSeeds';

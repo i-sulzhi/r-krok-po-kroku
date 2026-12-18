@@ -90,7 +90,10 @@ function words(value) {
 function check({ value, code }) {
   if (typedIn(code) || !/\b(?!c\s*\()[A-Za-z_.][\w.]*\s*\(/.test(code)) return { ok: false, reason: 'typed' };
   const w = words(value);
-  return w && w.length === 1 && w[0] === 'polski' ? { ok: true } : { ok: false, reason: 'wrong-value' };
+  if (!(w && w.length === 1 && w[0] === 'polski')) return { ok: false, reason: 'wrong-value' };
+  // "polski" also tops a plain count of occurrences (it ties with "sędzia" at 3):
+  // the code has to count sentences, not occurrences.
+  return /\b(n_)?distinct\s*\(|\bunique\s*\(/.test(code) ? { ok: true } : { ok: false, reason: 'occurrences' };
 }
 check.compare = {};
 
@@ -104,7 +107,7 @@ export const topicStop = {
 
   scenes: [
     {
-      say: 'Po liście stopwords-iso w większości mów zostaje grzeczność sali: „panie”, „marszałku”.',
+      say: 'Stop lista: słowa usuwane przed modelem. Po stopwords-iso zostaje „panie”, „marszałku”.',
       code: 'po_iso',
       pick: 'po_iso',
     },
@@ -166,6 +169,7 @@ zdania[!zdania$lemat %in% lista, ]`,
       typed: 'Słowa mają wyjść z kodu. Policz zdania przez `count()`.',
       noDistinct: '„sędzia” ma 3 wystąpienia, ale w 2 zdaniach. Przed `count()` dodaj `distinct()`.',
       lowThreshold: 'To słowa z co najmniej 2 zdań. Połowa z 6 zdań to 3: `filter(n >= 3)`.',
+      occurrences: 'Ten kod liczy wystąpienia, nie zdania: „polski” wyszło przypadkiem. Dodaj `distinct()` przed `count()`.',
       noZdanie: '`distinct()` potrzebuje też kolumny `zdanie`. Bez niej każde słowo zostaje tylko raz.',
       strict: 'Nic nie zostało. „Co najmniej 3” to `n >= 3`, a nie `n > 3`.',
       general: 'Jeszcze nie to. Zrób `distinct()` par zdanie–słowo, potem `count(lemat)` i `filter()`.',
@@ -178,12 +182,14 @@ zdania[!zdania$lemat %in% lista, ]`,
       { name: 'strict threshold', expect: 'strict', code: 'distinct(zdania, zdanie, lemat) |> count(lemat) |> filter(n > 3)' },
       { name: 'distinct without the sentence', expect: 'noZdanie', code: 'distinct(zdania, lemat) |> count(lemat) |> filter(n >= 3)' },
       { name: 'threshold of 2', expect: 'lowThreshold', code: 'distinct(zdania, zdanie, lemat) |> count(lemat) |> filter(n >= 2)' },
+      { name: 'occurrences, first row', expect: 'occurrences', code: 'count(zdania, lemat, sort = TRUE) |> head(1)' },
       { name: 'a word typed in', expect: 'typed', code: '"polski"' },
       { name: 'a word typed in a vector', expect: 'typed', code: 'c("polski")' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed') return 'typed';
+      if (result?.reason === 'occurrences') return 'occurrences';
       const w = words(value);
       if (w && w.includes('górnictwo') && /distinct\s*\(/.test(code)) return 'lowThreshold';
       if (w && w.includes('sędzia') && w.includes('polski') && !/distinct\s*\(/.test(code)) return 'noDistinct';

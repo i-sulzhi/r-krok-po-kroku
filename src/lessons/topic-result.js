@@ -21,7 +21,8 @@
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
 
-const SETUP = `# Wynik modelu z laboratorium, policzony w RStudio:
+const SETUP = `# Model podobny do laboratorium (bez progu połowy
+# mów i bez par), policzony w RStudio:
 # 133 mowy, rzeczowniki, przymiotniki i nazwy
 # własne po stop liście, LDA, k = 4, ziarno 2026.
 # beta: 12 słów z największą beta w każdym temacie
@@ -131,7 +132,7 @@ export const topicResult = {
       pick: 'top8',
     },
     {
-      say: 'Temat 3 to górnictwo i rząd, ale „węgiel” jest dopiero dziewiąty. Wyżej stoi „polski”.',
+      say: 'W temacie 3 są „rząd”, „spółka”, „górnictwo”, ale „węgiel” jest dopiero dziewiąty.',
       code: 'tematy[tematy$temat == 3, ]',
       pick: 'tematy[tematy$temat == 3, ]',
     },
@@ -146,12 +147,12 @@ export const topicResult = {
       pick: 'mowa42',
     },
     {
-      say: '`mowy`: temat na górze i jego gamma. W 88 ze 133 mów gamma < 0,5: w dużej części przez alfa.',
+      say: '`mowy`: główny temat i gamma. W 88 ze 133 mów gamma < 0,5. Przy alfa 0,1 takich mów są 4.',
       code: 'sum(mowy$gamma < 0.5)',
       pick: 'sum(mowy$gamma < 0.5)',
     },
     {
-      say: 'Alfa 12,5 na każdy z 4 tematów to razem 50 udawanych słów. Mediana 77 słów: gamma < 0,71.',
+      say: 'Alfa 12,5 × 4 tematy to 50 udawanych słów. Mowa o medianie, 77 słów, ma gamma < 0,71.',
       code: '(77 + 12.5) / (77 + 50)',
       pick: '(77 + 12.5) / (77 + 50)',
     },

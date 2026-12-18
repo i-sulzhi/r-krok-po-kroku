@@ -5687,3 +5687,36 @@ found real check bugs. Fixed:
 
 Not changed: a student who deletes the starter line gets "Nie znaleziono obiektu"; the
 hint does not say how to restore it (engine-wide).
+
+## D207: Lecture 9 after audit round 4 (Haiku and Sonnet students, Opus expert)
+
+Scores: Haiku student 51, Sonnet student 63, expert 87. The expert recomputed every
+figure of 66-73 (base R and the day's models in WSL R) and found no wrong number; the
+students showed where terms arrive without explanation. Fixed:
+
+- Checks. 73: seed 7 at k = 6 also gives 3 topics (17, 18, 22), so the answer now needs
+  seed 2026 in the code ("seed" message). 68: `count(zdania, lemat, sort = TRUE) |>
+  head(1)` returned "polski" by a tie with "sędzia"; the answer now needs `distinct()`,
+  `n_distinct()` or `unique()` ("occurrences" message). Both added as near misses.
+- 72 and 73 setups no longer say "model z laboratorium": the stored models had no half
+  threshold and no glued pairs, so a student's lab table differs from them.
+- 72: scene 2 lists what topic 3 holds instead of calling it "górnictwo i rząd"; scene 5
+  gives the evidence for alpha: the same model with alpha = 0.1 has 4 speeches with
+  gamma < 0.5 instead of 88 (WSL R, topicmodels 0.2.17, recomputed); scene 6 says the
+  0.71 ceiling is for the median speech of 77 words.
+- 71: the code comment names the word factor as beta of exercise 72; the general message
+  says to take out row 2 (`zdania[-2, ]`); the note no longer says "tysiąc razy" builds
+  the result: topicmodels runs burnin + iter sweeps and returns the last state.
+- 70: O/E success and note say that O/E grows for rare words and that 1076 is the
+  ceiling here ("kamienny" only follows "węgiel"), hence O ≥ 8 in the lab; a comment says
+  what E is.
+- 66: scene 5 names the +1 as alpha; the note says six sentences are one lucky run.
+- 68: scene 1 says what a stop list is.
+- Lab 4: the stop-list hint explains 7 new frequent lemmas against 6 in exercise 68
+  ("dziękować" is a lab phrase, "mieć" and "rok" fell with stopwords-iso there); the LDA
+  paragraph says the result is the state after the last sweep, not an average.
+
+Not changed: the goal box that shows the expected value (engine-wide design); a scene
+that joins top-gamma speeches to their text for reading (lab question 8 needs it, a
+candidate for exercise 72); matching topics across seeds by top words; held-out
+perplexity and coherence in 73.

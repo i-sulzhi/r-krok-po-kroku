@@ -71,6 +71,7 @@ const PAIRS = `pary |>
   mutate(para = paste(lemat, nastepne)) |>
   count(para, sort = TRUE)`;
 const RATIO = `N <- 40899
+# E: ile razy para padłaby, gdyby słowa stały losowo
 E <- dzien$n1 * dzien$n2 / N
 round(dzien$O / E, 1)`;
 const STOP = `# Cały dzień: pary zrobione po usunięciu stop słów
@@ -180,8 +181,8 @@ export const topicNgrams = {
       column: 'Wynik jest w kolumnie tabeli. Weź samą liczbę: `wegiel$O / E` albo `$` na kolumnie.',
       general: 'Jeszcze nie to. O/E to O podzielone przez E, a E = n1 · n2 / N.',
     },
-    success: 'Dobrze. O/E to 1076: „węgiel kamienny” to fraza.',
-    note: 'W laboratorium sklejasz przed stop listą pary z wysokim O/E i O ≥ 8, ale tylko gdy żadne słowo nie jest stop słowem.',
+    success: 'Dobrze. O/E = 1076: „kamienny” pada tylko po „węgiel”.',
+    note: 'O/E rośnie dla rzadkich słów, a 1076 to tu najwyższe możliwe. Dlatego w laboratorium sklejasz tylko pary z O ≥ 8.',
 
     nearMisses: [
       { name: 'E only', expect: 'expected', code: 'wegiel$n1 * wegiel$n2 / N' },

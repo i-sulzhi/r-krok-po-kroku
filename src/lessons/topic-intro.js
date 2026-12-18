@@ -86,7 +86,7 @@ export const topicIntro = {
       picture: { ...PICTURE, step: 'topics' },
     },
     {
-      say: 'Zdanie to **mieszanka**: 2 z 5 słów zdania 1 to temat 1. Każdy temat +1: (2+1)/(5+2) = 43%.',
+      say: 'Zdanie to **mieszanka**: 2 z 5 słów zdania 1 to temat 1. Alfa daje +1: (2+1)/(5+2) = 43%.',
       picture: { ...PICTURE, step: 'mix' },
     },
     {
@@ -138,7 +138,7 @@ export const topicIntro = {
       general: 'Jeszcze nie to. Policz wiersze, w których `temat` jest równy 1.',
     },
     success: 'Dobrze. Do tematu 1 trafiło 14 słów z 24.',
-    note: 'Model rozdaje słowa tematom, ale nie wie, o czym są tematy. Czyta je badacz.',
+    note: 'Na sześciu zdaniach to jeden udany przebieg: przy innym ziarnie tematy wyjdą inne. Czyta je badacz.',
 
     nearMisses: [
       { name: 'topic 2', expect: 'other', code: 'sum(zdania$temat == 2)' },

@@ -190,7 +190,9 @@ stop_lista &lt;- c(stop_pl, zwroty, czeste$lemat)</code></pre>
     <p class="hint">Pomoże: ćwiczenie <a href="../#68">68</a>. <code>distinct()</code> zostawia każdy lemat raz
       w każdej wypowiedzi, więc <code>count()</code> liczy wypowiedzi, a nie wystąpienia.
       Większość częstych lematów i tak jest na liście stopwords-iso. Nowe pokaże
-      <code>setdiff(czeste$lemat, c(stop_pl, zwroty))</code>. „izbo” jest w zwrotach, bo
+      <code>setdiff(czeste$lemat, c(stop_pl, zwroty))</code>: siedem lematów. W ćwiczeniu 68
+      było ich sześć, bo tam „dziękować” nie był jeszcze zwrotem, a „mieć” i „rok” wypadły
+      razem ze stopwords-iso. „izbo” jest w zwrotach, bo
       udpipe daje „Wysoka Izbo” lemat „izbo”, a nie „izba”. Próg „ponad połowa” to Twoja
       decyzja badawcza, więc opisz go w części <b>Metoda</b>.</p>
   </div>
@@ -296,7 +298,8 @@ zera &lt;- 1 - length(dtm$v) / (nrow(dtm) * ncol(dtm))</code></pre>
       razy przydziela każde słowo od nowa, patrząc na pozostałe (ćwiczenie
       <a href="../#71">71</a> pokazuje jeden taki krok). <code>burnin = 200</code> to pierwsze
       przebiegi, które się odrzuca, bo wynik jeszcze się stabilizuje, a
-      <code>iter = 1000</code> to przebiegi, z których powstaje wynik. Alpha mówi, ile
+      <code>iter = 1000</code> to dalsze przebiegi. Wynik to stan po ostatnim z nich, a nie
+      średnia ze wszystkich. Alpha mówi, ile
       tematów zwykle ma jedna wypowiedź: duża alpha daje wypowiedzi mieszane.</p>
   </div>
 

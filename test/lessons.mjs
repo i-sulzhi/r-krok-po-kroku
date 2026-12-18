@@ -275,7 +275,7 @@ const FACTS = {
     ['„to być” 4,2', 'round(dzien$O[1] / (dzien$n1[1] * dzien$n2[1] / N), 1)', 4.2],
     ['„krajowy rada” 260', 'round(dzien$O[3] / (dzien$n1[3] * dzien$n2[3] / N))', 260],
     ['w 41%', 'round(100 * 8603 / 20802)', 41],
-    ['O/E to 1076', 'floor(wegiel$O / (wegiel$n1 * wegiel$n2 / N))', 1076]],
+    ['O/E = 1076', 'floor(wegiel$O / (wegiel$n1 * wegiel$n2 / N))', 1076]],
   'topic-gibbs': [['temat 1 ma 0 słów', 'sum(zdania$zdanie == 3 & zdania$temat == 1 & zdania$lemat != "rada")', 0],
     ['temat 2 dwa', 'sum(zdania$zdanie == 3 & zdania$temat == 2)', 2],
     ['tematy mają po 2 słowa', 'sum(zdania$zdanie == 1 & zdania$temat == 1)', 2],

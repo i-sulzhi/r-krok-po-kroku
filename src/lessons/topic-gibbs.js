@@ -53,7 +53,8 @@ const params = (alfa) => `alfa <- ${alfa}
 delta <- 0.1
 V <- length(unique(zdania$lemat))`;
 const P = `# słowa tematu w zdaniu × udział słowa w temacie
-# (alfa i delta to dodane, udawane słowa)
+# (ten udział to beta z następnego ćwiczenia;
+# alfa i delta to dodane, udawane słowa)
 waga <- (w_zdaniu + alfa) * (slowo + delta) /
   (w_temacie + V * delta)
 p <- waga / sum(waga)`;
@@ -174,10 +175,10 @@ export const topicGibbs = {
       stillJudge: 'To wynik sceny dla „sędzia”. Wyjmij wiersz 2 i policz dla „mandat”.',
       row1: 'Wyjęty jest wiersz 1, „sędzia”. „mandat” to wiersz 2: `reszta <- zdania[-2, ]`.',
       stillRada: 'To wciąż wynik dla „rada”. Wyjmij wiersz 2 i policz dla „mandat” w zdaniu 1.',
-      general: 'Jeszcze nie to. Policz `w_zdaniu`, `slowo` i `w_temacie` dla „mandat”, jak w scenach.',
+      general: 'Jeszcze nie to. Wyjmij wiersz 2, czyli „mandat”: `zdania[-2, ]`. Potem weź zdanie 1 i policz trzy części.',
     },
     success: 'Dobrze. p[1] = 0,29: „mandat” raczej przejdzie do tematu 2.',
-    note: 'Model robi taki krok dla każdego słowa tysiąc razy. Kolumna `temat` to stan po ostatnim kroku.',
+    note: 'Model robi ten krok dla każdego słowa po kolei, ponad tysiąc razy. Kolumna `temat` to stan po ostatnim.',
 
     nearMisses: [
       { name: 'alpha left out', expect: 'noAlpha', code: SOLUTION.replace('(w_zdaniu + alfa)', 'w_zdaniu') },
