@@ -18,6 +18,8 @@ for (nr in 0:138) {
   roboczy <- paste0(plik, ".tmp")
   download.file(paste0(adres, nr), roboczy, mode = "wb", quiet = TRUE)
   file.rename(roboczy, plik)
+  # Progress every 20 pages: the download takes a few minutes.
+  if (nr %% 20 == 0) cat("Pobrano stronę", nr, "z 138\n")
   Sys.sleep(1)
 }
 

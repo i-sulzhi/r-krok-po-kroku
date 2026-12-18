@@ -468,6 +468,7 @@ of exercise 21 in D70 by D74).
 | D205 | Lecture 10 after blind audit rounds 2-8: checks read the student's own code, chance answers rejected, honest asymmetry, engine fixes (lm logical y, &&, ungroup, summarise .groups) | 7311945 (2026-12-18) |
 | D206 | Lecture 10 after audit round 9 (Haiku and Sonnet students): check bugs in 74-79, clearer terms, no outcome-driven STB | 3d9cc84 (2026-12-18) |
 | D207 | Lecture 9 after audit round 4 (Haiku and Sonnet students, Opus expert): check bugs in 68 and 73, "lab model" labels, alpha evidence, O/E ceiling, lab 4 notes | 253de0f (2026-12-18) |
+| D208 | Lab 4 after a Haiku student run: O/E column named, progress line in the data script | (pending) |
 
 ## 5. State on 2026-10-26
 

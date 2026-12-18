@@ -105,7 +105,7 @@
     <li>Ustaw folder roboczy: <i>Session → Set Working Directory → To Source File Location</i>.</li>
     <li>Pobierz dane, raz, w konsoli: <code>source("pobierz_mowy.R")</code>. Skrypt pobiera
       139 stron stenogramu z 20 grudnia 2023 roku z API Sejmu, czekając sekundę między
-      stronami, i trwa około 4 minut. Na końcu napisze <i>wypowiedzi w sejm_mowy.csv: 133</i>,
+      stronami, i trwa około 4 minut. Co 20 stron pisze, ile już pobrał. Na końcu napisze <i>wypowiedzi w sejm_mowy.csv: 133</i>,
       a obok pliku <code>.Rmd</code> pojawią się folder <code>sejm</code> i plik
       <code>sejm_mowy.csv</code>. Gdy się przerwie, uruchom go ponownie: pobierze tylko to,
       czego jeszcze nie ma.</li>
@@ -199,7 +199,7 @@ stop_lista &lt;- c(stop_pl, zwroty, czeste$lemat)</code></pre>
 
   <div class="q">
     <h3>3. Pary słów</h3>
-    <p>W chunku <code>pary</code> policz pary sąsiednich lematów w zdaniu i ich O/E. Frazy
+    <p>W chunku <code>pary</code> policz pary sąsiednich lematów w zdaniu i ich O/E (w kodzie kolumna <code>OE</code>). Frazy
       to pary, które padają co najmniej 8 razy, mają O/E co najmniej 20 i składają się z dwóch
       słów spoza stop listy. Ile jest fraz (powinno wyjść 67)? Które trzy są najczęstsze? Znajdź w tabeli
       <code>pary</code> parę „pani marszałek”: jakie ma O i O/E i dlaczego nie ma jej

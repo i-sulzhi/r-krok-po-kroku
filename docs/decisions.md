@@ -5720,3 +5720,20 @@ Not changed: the goal box that shows the expected value (engine-wide design); a 
 that joins top-gamma speeches to their text for reading (lab question 8 needs it, a
 candidate for exercise 72); matching topics across seeds by top words; held-out
 perplexity and coherence in 73.
+
+## D208: Lab 4 after a Haiku student run
+
+A Haiku agent did lab 4 from the published page in WSL R: data script, all nine
+questions, Knit. Every number matched the local key (133 speeches, 40899 words, 67
+phrases, 133 × 3140 table, the debate × topic table, 100 mixed speeches, seed 7 and
+k = 3 / 6). Fixed:
+
+- Question 3 says the O/E column is called `OE` in the code.
+- `pobierz_mowy.R` prints progress every 20 pages, and the page says so: the student
+  saw nothing for three minutes. Run fresh in WSL: same `sejm_mowy.csv` (133 speeches).
+
+Rejected after checking: the club of a speaker is to be checked on the Sejm site, as the
+page says; reshape2 and stopwords are in the page's `install.packages()` line; the
+agent's missing packages came from its own empty library path; the `#66`–`#73` links work
+once a person is chosen (D193); expected values for questions 6, 8 and 9 stay in the
+local key only.
