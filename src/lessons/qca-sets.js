@@ -71,6 +71,7 @@ const number = (raw) => {
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
   if (hidesNumber(ownCode(code))) return { ok: false, reason: 'typed' };
+  if (/\|/.test(ownCode(code))) return { ok: false, reason: 'wrong-value' };
   if (!/LIT\s*>=?\s*75\b|75\s*<=?\s*(\w+\$)?LIT/.test(ownCode(code))) return { ok: false, reason: 'wrong-value' };
   return number(value) === 13 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
@@ -106,7 +107,7 @@ export const qcaSets = {
       pick: 'cor(LR$DEV, LR$SURV)',
     },
     {
-      say: 'Lewa góra pusta: żaden kraj poniżej 550 USD nie utrzymał demokracji.',
+      say: 'Lewy górny róg jest pusty: żaden kraj poniżej 550 USD nie utrzymał demokracji.',
       code: PLOT,
       pick: PLOT,
     },
@@ -146,6 +147,7 @@ export const qcaSets = {
       outside: 'To kraje poza zbiorem. Pytanie jest o kraje, gdzie `LIT` jest większe niż 75.',
       all: '`length()` liczy wszystkie 18 odpowiedzi, także FALSE. Same TRUE policzy `sum()`.',
       names: 'To 13 nazw krajów, a pytanie jest o liczbę. Policz warunek: `sum(LR$LIT > 75)`.',
+      threshold: 'Próg piśmiennych to 75: weź `LR$LIT > 75`.',
       fraction: '`LIT` to procenty (0–100), nie ułamek: próg to 75.',
       dev: 'To zbiór krajów bogatych z `DEV`. Pytanie jest o kolumnę `LIT`.',
       general: 'Jeszcze nie to. Zrób warunek na kolumnie `LIT` i policz go `sum()`.',
@@ -156,6 +158,7 @@ export const qcaSets = {
     nearMisses: [
       { name: 'outside the set', expect: 'outside', code: 'sum(LR$LIT <= 75)' },
       { name: 'all countries', expect: 'all', code: 'length(LR$LIT > 75)' },
+      { name: 'another threshold', expect: 'threshold', code: 'sum(LR$LIT > 76)' },
       { name: 'a fraction, not a percent', expect: 'fraction', code: 'sum(LR$LIT > 0.75)' },
       { name: 'names, not a number', expect: 'names', code: 'LR$kraj[LR$LIT > 75]' },
       { name: 'wrong column', expect: 'dev', code: 'sum(LR$DEV > 550)' },
@@ -170,6 +173,7 @@ export const qcaSets = {
       if (x === 18 && /LIT\s*>\s*0?\.\d/.test(code)) return 'fraction';
       if (x === 18 && /length\(/.test(code)) return 'all';
       if (x === 10) return 'dev';
+      if (/LIT\s*>=?\s*\d/.test(code) && !/LIT\s*>=?\s*75\b/.test(code)) return 'threshold';
       return 'general';
     },
   },

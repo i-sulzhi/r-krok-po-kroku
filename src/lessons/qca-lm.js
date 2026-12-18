@@ -69,7 +69,7 @@ export const qcaLm = {
       pick: 'summary(model)$r.squared',
     },
     {
-      say: 'Przy tych progach przepis dzieli kraje bez wyjątku: bogate i stabilne przetrwały.',
+      say: 'Tu przepis dzieli kraje bez wyjątku. W innych danych spójność bywa niższa niż 1.',
       code: `${ZB}\n${SPLIT}`,
       pick: SPLIT,
     },
@@ -84,7 +84,7 @@ export const qcaLm = {
       pick: 'filter(zb, DEV, STB)$kraj',
     },
     {
-      say: 'Pakiet QCA robi to samo: tabelę daje `truthTable()`, skracanie `minimize()`. Będzie w RStudio.',
+      say: 'Pakiet QCA robi to, co tu ręcznie: tabela to `truthTable()`, skracanie `minimize()`.',
       code: `${ZB}\ncount(zb, DEV, URB, STB, SURV)`,
     },
   ],
@@ -120,7 +120,7 @@ export const qcaLm = {
       general: 'Jeszcze nie to. Weź `lm(SURV ~ DEV + STB, data = liczby)` i jego `$r.squared`.',
     },
     success: 'Dobrze. 0,81: osobne efekty nie oddają kombinacji.',
-    note: 'Interakcję w `lm()` trzeba wpisać z góry, jak kolumnę `oba`. QCA sama przegląda kombinacje wybranych warunków.',
+    note: 'Kombinację w `lm()` trzeba wpisać z góry, jak kolumnę `oba`. QCA przegląda kombinacje wybranych warunków sama.',
 
     nearMisses: [
       { name: 'the combination model', expect: 'oba', code: `${COMBO}\nsummary(lm(SURV ~ oba, data = liczby))$r.squared` },

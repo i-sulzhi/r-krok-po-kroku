@@ -5660,3 +5660,30 @@ number that disagrees with R in any round. Fixed, each confirmed in the engine o
 Left out: two deliberate dead-code cheats (an unused variable that only holds a word the
 check looks for); plot label overlap in 74, decimal points in engine captions and the
 375 px width of wide tables, which are engine-wide.
+
+## D206: lecture 10 after audit round 9 (weak-model students)
+
+Round 9 used two weaker models as students (Haiku, Sonnet) next to the usual expert and
+teacher. Scores: expert 87, teacher 83, Sonnet student 67, Haiku student 50 (the
+round-8 student on the stronger model gave 80). The weak students did not find new
+method errors; they showed where a term is introduced in one clause and used at once
+(spójność konieczności, przepis, reszty logiczne, asymetria, ekwifinalność), and they
+found real check bugs. Fixed:
+
+- 77: own recoding with `mutate()` and the `LR` route (`filter(LR, STB < 10)`) were
+  rejected as "threshold again"; the rule now looks only at `zb`. The necessity
+  direction (`filter(zb, SURV)` then `$STB`) gets the "necessary" message, not "by
+  chance"; `sum(filter(zb, SURV)$STB) / sum(zb$STB)` is accepted.
+- 79: the outcome as a grouping key is rejected ("outcome"); counting countries gets its
+  own message instead of "from the URB table"; row sizes (`krajow == 2`) get "sizes";
+  `sum(!SURV) == 0` is accepted. 78: `<= 0` accepted, `krajow - przetrwalo` gets
+  "partial". 75: a third condition and hidden numbers rejected. 74: `|` and other
+  thresholds rejected with their own message.
+- Texts: 76 drops a duplicate scene and the muddled 0.9 reason; LIT "mało odróżnia"
+  instead of "trywialny"; 78 says STB is the researchers' political condition, not
+  chosen because it explained AU and DE; 79 scene 7 no longer says "lustro", the note
+  says the short collapse formula covers the empty row; 80 says this dataset is unusually
+  clean and that the package does by hand what the lecture did.
+
+Not changed: a student who deletes the starter line gets "Nie znaleziono obiektu"; the
+hint does not say how to restore it (engine-wide).

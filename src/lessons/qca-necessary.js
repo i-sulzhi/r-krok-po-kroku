@@ -67,12 +67,7 @@ export const qcaNecessary = {
       pick: 'filter(zb, !DEV, SURV)',
     },
     {
-      say: 'Ten udział to **spójność** konieczności: 1 znaczy „bez wyjątku”. Bogactwo ma 1.',
-      code: `${KEEP}\nmean(przetrwaly$DEV)`,
-      pick: 'mean(przetrwaly$DEV)',
-    },
-    {
-      say: '`URB` ma 0,5. Konieczność wymaga ok. 0,9: częste cechy łatwo dają wysoki udział.',
+      say: 'Ten udział to **spójność** konieczności. Dla `URB` tylko 0,5, a próg to zwykle ok. 0,9.',
       code: `${KEEP}\nmean(przetrwaly$URB)`,
       pick: 'mean(przetrwaly$URB)',
     },
@@ -117,7 +112,7 @@ export const qcaNecessary = {
       general: 'Jeszcze nie to. Weź `przetrwaly` i policz `mean()` kolumny `LIT`.',
     },
     success: 'Dobrze. Udział to 1, więc to warunek konieczny.',
-    note: '`DEV` i `STB` też dają 1. Ale `LIT` ma 13 z 18 krajów, w 5 upadła: to warunek mało istotny (trywialny).',
+    note: '`DEV` i `STB` też dają 1. `LIT` ma 13 z 18 krajów: tak częsty warunek mało odróżnia przypadki.',
 
     nearMisses: [
       { name: 'all countries', expect: 'all', code: 'mean(zb$LIT)' },

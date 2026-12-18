@@ -14,7 +14,7 @@
 
 import { typedIn, oneCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
-import { QCA_SETUP, ZB, ownCode, tableRows } from './qca-sets.js';
+import { QCA_SETUP, ZB, ownCode, tableRows, hidesNumber } from './qca-sets.js';
 
 const TWO = 'filter(LR, kraj %in% c("PL", "FI"))';
 const TWO_SETS = 'filter(zb, kraj %in% c("PL", "FI"))';
@@ -30,8 +30,10 @@ function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
   // The starter builds zb with every column, so look at the student's own lines only.
   const last = ownCode(code, ZB);
+  if (hidesNumber(last) || /[-+*\/]\s*\d+\s*\)?\s*$/m.test(last)) return { ok: false, reason: 'typed' };
   if (number(value) === 8 && !(/DEV/.test(last) && /STB/.test(last))) return { ok: false, reason: 'other' };
   if (/SURV/.test(last)) return { ok: false, reason: 'surv' };
+  if (/\b(URB|LIT|IND)\b/.test(last)) return { ok: false, reason: 'extra' };
   return number(value) === 8 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
@@ -56,7 +58,7 @@ export const qcaTable = {
       pick: 'mutate(LR, DEV = DEV > 550)',
     },
     {
-      say: 'Tak samo dalej: `URB > 50` to większość ludzi w miastach. Wybór progu to **kalibracja**.',
+      say: 'Tak samo dalej: `URB > 50` to większość w miastach. Próg z wiedzy o krajach to **kalibracja**.',
       code: `${ZB}\nzb`,
       pick: 'zb',
       tap: 'URB > 50',
@@ -68,7 +70,7 @@ export const qcaTable = {
       tap: 'STB < 10',
     },
     {
-      say: 'Na tak/nie różnią się tylko bogactwem i stabilnością. Może to one zdecydowały?',
+      say: 'Z warunków różnią się tylko bogactwem i stabilnością. Może to one zdecydowały?',
       code: `${ZB}\n${TWO_SETS}`,
       pick: TWO_SETS,
     },
@@ -109,6 +111,7 @@ export const qcaTable = {
       dev: 'To tylko kraje bogate. Dodaj drugi warunek: `& zb$STB`.',
       stb: 'To tylko kraje stabilne. Dodaj drugi warunek: `zb$DEV &`.',
       or: 'To kraje bogate albo stabilne (`|`). Pytanie jest o oba naraz: `&`.',
+      extra: 'Wyszło z trzema cechami. Pytanie jest tylko o `DEV` i `STB`.',
       surv: 'Bez `SURV`: pytanie jest tylko o bogate i stabilne. Co się z nimi stało, zobaczymy dalej.',
       other: 'Wyszło 8, ale z innych kolumn. Pytanie jest o `DEV` i `STB` naraz.',
       devand: 'To kraje bogate z inną cechą. Pytanie jest o `DEV` i `STB` naraz.',
@@ -127,6 +130,7 @@ export const qcaTable = {
       { name: 'or instead of and', expect: 'or', code: `${ZB}\nsum(zb$DEV | zb$STB)` },
       { name: 'survivors, not the pair', expect: 'other', code: `${ZB}\nsum(zb$SURV)` },
       { name: 'equal instead of and', expect: 'same', code: `${ZB}\nsum(zb$DEV == zb$STB)` },
+      { name: 'a third condition', expect: 'extra', code: `${ZB}\nsum(zb$DEV & zb$LIT & zb$STB)` },
       { name: 'and survived too', expect: 'surv', code: `${ZB}\nsum(zb$DEV & zb$STB & zb$SURV)` },
       { name: 'rich and literate', expect: 'devand', code: `${ZB}\nsum(zb$DEV & zb$LIT)` },
       { name: 'STB sign flipped', expect: 'stbsign', code: `${ZB}\nsum(zb$DEV & LR$STB > 10)` },
@@ -135,10 +139,11 @@ export const qcaTable = {
     ],
 
     diagnose({ value, code, result }) {
-      if (result?.reason === 'typed' && typedIn(code)) return 'typed';
+      if (result?.reason === 'typed') return 'typed';
       if (tableRows(value) === 8) return 'table';
       if (result?.reason === 'other') return 'other';
       if (result?.reason === 'surv') return 'surv';
+      if (result?.reason === 'extra') return number(value) === 10 ? 'devand' : 'extra';
       const x = number(value);
       if (x === 10 && /&/.test(ownCode(code, ZB))) return 'devand';
       if (x === 10) return 'dev';

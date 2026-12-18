@@ -40,12 +40,15 @@ function check({ value, code }) {
   // The preloaded table is on URB; the task asks for a new one on IND.
   const own = ownCode(code);
   // A new table: IND must be a grouping key, not just a variable name.
-  if (!/(group_by|count)\([^)]*IND/.test(own)) return { ok: false, reason: 'shortcut' };
+  if (!/(group_by|count)\([^)]*IND/.test(own)) return { ok: false, reason: /tabela/.test(own) ? 'shortcut' : 'notable' };
+  // The outcome is counted inside a row, not used to split the rows.
+  if (/(group_by|count)\([^)]*SURV/.test(own)) return { ok: false, reason: 'outcome' };
   // Every survival row must be complete: the survivors are compared with the row size.
   const sizes = own.replace(/\b\w+\s*=\s*n\(\)/g, '');
   // "Everyone survived": survivors equal the row size, or a share of 1. A share above 0 is "someone".
-  const complete = /[A-Za-z_]\w*\s*==\s*(\w+\$)?(krajow|n)\b|\b(krajow|n)\s*==\s*(\w+\$)?[A-Za-z_]\w*|(mean\(\s*SURV\s*\)|\/\s*(\w+\$)?(krajow|n)\b)[\s\S]*(==|>=)\s*1\b|all\(\s*SURV\s*\)/.test(sizes)
+  const complete = /[A-Za-z_]\w*\s*==\s*(\w+\$)?(krajow|n)\b|\b(krajow|n)\s*==\s*(\w+\$)?[A-Za-z_]\w*|(mean\(\s*SURV\s*\)|\/\s*(\w+\$)?(krajow|n)\b)[\s\S]*(==|>=)\s*1\b|all\(\s*SURV\s*\)|sum\(\s*!\s*SURV\s*\)[\s\S]*==\s*0\b/.test(sizes)
     && !/(?<!\/\s*(\w+\$)?)\b(krajow|n)\s*==\s*\d/.test(sizes);
+  if (/(?<!\/\s*(\w+\$)?)\b(krajow|n)\s*==\s*\d/.test(sizes)) return { ok: false, reason: 'sizes' };
   if (!complete) return { ok: false, reason: 'any' };
   return number(value) === 2 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
@@ -87,12 +90,12 @@ export const qcaReduce = {
       pick: 'filter(zb, !DEV, URB)',
     },
     {
-      say: 'Upadek badamy osobno, bez zakładania lustra (**asymetria**). Biedne upadły wszystkie.',
+      say: 'Upadek badamy osobno, nie jako odwrotność przepisu (**asymetria**). Biedne upadły wszystkie.',
       code: `${POOR}\nmean(!biedne$SURV)`,
       pick: 'mean(!biedne$SURV)',
     },
     {
-      say: 'Niestabilne też upadły: dwie drogi to **ekwifinalność**. Lustro `~DEV + ~STB` zakłada reszty.',
+      say: 'Niestabilne też upadły: dwie drogi to **ekwifinalność**. Biednych i niestabilnych było 5.',
       code: `${SHAKY}\nmean(!chwiejne$SURV)\nsum(!zb$DEV & !zb$STB)`,
       pick: 'sum(!zb$DEV & !zb$STB)',
     },
@@ -118,6 +121,9 @@ export const qcaReduce = {
       'Zostaw wiersze, gdzie `przetrwalo == krajow`, i policz je `nrow()`.',
     ],
     messages: {
+      notable: 'To liczba krajów, a pytanie jest o wiersze tabeli. Zbuduj ją: `group_by(DEV, IND, STB)`.',
+      outcome: 'Wynik nie idzie do `group_by()`: wiersz to kombinacja warunków, a `SURV` liczymy w `summarise()`.',
+      sizes: 'To rozmiary wierszy, nie przetrwanie. Porównaj `przetrwalo` z `krajow`.',
       table: 'Masz właściwe wiersze, ale to tabela. Policz je: `nrow()`.',
       typed: 'Liczba ma wyjść z kodu. Zbuduj tabelę i policz jej wiersze.',
       shortcut: 'Ta liczba wyszła z gotowej tabeli z `URB`. Zbuduj nową, z `DEV`, `IND` i `STB`.',
@@ -127,13 +133,16 @@ export const qcaReduce = {
       general: 'Jeszcze nie to. Zbuduj tabelę z `DEV`, `IND`, `STB` i policz wiersze z `przetrwalo == krajow`.',
     },
     success: 'Dobrze. Są 2, różne tylko w IND, więc zostaje DEV i STB.',
-    note: 'Bez reszt upadek to `~DEV*~URB + DEV*~STB`. Samo `~DEV` mówi też o biednych z miastami, a takich nie było.',
+    note: 'Skrót `~DEV + ~STB` obejmuje też pusty wiersz biednych z miastami: to założenie o resztach, nie dane.',
 
     nearMisses: [
       { name: 'someone survived', expect: 'any', code: 'tabela2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nsum(tabela2$przetrwalo > 0)' },
       { name: 'a share above zero', expect: 'any', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nsum(t2$przetrwalo / t2$krajow > 0)' },
       { name: 'consistency column above zero', expect: 'any', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nt2 <- mutate(t2, spojnosc = przetrwalo / krajow)\nsum(t2$spojnosc > 0)' },
       { name: 'mean above zero', expect: 'any', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), s = mean(SURV))\nsum(t2$s > 0)' },
+      { name: 'countries, not rows', expect: 'notable', code: 'sum(zb$DEV & zb$IND & zb$STB)' },
+      { name: 'the outcome as a key', expect: 'outcome', code: 't2 <- summarise(group_by(zb, DEV, IND, STB, SURV), krajow = n(), przetrwalo = sum(SURV))\nsum(t2$przetrwalo == t2$krajow)' },
+      { name: 'row sizes', expect: 'sizes', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nsum(t2$krajow == 2)' },
       { name: 'the right rows, not counted', expect: 'table', code: 't2 <- summarise(group_by(zb, DEV, IND, STB), krajow = n(), przetrwalo = sum(SURV))\nfilter(t2, przetrwalo == krajow)' },
       { name: 'the preloaded URB table', expect: 'shortcut', code: 'sum(tabela$przetrwalo == tabela$krajow)' },
       { name: 'all rows', expect: 'rows', code: 'nrow(count(zb, DEV, IND, STB))' },
@@ -148,6 +157,9 @@ export const qcaReduce = {
       if (x === 5) return 'rows';
       if (x === 8) return 'countries';
       if (result?.reason === 'shortcut') return 'shortcut';
+      if (result?.reason === 'notable') return 'notable';
+      if (result?.reason === 'outcome') return 'outcome';
+      if (result?.reason === 'sizes') return 'sizes';
       if (result?.reason === 'any' && x === 2) return 'any';
       return 'general';
     },

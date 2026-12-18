@@ -31,13 +31,12 @@ function check({ value, code }) {
   const own = ownCode(code);
   if (hidesNumber(own)) return { ok: false, reason: 'typed' };
   if (/\/\s*\d+\s*\)?\s*$/m.test(own)) return { ok: false, reason: 'typed' };
-  // Filtering on the outcome alone is the necessity direction; its ratio to the stable count is 8/11 only by chance.
-  if (/filter\(\s*zb\s*,\s*SURV\s*\)/.test(own)) return { ok: false, reason: 'ratio' };
   // All survivors over all stable countries also gives 8/11 here, but only by chance.
-  if (/sum\(\s*zb\$SURV\s*\)\s*\/|nrow\(\s*filter\(\s*zb\s*,\s*SURV\s*\)\s*\)\s*\//.test(own)) return { ok: false, reason: 'ratio' };
-  if (/STB\s*[<>]=?\s*\d/.test(own)) return { ok: false, reason: 'recode' };
+  if (/sum\(\s*zb\$SURV\s*\)\s*\/|nrow\(\s*filter\(\s*zb\s*,\s*SURV\s*\)\s*\)\s*\/|(\w+)\s*<-\s*filter\(\s*zb\s*,\s*SURV\s*\)[\s\S]*nrow\(\s*\1\s*\)\s*\//.test(own)) return { ok: false, reason: 'ratio' };
+  // The threshold again on zb, where STB is TRUE/FALSE already (on LR it is the right way).
+  if (/filter\(\s*zb[^)]*STB\s*[<>]=?\s*\d|zb\$STB\s*[<>]=?\s*\d/.test(own)) return { ok: false, reason: 'recode' };
   if (!/SURV/.test(own)) return { ok: false, reason: 'nosurv' };
-  if (!/filter\([^)]*STB|\[[^\]]*STB|STB\s*&|&\s*(zb\$)?STB/.test(own)) return { ok: false, reason: 'wrong-value' };
+  if (!/filter\([^)]*STB|\[[^\]]*STB|STB\s*&|&\s*(zb\$)?STB|\$STB\s*\)\s*\/\s*sum\(\s*zb\$STB/.test(own)) return { ok: false, reason: 'wrong-value' };
   // round(…, 2) gives 0.73 and is fine too.
   return Math.abs(number(value) - 8 / 11) < 0.005 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
@@ -84,7 +83,7 @@ export const qcaSufficient = {
       pick: 'sum(oba$SURV) / sum(zb$SURV)',
     },
     {
-      say: 'Kalibracja waży: Austria miała równo 10 rządów. Przy `STB <= 10` spójność spada do 0,89.',
+      say: 'Kalibracja ma znaczenie: Austria miała równo 10 rządów. Przy `STB <= 10` spójność to 0,89.',
       code: 'inne <- filter(LR, DEV > 550, STB <= 10)\nmean(inne$SURV > 0)',
       pick: 'mean(inne$SURV > 0)',
     },
@@ -114,12 +113,12 @@ export const qcaSufficient = {
       typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `zb`.',
       coverage: 'To pokrycie, nie spójność. Pytanie jest o spójność samej stabilności: `filter(zb, STB)`.',
       pair: 'To spójność pary `DEV` i `STB`. Pytanie jest o samą stabilność: `filter(zb, STB)`.',
-      necessary: 'To pytanie z poprzedniego ćwiczenia: ile przetrwałych było stabilnych. Weź kraje stabilne i kolumnę `SURV`.',
+      necessary: 'To pytanie z poprzedniego ćwiczenia: ile krajów z wynikiem było stabilnych. Weź kraje stabilne i kolumnę `SURV`.',
       rich: 'To spójność bogactwa. Pytanie jest o `STB`.',
       other: 'To spójność innej cechy (0,8). Pytanie jest o `STB`.',
       recode: 'W `zb` kolumna `STB` to już TRUE/FALSE: próg 10 jest w `mutate()`. Weź `filter(zb, STB)`.',
       nosurv: 'Spójność to udział krajów z wynikiem: weź kolumnę `SURV`.',
-      ratio: 'Wyszło 0,73 przypadkiem: to wszystkie przetrwałe przez stabilne. Weź `filter(zb, STB)` i `mean(SURV)`.',
+      ratio: 'Wyszło 0,73 przypadkiem: dzielisz wszystkie kraje z wynikiem przez stabilne. Weź `filter(zb, STB)` i `mean(SURV)`.',
       all: 'To udział we wszystkich krajach. Najpierw zostaw same stabilne.',
       count: 'To liczba krajów, które przetrwały. Spójność to udział: `mean()`.',
       general: 'Jeszcze nie to. Zostaw kraje z `STB` i policz `mean()` kolumny `SURV`.',
@@ -136,6 +135,7 @@ export const qcaSufficient = {
       { name: 'URB, not STB', expect: 'other', code: 'mean(zb$SURV[zb$URB])' },
       { name: 'a number hidden in a variable', expect: 'typed', code: 'x <- 8\nx / 11' },
       { name: 'a chance ratio of counts', expect: 'ratio', code: 'przetrwale <- filter(zb, SURV)\nstabilne <- filter(zb, STB)\nnrow(przetrwale) / nrow(stabilne)' },
+      { name: 'the necessity direction', expect: 'necessary', code: 'przetrwaly <- filter(zb, SURV)\nmean(przetrwaly$STB)' },
       { name: 'the threshold again', expect: 'recode', code: 'mean(filter(zb, STB < 10)$SURV)' },
       { name: 'the wrong column', expect: 'nosurv', code: 'mean(filter(zb, STB)$DEV)' },
       { name: 'a percent', expect: 'percent', code: 'stabilne <- filter(zb, STB)\nmean(stabilne$SURV) * 100' },

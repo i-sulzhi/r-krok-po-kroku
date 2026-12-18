@@ -34,7 +34,7 @@ function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
   // Count rows where nobody survived; max() or min() of a column only lands on 4.
   const own = ownCode(code, TABELA);
-  if (/\b(max|min)\(/.test(own) || !/przetrwalo\s*(==\s*(0L?|FALSE)|<\s*1)\b|!\s*(\w+\$)?przetrwalo|spojnosc\s*==\s*0|przetrwalo\s*\/\s*(\w+\$)?krajow\s*==\s*0|nrow\(\s*tabela\s*\)\s*-\s*sum\([^)]*przetrwalo\s*>\s*0/.test(own)) return { ok: false, reason: 'wrong-value' };
+  if (/\b(max|min)\(/.test(own) || !/przetrwalo\s*(==\s*(0L?|FALSE)|<\s*1|<=\s*0)\b|!\s*(\w+\$)?przetrwalo|spojnosc\s*==\s*0|przetrwalo\s*\/\s*(\w+\$)?krajow\s*==\s*0|nrow\(\s*tabela\s*\)\s*-\s*sum\([^)]*przetrwalo\s*>\s*0/.test(own)) return { ok: false, reason: 'wrong-value' };
   return number(value) === 4 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
@@ -54,7 +54,7 @@ export const qcaTruth = {
       pick: 'count(zb, DEV, URB, STB)',
     },
     {
-      say: 'Lipset: demokracji sprzyjają bogactwo i miasta. Dokładamy `STB`, bo wyjaśnił AU i DE.',
+      say: 'Lipset: demokracji sprzyjają bogactwo i miasta. Badacze dodali warunek polityczny `STB`.',
       code: `${TABELA}\ntabela`,
       pick: 'tabela',
       tap: 'sum(SURV)',
@@ -80,7 +80,7 @@ export const qcaTruth = {
       pick: 'filter(zb, !DEV, URB)',
     },
     {
-      say: 'Spójność wiersza to `przetrwalo / krajow`. Wiersze z 1 dostają wynik: to dwa przepisy.',
+      say: 'Spójność wiersza to `przetrwalo / krajow`. Wiersze ze spójnością 1 to dwa przepisy.',
       code: `${TABELA}\nmutate(tabela, spojnosc = przetrwalo / krajow)`,
       pick: 'mutate(tabela, spojnosc = przetrwalo / krajow)',
     },
@@ -131,7 +131,7 @@ export const qcaTruth = {
       if (result?.reason === 'typed' && typedIn(code)) return 'typed';
       if (tableRows(value) === 4) return 'table';
       const x = number(value);
-      if (x === 4 && /przetrwalo[^\n]*(<|!=)[^\n]*krajow/.test(code)) return 'partial';
+      if (x === 4 && /przetrwalo[^\n]*(<|!=)[^\n]*krajow|krajow\s*-\s*(\w+\$)?przetrwalo/.test(code)) return 'partial';
       if (x === 6) return 'rows';
       if (x === 2) return 'survived';
       if (x === 10) return 'countries';
