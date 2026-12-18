@@ -466,7 +466,7 @@ of exercise 21 in D70 by D74).
 | D203 | Exercises 75-80: QCA from zero with the R of the course, why before how | 5d52944 (2026-12-17) |
 | D204 | Lecture 10 after the audit: truth table on DEV, URB, STB, honest case against regression, coverage formula, two-way table() error | 8019929 (2026-12-17) |
 | D205 | Lecture 10 after blind audit rounds 2-8: checks read the student's own code, chance answers rejected, honest asymmetry, engine fixes (lm logical y, &&, ungroup, summarise .groups) | 7311945 (2026-12-18) |
-| D206 | Lecture 10 after audit round 9 (Haiku and Sonnet students): check bugs in 74-79, clearer terms, no outcome-driven STB | (pending) |
+| D206 | Lecture 10 after audit round 9 (Haiku and Sonnet students): check bugs in 74-79, clearer terms, no outcome-driven STB | 3d9cc84 (2026-12-18) |
 
 ## 5. State on 2026-10-26
 
