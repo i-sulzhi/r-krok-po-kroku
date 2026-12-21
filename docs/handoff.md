@@ -470,7 +470,7 @@ of exercise 21 in D70 by D74).
 | D207 | Lecture 9 after audit round 4 (Haiku and Sonnet students, Opus expert): check bugs in 68 and 73, "lab model" labels, alpha evidence, O/E ceiling, lab 4 notes | 253de0f (2026-12-18) |
 | D208 | Lab 4 after a Haiku student run: O/E column named, progress line in the data script | a513d2d (2026-12-18) |
 | D209 | Exercise 71: an animation of Gibbs sampling and one step in five clicks before any code, half the code, a task that changes one pair | b97542e (2026-12-21) |
-| D210 | Exercise 71 after a Haiku student (6/10): the sentence to count is drawn above the task, why the model draws, captions for `runif()` and `ifelse()` | (pending) |
+| D210 | Exercise 71 after a Haiku student (6/10): the sentence to count is drawn above the task, why the model draws, captions for `runif()` and `ifelse()` | f803fe5 (2026-12-21) |
 
 ## 5. State on 2026-10-26
 
