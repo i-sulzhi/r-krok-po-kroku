@@ -1200,6 +1200,20 @@ function call(entry, ctx) {
     };
   }
 
+  // runif() and ifelse() (exercise 71, D210): what was drawn, which way the condition went.
+  if (fname === 'runif' && v && isAtomic(v) && (entry.node.args || []).length === 1) {
+    return { pic: renderMachine(fname, [{ value: input }], v), caption: t('fx.runif', { k: rLength(v), n: rLength(v) }) };
+  }
+  if (fname === 'ifelse' && v && isAtomic(v) && rLength(v)) {
+    const args = (entry.node.args || []).map((a) => ({ name: a.name, value: childFor(entry, a.value)?.value }));
+    const went = input && isAtomic(input) && rLength(input) === 1 ? input.values[0] : null;
+    const value = typeof v.values[0] === 'number' ? fmt(v.values[0]) : String(v.values[0]);
+    return {
+      pic: renderMachine(fname, args, v),
+      caption: went == null ? t('fx.ifelse.many') : t(went ? 'fx.ifelse.true' : 'fx.ifelse.false', { value }),
+    };
+  }
+
   // sort() reorders; the same length in and out made it look like a per-cell function.
   if (fname === 'sort' && input && v && isAtomic(v) && rLength(v)) {
     const down = named(entry, 'decreasing')?.value?.values?.[0] === true;

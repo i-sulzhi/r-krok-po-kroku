@@ -70,6 +70,28 @@ export function gibbsData(setup, p) {
   return { docs, words, table, frames, n };
 }
 
+/**
+ * One sentence of the table above a task (D210): the words with their topics, the word of
+ * the task taken out. The student counts here, so the counts themselves are not shown.
+ * @param {Object} picture  {words, doc, word, topic, row}
+ */
+export function renderGibbsSentence(picture, setup) {
+  const s = new RSession({ trace: false });
+  s.run(setup);
+  const c = columns(s.run(picture.words).value, picture.words);
+  const docs = c(picture.doc).map(String);
+  const words = c(picture.word).map(String);
+  const topics = c(picture.topic).map(Number);
+  const own = picture.row - 1;
+  const doc = docs[own];
+  const chip = (i) => el('span', { class: `tp-tok gb-tok ${i === own ? 'gb-out gb-now' : `tp-t${topics[i]}`}` },
+    words[i], el('span.gb-mark', i === own ? '?' : String(topics[i])));
+  return el('div.tp-stage.gb-sentence',
+    el('div.tp-doc.gb-doc', el('span.tp-doc-name', t('tp.doc', { d: doc })),
+      el('span.tp-doc-words', words.map((_, i) => i).filter((i) => docs[i] === doc).map(chip))),
+    el('p.sv-hint', t('gb.task.hint', { w: words[own] })));
+}
+
 const comma = (x, digits = 2) => x.toFixed(digits).replace('.', ',');
 
 /**

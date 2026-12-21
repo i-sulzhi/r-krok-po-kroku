@@ -280,7 +280,7 @@ const FACTS = {
   'topic-gibbs': [['Zostaje 13 słów tematu 1', 'sum(zdania$temat[-12] == 1)', 13],
     ['i 10 słów tematu 2', 'sum(zdania$temat[-12] == 2)', 10],
     ['szanse 0,21 i 0,79', 'round(0.3 / 11.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.79],
-    ['Poniżej 0,21', 'round(0.1 / 14.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.21],
+    ['a to nad 0,21', 'round(0.1 / 14.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.21],
     ['Wyszło 0,699', '{ set.seed(2026); round(runif(1), 3) }', 0.699],
     ['p[1] = 0,29', 'round(0.2 / 14.9 / (0.2 / 14.9 + 0.4 / 11.9), 2)', 0.29]],
   'topic-choices': [['52 z 61 mów', 'wyniki$n[wyniki$k == 3 & wyniki$ziarno == 2026 & wyniki$debata == "KRS" & wyniki$temat == 3]', 52],

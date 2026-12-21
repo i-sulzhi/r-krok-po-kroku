@@ -14,7 +14,7 @@ import { renderWindow, windowData } from '../src/ui/viz/window.js';
 import { renderRatio, ratioData } from '../src/ui/viz/ratio.js';
 import { renderLexicon, lexiconData } from '../src/ui/viz/lexicon.js';
 import { renderTopics, topicsData } from '../src/ui/viz/topics.js';
-import { renderGibbs } from '../src/ui/viz/gibbs.js';
+import { renderGibbs, renderGibbsSentence } from '../src/ui/viz/gibbs.js';
 import { installDom } from './dom-shim.mjs';
 installDom();
 
@@ -218,6 +218,14 @@ for (const l of LESSONS) {
         failures.push(`${where}: threw ${e.message}`);
       }
       return;
+    }
+    // The sentence above the task (D210): every word of it, one of them taken out.
+    if (scene.picture.kind === 'gibbs' && scene.picture.mode === 'run' && l.task.picture) {
+      const node = renderGibbsSentence(l.task.picture, l.setup);
+      const own = byClass(node, 'gb-out');
+      if (own.length !== 1) failures.push(`${l.id} task: ${own.length} words taken out of the sentence`);
+      if (byClass(node, 'tp-tok').length !== 5) failures.push(`${l.id} task: ${byClass(node, 'tp-tok').length} words in sentence 1, not 5`);
+      if (RAW_KEY.test(node.textContent) || /[{}]|undefined/.test(node.textContent)) failures.push(`${l.id} task: shows "${node.textContent}"`);
     }
     // How the model finds topics (D209): every frame has all the words and a clean caption.
     if (scene.picture.kind === 'gibbs') {
@@ -768,6 +776,18 @@ for (const l of LESSONS) {
   claim('stage: if_else() is labelled dplyr', got === 'dplyr', got);
   got = pkgOn('x <- c(1, 5)\nifelse(x > 2, "a", "b")', 'ifelse(x > 2, "a", "b")');
   claim('stage: ifelse() is labelled base R', got === 'bazowy R', got);
+  // runif() and ifelse() say what they did (D210), not "takes arguments, gives a result".
+  const said = (code, src) => {
+    const r = new RSession().run(code);
+    const entry = r.evalLog.entries.filter((e) => e.node.type === 'Call').find((e) => code.slice(e.node.span.start, e.node.span.end) === src);
+    return describeEntry(entry, { trace: r.trace, log: r.evalLog, source: code, onSelect() {}, still: true }).caption;
+  };
+  got = said('x <- 7\nifelse(x < 5, 1, 2)', 'ifelse(x < 5, 1, 2)');
+  claim('stage: ifelse() names the FALSE branch', got.includes('FALSE, więc') && got.includes('drugą wartość: 2'), got);
+  got = said('x <- 3\nifelse(x < 5, 1, 2)', 'ifelse(x < 5, 1, 2)');
+  claim('stage: ifelse() names the TRUE branch', got.includes('TRUE, więc') && got.includes('pierwszą wartość: 1'), got);
+  got = said('set.seed(1)\nrunif(1)', 'runif(1)');
+  claim('stage: runif(1) draws one number', got.includes('runif(1) losuje 1 liczbę od 0 do 1'), got);
   got = pkgOn('d <- data.frame(x = 1:3)\nd |> mutate(y = x * 2)', 'd |> mutate(y = x * 2)');
   claim('stage: a call after |> is labelled too', got === 'dplyr', got);
   got = pkgOn('f <- function(x) x * 2\nf(3)', 'f(3)');

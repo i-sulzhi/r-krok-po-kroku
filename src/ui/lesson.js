@@ -26,7 +26,7 @@ import { renderWindow } from './viz/window.js';
 import { renderRatio } from './viz/ratio.js';
 import { renderLexicon } from './viz/lexicon.js';
 import { renderTopics } from './viz/topics.js';
-import { renderGibbs } from './viz/gibbs.js';
+import { renderGibbs, renderGibbsSentence } from './viz/gibbs.js';
 import { highlightCode } from './codebox.js';
 import { renderPythonCompare } from './python.js';
 import { valuesEqual, withKeep } from '../lessons/schema.js';
@@ -308,6 +308,8 @@ export class LessonView {
     const node = el('div.ls-step.ls-task',
       extra ? el('p.ls-extra-note', t('ls.extraNote')) : null,
       el('p.ls-say', { html: markup(task.prompt) }),
+      // The data a task asks to count, when the table itself is too long to read (D210).
+      task.picture ? renderGibbsSentence(task.picture, this.lesson.setup) : null,
       this.compareHost,
       offer,
       liveHost);

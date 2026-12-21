@@ -49,14 +49,18 @@ const pairs = (sentence) => `# każda para: temat 1, temat 2
 w_zdaniu <- c(${sentence})
 slowo <- c(0, 0)
 w_temacie <- c(13, 10)`;
-const params = (alfa) => `# alfa i delta: dodatek zamiast zer
+const params = (alfa) => `# dodatki, żeby nie było szansy 0:
+# alfa w pytaniu 1, delta w 2
 alfa <- ${alfa}
 delta <- 0.1
+# V: ile jest różnych słów
 V <- length(unique(zdania$lemat))`;
-const WEIGHTS = `# pytanie 1 (zdanie) i pytanie 2 (słowo)
+const WEIGHTS = `# pytanie 1: zdanie
 ze_zdania <- w_zdaniu + alfa
+# pytanie 2: słowo
 beta <- (slowo + delta) /
   (w_temacie + V * delta)
+# razem: mnożymy i dzielimy przez sumę
 waga <- ze_zdania * beta
 p <- waga / sum(waga)`;
 const upTo = (alfa, sentence = '0, 2') => `${pairs(sentence)}\n${params(alfa)}\n${WEIGHTS}`;
@@ -118,24 +122,24 @@ export const topicGibbs = {
       pick: 'count(reszta, temat)',
     },
     {
-      say: 'Mnożymy odpowiedzi na oba pytania i dzielimy przez sumę. Wychodzą szanse 0,21 i 0,79.',
+      say: 'Pytanie 1 to `ze_zdania`, pytanie 2 to `beta`. Po mnożeniu wychodzą szanse 0,21 i 0,79.',
       code: `${upTo(1)}\nround(p, 2)`,
       pick: 'round(p, 2)',
     },
     {
-      say: '`runif(1)` losuje liczbę od 0 do 1. Poniżej 0,21 to temat 1. Wyszło 0,699: temat 2.',
+      say: 'Model losuje, żeby nie utknąć przy złym starcie. Wyszło 0,699, a to nad 0,21: temat 2.',
       code: `${upTo(1)}\n${DRAW}`,
       pick: 'ifelse(los < p[1], 1, 2)',
     },
     {
-      say: 'Po co jest alfa? Bez niej temat, którego nie ma w zdaniu 3, ma szansę 0 i nie wygra nigdy.',
+      say: 'Po co alfa? Bez niej temat, którego nie ma żadne inne słowo zdania 3, ma szansę 0.',
       code: `${upTo(0)}\nround(p, 2)`,
       pick: 'round(p, 2)',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Domyślne alfa w topicmodels to 50 / k, tutaj 25. Sprawdź, co zmienia.',
+    say: 'Twoja kolej. Przy 2 tematach topicmodels daje alfa 25. Co zrobi to z szansami?',
     code: `${upTo(1)}\nround(p, 2)`,
     chips: [
       `${upTo(25)}\nround(p, 2)`,
@@ -145,12 +149,13 @@ export const topicGibbs = {
   },
 
   task: {
-    prompt: 'Zrób ten krok dla „mandat” ze zdania 1 (wiersz 2). Popraw pary liczb i podaj p[1], szansę tematu 1.',
+    prompt: 'Ten sam krok dla „mandat”. W `w_zdaniu` wpisz, ile innych słów zdania 1 ma temat 1, a ile temat 2. Podaj p[1], szansę tematu 1.',
+    picture: { ...BOARD, row: 2 },
     starter: `${upTo(1)}\np[1]`,
     check,
     solution: SOLUTION,
     hints: [
-      'Wypisz zdanie 1: `zdania[zdania$zdanie == 1, ]`. Pomiń „mandat” i policz tematy pozostałych czterech słów.',
+      'Zdanie 1 stoi nad kodem. Pomiń „mandat”. Ile z pozostałych czterech słów ma temat 1, a ile temat 2?',
       '„mandat” miało temat 1 i nie pada nigdzie indziej, tak jak „rada”. Zmienia się tylko para `w_zdaniu`.',
     ],
     messages: {

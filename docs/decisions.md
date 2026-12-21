@@ -5766,3 +5766,24 @@ with "p[1]" say nothing to them. It asked for an animation of the method at the 
 
 Known, not changed: on a phone the pictures `window`, `ratio`, `lexicon` and `topics`
 (exercise 66 among them) stand below the glossary, far from the text of the scene.
+
+## D210: Exercise 71 after a Haiku student
+
+A Haiku agent without context went through exercise 71 on the live site as a second-year
+humanities student: 6/10. Scenes 1-3 and 7 were clear (4/5 each), scenes 4-6, the sandbox
+and the task were not. It retold the step and both questions correctly. Checked against
+the course, part of the complaints belong to earlier exercises it had not seen (topic, k,
+topicmodels: 66; `set.seed()`: 43; `unique()`: 51; `count()`, `group_by()`: 15-16).
+
+Confirmed and changed:
+- The task asked to count the words of sentence 1, which was nowhere on the screen (the
+  table is a thumbnail in memory). `task.picture` now draws that sentence above the goal,
+  "mandat" taken out, and the prompt says what `w_zdaniu` holds.
+- Why a draw and not the likelier topic: said in scene 6 and in the last step of the
+  picture (always taking the bigger chance could get stuck after a bad random start).
+- Scene 5 names the line of each question; the comments in the code say it too, and where
+  alpha and delta go.
+- `runif()` and `ifelse()` had only the general caption; now they say what was drawn and
+  which way the condition went. The caption of `set.seed()` no longer promises `sample()`.
+- Scene 7: "a topic no other word of sentence 3 has" (the student read the old sentence as
+  "a topic without this word"). The sandbox asks a question instead of quoting 50 / k.
