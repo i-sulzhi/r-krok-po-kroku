@@ -14,6 +14,7 @@ import { renderWindow, windowData } from '../src/ui/viz/window.js';
 import { renderRatio, ratioData } from '../src/ui/viz/ratio.js';
 import { renderLexicon, lexiconData } from '../src/ui/viz/lexicon.js';
 import { renderTopics, topicsData } from '../src/ui/viz/topics.js';
+import { renderGibbs } from '../src/ui/viz/gibbs.js';
 import { installDom } from './dom-shim.mjs';
 installDom();
 
@@ -213,6 +214,27 @@ for (const l of LESSONS) {
         if (step === 'topics' && byClass(v.stage, 'tp-tok').length !== d.lists.reduce((a, l2) => a + l2.length, 0)) failures.push(`${where}: the topic lists do not hold every distinct word once per topic`);
         if (step === 'mix' && byClass(v.stage, 'tp-mix-row').length !== d.sentences.length) failures.push(`${where}: ${byClass(v.stage, 'tp-mix-row').length} bars for ${d.sentences.length} sentences`);
         v.play();
+      } catch (e) {
+        failures.push(`${where}: threw ${e.message}`);
+      }
+      return;
+    }
+    // How the model finds topics (D209): every frame has all the words and a clean caption.
+    if (scene.picture.kind === 'gibbs') {
+      try {
+        surveys++;
+        const v = renderGibbs(scene.picture, l.setup);
+        const words = byClass(v.stage, 'tp-tok').length;
+        for (let k = 0; k < v.total; k++) {
+          v.show(k);
+          const text = `${captionOf(v)} ${v.stage.textContent} ${v.left.textContent}`;
+          if (!captionOf(v)) failures.push(`${where}: no caption at frame ${k}`);
+          if (RAW_KEY.test(text) || /\{[a-z0-9|]+\}|undefined|NaN|Infinity/.test(text)) failures.push(`${where}: frame ${k} shows "${text}"`);
+          if (byClass(v.stage, 'tp-tok').length !== words) failures.push(`${where}: frame ${k} loses a word`);
+        }
+        v.play();
+        v.destroy();
+        if (v.playing()) failures.push(`${where}: the animation goes on after the scene is left`);
       } catch (e) {
         failures.push(`${where}: threw ${e.message}`);
       }

@@ -24,7 +24,7 @@ import { t } from '../../i18n/index.js';
 export const TOPIC_STEPS = ['docs', 'words', 'topics', 'mix', 'terms'];
 
 /** A data frame's columns as plain arrays, by name. */
-function columns(df, what) {
+export function columns(df, what) {
   const names = (getNames(df)?.values || []).map(String);
   return (name) => {
     const at = names.indexOf(name);

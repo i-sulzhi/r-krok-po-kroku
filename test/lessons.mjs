@@ -23,6 +23,7 @@ import { windowData, WINDOW_STEPS } from '../src/ui/viz/window.js';
 import { ratioData, RATIO_STEPS } from '../src/ui/viz/ratio.js';
 import { lexiconData, LEXICON_STEPS } from '../src/ui/viz/lexicon.js';
 import { topicsData, TOPIC_STEPS } from '../src/ui/viz/topics.js';
+import { gibbsData, GIBBS_MODES } from '../src/ui/viz/gibbs.js';
 import { verbStages } from '../src/ui/viz/before-after.js';
 import { numbersMatch } from './numbers.mjs';
 
@@ -276,16 +277,11 @@ const FACTS = {
     ['„krajowy rada” 260', 'round(dzien$O[3] / (dzien$n1[3] * dzien$n2[3] / N))', 260],
     ['w 41%', 'round(100 * 8603 / 20802)', 41],
     ['O/E = 1076', 'floor(wegiel$O / (wegiel$n1 * wegiel$n2 / N))', 1076]],
-  'topic-gibbs': [['temat 1 ma 0 słów', 'sum(zdania$zdanie == 3 & zdania$temat == 1 & zdania$lemat != "rada")', 0],
-    ['temat 2 dwa', 'sum(zdania$zdanie == 3 & zdania$temat == 2)', 2],
-    ['tematy mają po 2 słowa', 'sum(zdania$zdanie == 1 & zdania$temat == 1)', 2],
-    ['2 razy w temacie 2', 'sum(zdania$lemat == "sędzia" & zdania$temat == 2) - 1', 2],
-    ['p[1] = 0,03', 'round(0.3 / 15.9 / (0.3 / 15.9 + 6.3 / 10.9), 2)', 0.03],
-    ['= 0,007', 'round(1 * 0.1 / 14.9, 3)', 0.007],
-    ['Temat 2: 0,025', 'round(3 * 0.1 / 11.9, 3)', 0.025],
-    ['0,21 i 0,79', 'round(0.3 / 11.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.79],
+  'topic-gibbs': [['Zostaje 13 słów tematu 1', 'sum(zdania$temat[-12] == 1)', 13],
+    ['i 10 słów tematu 2', 'sum(zdania$temat[-12] == 2)', 10],
+    ['szanse 0,21 i 0,79', 'round(0.3 / 11.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.79],
+    ['Poniżej 0,21', 'round(0.1 / 14.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.21],
     ['Wyszło 0,699', '{ set.seed(2026); round(runif(1), 3) }', 0.699],
-    ['0,43 i 0,57', 'round(2.5 / 14.9 / (2.5 / 14.9 + 2.7 / 11.9), 2)', 0.43],
     ['p[1] = 0,29', 'round(0.2 / 14.9 / (0.2 / 14.9 + 0.4 / 11.9), 2)', 0.29]],
   'topic-choices': [['52 z 61 mów', 'wyniki$n[wyniki$k == 3 & wyniki$ziarno == 2026 & wyniki$debata == "KRS" & wyniki$temat == 3]', 52],
     ['z 61 mów', 'sum(wyniki$n[wyniki$k == 3 & wyniki$ziarno == 2026 & wyniki$debata == "KRS"])', 61],
@@ -570,6 +566,27 @@ for (const lesson of LESSONS) {
           if (g.length !== d.sentences.length) return `scene ${i + 1}: R gives ${g.length} shares, the picture ${d.sentences.length}`;
           const bad = d.sentences.findIndex((s, k) => Math.abs(s.gamma[0] - g[k]) > 1e-9);
           if (bad >= 0) return `scene ${i + 1}: the topics picture draws gamma ${d.sentences[bad].gamma[0]} for sentence ${d.sentences[bad].doc}, R gives ${g[bad]}`;
+          continue;
+        }
+        // How the model finds topics (D209): the run ends in the lesson's table, and the
+        // counts of one step are what R counts once the word is taken out.
+        if (p.kind === 'gibbs') {
+          if (!GIBBS_MODES.includes(p.mode)) return `scene ${i + 1}: unknown gibbs mode ${p.mode}`;
+          let d;
+          try { d = gibbsData(lesson.setup, p); } catch (e) { return `scene ${i + 1}: ${e.message}`; }
+          if (p.mode === 'run') {
+            const end = d.frames[d.frames.length - 1].z.join();
+            if (end !== d.table.join()) return `scene ${i + 1}: the run ends in ${end}, the lesson's table is ${d.table.join()}`;
+            if (d.frames.length !== d.n + p.sweeps) return `scene ${i + 1}: ${d.frames.length} frames for ${p.sweeps} sweeps`;
+            continue;
+          }
+          const r = (code) => { const x = live(lesson, `reszta <- ${p.words}[-${p.row}, ]\n${code}`); return x.ok ? x.value.values.map(Number) : []; };
+          const at = (col) => `${p.words}$${col}[${p.row}]`;
+          const pair = (test) => r(`c(sum(${test}reszta$${p.topic} == 1), sum(${test}reszta$${p.topic} == 2))`).join();
+          const want = { sentence: pair(`reszta$${p.doc} == ${at(p.doc)} & `), word: pair(`reszta$${p.word} == ${at(p.word)} & `), topic: pair('') };
+          for (const [name, value] of Object.entries(want)) {
+            if (d[name].join() !== value) return `scene ${i + 1}: the picture counts ${name} ${d[name].join()}, R ${value}`;
+          }
           continue;
         }
         // Observed against expected (D158): the ratios drawn must be R's.

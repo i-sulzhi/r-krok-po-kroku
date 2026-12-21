@@ -187,6 +187,8 @@ as two pairs (item 6); counting pairs after stop words are removed makes pairs o
 were not neighbours (the size of that effect to be counted when the exercise is built). The
 order of decisions again (lecture 8, D177).
 
+*Rebuilt in D209 (2026-12-21): the method is played as a picture before any code; see `docs/decisions.md`.*
+
 **70. "Jeden krok w środku modelu"** (Gibbs sampling, by hand). The toy corpus: six
 fragments, about ten content words, k = 2, every token already given a topic (a column
 `temat`). One token is taken out; its new topic is drawn with probabilities proportional

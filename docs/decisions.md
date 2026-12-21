@@ -5737,3 +5737,32 @@ page says; reshape2 and stopwords are in the page's `install.packages()` line; t
 agent's missing packages came from its own empty library path; the `#66`–`#73` links work
 once a person is chosen (D193); expected values for questions 6, 8 and 9 stay in the
 local key only.
+
+## D209: Exercise 71 shows the method before the code
+
+The author: the exercise is the hardest for students who meet topic models for the first
+time in this lecture. Too much new code, and the sentences with the formula in numbers and
+with "p[1]" say nothing to them. It asked for an animation of the method at the start.
+
+- New picture `gibbs` (`src/ui/viz/gibbs.js`), two modes on one board of six sentences,
+  every word with the colour and the number of its topic.
+  - `run` (scene 1) plays the method: random topics, one sweep word by word, then nine
+    more sweeps. A real run of the sampler with R's `runif()`, seed 1086, chosen from
+    3000 seeds because after 10 sweeps it is exactly in the lesson's table (7 seeds get
+    there within 30). Same path in R 4.6.2. The suite checks that it ends in the table.
+  - `step` (scenes 2 and 3) shows one step in five clicks: take the word out, ask the
+    sentence, ask the word, chances as a strip from 0 to 1, a random number falls on it.
+    "rada" is decided by its sentence, "sędzia" by the word. It waits for clicks: the
+    captions need reading. The suite compares the counts with R's.
+- Code from scene 4 on. The counts are pairs typed in from the picture instead of six
+  lines of subsetting; two lines, one per question (`ze_zdania`, `beta`), then `waga`
+  and `p`. The formula in numbers is gone from the texts. alpha = 0 stays as scene 7,
+  the default 50 / k = 25 is a chip.
+- The task ("mandat", 0.285) changes one pair in ready code; the trap is counting the word
+  itself. New messages: word left in its sentence, in its topic, pair swapped. The long
+  solution that counts everything from the table is still accepted.
+- With reduced motion the run does not start by itself. On a phone the picture stands under
+  its buttons, caption first.
+
+Known, not changed: on a phone the pictures `window`, `ratio`, `lexicon` and `topics`
+(exercise 66 among them) stand below the glossary, far from the text of the scene.

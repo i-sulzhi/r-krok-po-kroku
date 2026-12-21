@@ -104,6 +104,20 @@ else {
           if (seen.size !== count) failures.push(`${id} step ${k + 1}: ${count} stages but ${seen.size} different captions`);
           continue;
         }
+        if (app.lessonView.steps()[k].scene?.picture?.kind === 'gibbs') {
+          // How the model finds topics (D209): every button gives its own caption.
+          if (app.lessonView.live) failures.push(`${id} step ${k + 1}: a picture scene has a code box`);
+          const count = byClass(app.left, 'ba-step').length;
+          const seen = new Set();
+          for (let b = 0; b < count; b++) {
+            byClass(app.left, 'ba-step')[b].click();
+            const raw = `${app.stageHost.textContent} ${app.left.textContent}`.match(RAW);
+            if (raw) failures.push(`${id} step ${k + 1}: "${raw[0]}" at button ${b + 1}`);
+            seen.add(byClass(app.stageHost, 'st-caption')[0]?.textContent);
+          }
+          if (count < 2 || seen.size !== count) failures.push(`${id} step ${k + 1}: ${count} buttons but ${seen.size} different captions`);
+          continue;
+        }
         if (['window', 'ratio', 'lexicon', 'topics'].includes(app.lessonView.steps()[k].scene?.picture?.kind)) {
           // A collocation's window (D157) and observed against expected (D158): the
           // diagram and its caption, no code box.

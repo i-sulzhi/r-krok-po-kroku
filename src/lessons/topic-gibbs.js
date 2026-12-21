@@ -1,27 +1,27 @@
 /**
- * Lesson: one step inside the model, Gibbs sampling by hand -- module 15, lecture 9
- * (D178, D186).
+ * Lesson: how the model finds topics, Gibbs sampling by hand -- module 15, lecture 9
+ * (D178, D186, D209).
  *
- * Exercise 70 of the lecture 9 plan (71 on the site since D182). The six sentences of
- * exercise 66 with the topics topicmodels gave every word (alpha = 1, delta = 0.1, seed
- * 2026). The sampler takes one word out and draws its topic again with probabilities
- * proportional to
+ * The six sentences of exercise 66 with the topics topicmodels gave every word (alpha = 1,
+ * delta = 0.1, seed 2026). The students meet topic models for the first time in this
+ * lecture, so the method comes before the code (D209): a played run from random topics to
+ * the lesson's table, then one step under a magnifying glass, twice. "rada" of sentence 3
+ * is decided by its sentence (0 and 2 words, the word occurs nowhere else), "sędzia" of
+ * sentence 1 by the word (2 and 2 words, two other uses, both in topic 2).
+ *
+ * The chance of a topic is proportional to
  *   (words of its sentence in the topic + alpha) x (uses of the word in the topic + delta)
  *   / (words in the topic + V x delta),
- * V = 19 distinct words. The scenes take "rada" of sentence 3, which the model put in the
- * coal topic: its sentence has 0 words in topic 1 and 2 in topic 2, the word occurs nowhere
- * else, the topics hold 13 and 10 words. p = 0.21 / 0.79; `set.seed(2026); runif(1)` gives
- * 0.699, above 0.21, so "rada" goes to topic 2, the KRS topic.
+ * V = 19 distinct words. The code has the three pairs of counts typed in from the picture
+ * and two short lines, one per question. "rada": p = 0.21 / 0.79; `set.seed(2026);
+ * runif(1)` gives 0.699, above 0.21, so it goes to topic 2, the KRS topic. With alpha = 0
+ * a sentence without words in topic 1 can never get one; topicmodels' default 50 / k = 25
+ * is a chip.
  *
- * The silent trap is alpha: with 0 a sentence without words in topic 1 can never get one
- * (p = 0); with topicmodels' default for Gibbs, 50 / k = 25 at k = 2, the sentence counts
- * barely matter (0.43 / 0.57). The smoothing prior of the words is topicmodels' `delta`,
- * named so here (not beta) since D189: beta is the model's word-in-topic output.
- *
- * The task is the same step for "mandat" of sentence 1: 1 and 3 words of the sentence in
- * the topics, p(topic 1) = 0.285. Forgetting alpha gives 0.210, leaving the word in its own
- * counts 0.861. All figures from R 4.6.2 (scratchpad g71.R); the engine's runif() is R's
- * generator (D109).
+ * The task is the same step for "mandat" of sentence 1: 1 and 3 words of the sentence,
+ * p(topic 1) = 0.285. Only the first pair changes; the trap is counting the word itself.
+ * The smoothing of the words is topicmodels' `delta` (D189); `beta` is the second line's
+ * name because it is exactly the beta of exercise 72. All figures from R 4.6.2.
  */
 
 import { typedIn, oneCell } from './schema.js';
@@ -42,38 +42,32 @@ zdania <- data.frame(
 zdania$temat <- c(2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1,
                   2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)`;
 
-const OUT = 'reszta <- zdania[-12, ]';
-const DOC = `z3 <- reszta[reszta$zdanie == 3, ]
-w_zdaniu <- c(sum(z3$temat == 1), sum(z3$temat == 2))`;
-const WORD = `r <- reszta[reszta$lemat == "rada", ]
-slowo <- c(sum(r$temat == 1), sum(r$temat == 2))
-w_temacie <- c(sum(reszta$temat == 1),
-               sum(reszta$temat == 2))`;
-const params = (alfa) => `alfa <- ${alfa}
+const BOARD = {
+  kind: 'gibbs', words: 'zdania', doc: 'zdanie', word: 'lemat', topic: 'temat', alpha: 1, delta: 0.1,
+};
+const pairs = (sentence) => `# każda para: temat 1, temat 2
+w_zdaniu <- c(${sentence})
+slowo <- c(0, 0)
+w_temacie <- c(13, 10)`;
+const params = (alfa) => `# alfa i delta: dodatek zamiast zer
+alfa <- ${alfa}
 delta <- 0.1
 V <- length(unique(zdania$lemat))`;
-const P = `# słowa tematu w zdaniu × udział słowa w temacie
-# (ten udział to beta z następnego ćwiczenia;
-# alfa i delta to dodane, udawane słowa)
-waga <- (w_zdaniu + alfa) * (slowo + delta) /
+const WEIGHTS = `# pytanie 1 (zdanie) i pytanie 2 (słowo)
+ze_zdania <- w_zdaniu + alfa
+beta <- (slowo + delta) /
   (w_temacie + V * delta)
+waga <- ze_zdania * beta
 p <- waga / sum(waga)`;
-const upTo = (alfa) => `${OUT}\n${DOC}\n${WORD}\n${params(alfa)}\n${P}`;
-const JUDGE = `reszta <- zdania[-1, ]
-z1 <- reszta[reszta$zdanie == 1, ]
-w_zdaniu <- c(sum(z1$temat == 1), sum(z1$temat == 2))
-r <- reszta[reszta$lemat == "sędzia", ]
-slowo <- c(sum(r$temat == 1), sum(r$temat == 2))
-w_temacie <- c(sum(reszta$temat == 1),
-               sum(reszta$temat == 2))
-${params(1)}
-${P}`;
+const upTo = (alfa, sentence = '0, 2') => `${pairs(sentence)}\n${params(alfa)}\n${WEIGHTS}`;
 const DRAW = `set.seed(2026)
 los <- runif(1)
 los
 ifelse(los < p[1], 1, 2)`;
 
-const SOLUTION = `reszta <- zdania[-2, ]
+const SOLUTION = `${upTo(1, '1, 3')}\np[1]`;
+/** The same step with every count taken from the table by R. */
+const COUNTED = `reszta <- zdania[-2, ]
 z1 <- reszta[reszta$zdanie == 1, ]
 w_zdaniu <- c(sum(z1$temat == 1), sum(z1$temat == 2))
 r <- reszta[reszta$lemat == "mandat", ]
@@ -81,8 +75,7 @@ slowo <- c(sum(r$temat == 1), sum(r$temat == 2))
 w_temacie <- c(sum(reszta$temat == 1),
                sum(reszta$temat == 2))
 ${params(1)}
-${P}
-p[1]`;
+${WEIGHTS}`;
 
 const number = (raw) => {
   const value = oneCell(raw);
@@ -108,85 +101,84 @@ export const topicGibbs = {
 
   scenes: [
     {
-      say: 'Model poprawia tematy słowo po słowie. Bierze „rada” ze zdania 3 i wyjmuje je z tabeli.',
-      code: `${OUT}\nzdania[12, ]`,
-      pick: 'zdania[12, ]',
+      say: 'Na początku tematy są **losowe**. Model poprawia je słowo po słowie, wiele razy.',
+      picture: { ...BOARD, mode: 'run', seed: 1086, sweeps: 10, groups: [[1, 2, 3], [4, 5, 6]] },
     },
     {
-      say: 'W zdaniu 3 temat 1 ma 0 słów, temat 2 dwa. „rada” nie pada nigdzie indziej: 0 i 0.',
-      code: `${OUT}\n${DOC}\n${WORD}\nw_zdaniu\nslowo\nw_temacie`,
-      pick: 'slowo',
+      say: 'Zobacz jeden taki krok z bliska. O temat słowa „rada” model pyta zdanie i samo słowo.',
+      picture: { ...BOARD, mode: 'step', row: 12, seed: 2026 },
     },
     {
-      say: 'Temat 1: (0+1) × (0+0,1) / (13+1,9) = 0,007. Temat 2: 0,025. Po podzieleniu 0,21 i 0,79.',
+      say: 'Ten sam krok dla „sędzia”. Tu zdanie nic nie rozstrzyga, a decyduje samo słowo.',
+      picture: { ...BOARD, mode: 'step', row: 1, seed: 2026 },
+    },
+    {
+      say: 'Teraz w R. `zdania[-12, ]` wyjmuje „rada”. Zostaje 13 słów tematu 1 i 10 słów tematu 2.',
+      code: 'reszta <- zdania[-12, ]\ncount(reszta, temat)',
+      pick: 'count(reszta, temat)',
+    },
+    {
+      say: 'Mnożymy odpowiedzi na oba pytania i dzielimy przez sumę. Wychodzą szanse 0,21 i 0,79.',
       code: `${upTo(1)}\nround(p, 2)`,
       pick: 'round(p, 2)',
     },
     {
-      say: '„sędzia” w zdaniu 1: tematy mają po 2 słowa, ale ono jest 2 razy w temacie 2. p[1] = 0,03.',
-      code: `${JUDGE}\nslowo\nround(p, 2)`,
-      pick: 'round(p, 2)',
-    },
-    {
-      say: 'Model losuje. Wyszło 0,699, więcej niż p[1], więc „rada” trafia do tematu 2.',
+      say: '`runif(1)` losuje liczbę od 0 do 1. Poniżej 0,21 to temat 1. Wyszło 0,699: temat 2.',
       code: `${upTo(1)}\n${DRAW}`,
       pick: 'ifelse(los < p[1], 1, 2)',
     },
     {
-      say: 'Przy alfa = 0 zdanie bez słów tematu 1 nigdy go nie dostanie: p[1] to dokładnie 0.',
+      say: 'Po co jest alfa? Bez niej temat, którego nie ma w zdaniu 3, ma szansę 0 i nie wygra nigdy.',
       code: `${upTo(0)}\nround(p, 2)`,
-      pick: 'round(p, 2)',
-    },
-    {
-      say: 'Domyślne alfa w topicmodels to 50 / k = 25. Wtedy zdanie prawie nie gra roli: 0,43 i 0,57.',
-      code: `${upTo(25)}\nround(p, 2)`,
       pick: 'round(p, 2)',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Zmień alfa, delta albo ziarno losowania.',
+    say: 'Twoja kolej. Domyślne alfa w topicmodels to 50 / k, tutaj 25. Sprawdź, co zmienia.',
     code: `${upTo(1)}\nround(p, 2)`,
     chips: [
+      `${upTo(25)}\nround(p, 2)`,
       `${upTo(0.1)}\nround(p, 2)`,
-      `${upTo(1).replace('delta <- 0.1', 'delta <- 1')}\nround(p, 2)`,
       `${upTo(1)}\nset.seed(7)\nrunif(1) < p[1]`,
     ],
   },
 
   task: {
-    prompt: 'Zrób ten sam krok dla „mandat” w zdaniu 1 (wiersz 2). Jakie jest p[1], szansa tematu 1?',
+    prompt: 'Zrób ten krok dla „mandat” ze zdania 1 (wiersz 2). Popraw pary liczb i podaj p[1], szansę tematu 1.',
     starter: `${upTo(1)}\np[1]`,
     check,
     solution: SOLUTION,
     hints: [
-      'Wyjmij wiersz 2: `reszta <- zdania[-2, ]`, potem licz w zdaniu 1 i dla słowa „mandat”.',
-      'Zmień trzy miejsca kodu ze sceny: `zdania[-2, ]`, `zdanie == 1` i `"mandat"`.',
+      'Wypisz zdanie 1: `zdania[zdania$zdanie == 1, ]`. Pomiń „mandat” i policz tematy pozostałych czterech słów.',
+      '„mandat” miało temat 1 i nie pada nigdzie indziej, tak jak „rada”. Zmienia się tylko para `w_zdaniu`.',
     ],
     messages: {
-      typed: 'Liczba ma wyjść z kodu. Policz trzy części z tabeli `zdania`.',
-      noAlpha: 'Brakuje alfa w pierwszej części. Ma być `(w_zdaniu + alfa)`.',
-      notRemoved: '„mandat” liczy się tu sam ze sobą. Najpierw wyjmij jego wiersz: `zdania[-2, ]`.',
+      typed: 'Liczba ma wyjść z kodu. Popraw pary liczb i zostaw obliczenia.',
+      noAlpha: 'Brakuje alfa w odpowiedzi zdania. Ma być `w_zdaniu + alfa`, a alfa to 1.',
+      ownSentence: '„mandat” liczy się tu samo ze sobą. Wyjmij je ze zdania 1: zostają cztery słowa, a nie pięć.',
+      ownTopic: '„mandat” wciąż jest w temacie 1. Po wyjęciu zostaje w nim 13 słów, a nie 14.',
+      notRemoved: '„mandat” liczy się tu samo ze sobą. Najpierw je wyjmij, potem licz wszystkie trzy pary.',
+      swapped: 'Liczby w parze są zamienione. Pierwsza jest dla tematu 1, a druga dla tematu 2.',
       notNormalized: 'To jeszcze waga. Podziel ją przez sumę wag: `waga / sum(waga)`.',
       otherTopic: 'To szansa tematu 2. Pytanie jest o temat 1, czyli `p[1]`.',
       wrongV: 'V to liczba różnych słów, nie wierszy: `length(unique(zdania$lemat))`, czyli 19.',
-      wholeP: 'To cały wektor p. Cel to jedna liczba: `p[1]`.',
-      sentence3: 'Zostało zdanie 3. „mandat” jest w zdaniu 1: `reszta$zdanie == 1`.',
-      stillJudge: 'To wynik sceny dla „sędzia”. Wyjmij wiersz 2 i policz dla „mandat”.',
-      row1: 'Wyjęty jest wiersz 1, „sędzia”. „mandat” to wiersz 2: `reszta <- zdania[-2, ]`.',
-      stillRada: 'To wciąż wynik dla „rada”. Wyjmij wiersz 2 i policz dla „mandat” w zdaniu 1.',
-      general: 'Jeszcze nie to. Wyjmij wiersz 2, czyli „mandat”: `zdania[-2, ]`. Potem weź zdanie 1 i policz trzy części.',
+      wholeP: 'To szanse obu tematów. Cel to jedna liczba, szansa tematu 1: `p[1]`.',
+      stillRada: 'To wciąż wynik dla „rada”. Policz tematy słów w zdaniu 1 i popraw `w_zdaniu`.',
+      general: 'Jeszcze nie to. W zdaniu 1 pomiń „mandat” i policz, ile słów ma temat 1, a ile 2. To para `w_zdaniu`.',
     },
     success: 'Dobrze. p[1] = 0,29: „mandat” raczej przejdzie do tematu 2.',
-    note: 'Model robi ten krok dla każdego słowa po kolei, ponad tysiąc razy. Kolumna `temat` to stan po ostatnim.',
+    note: 'topicmodels robi ten krok dla każdego słowa ponad tysiąc razy. `beta` z tego kodu wróci w następnym ćwiczeniu.',
 
     nearMisses: [
-      { name: 'alpha left out', expect: 'noAlpha', code: SOLUTION.replace('(w_zdaniu + alfa)', 'w_zdaniu') },
-      { name: 'word not taken out', expect: 'notRemoved', code: SOLUTION.replace('reszta <- zdania[-2, ]', 'reszta <- zdania') },
+      { name: 'alpha left out', expect: 'noAlpha', code: SOLUTION.replace('w_zdaniu + alfa', 'w_zdaniu') },
+      { name: 'word left in its sentence', expect: 'ownSentence', code: SOLUTION.replace('c(1, 3)', 'c(2, 3)') },
+      { name: 'word left in its topic', expect: 'ownTopic', code: SOLUTION.replace('c(13, 10)', 'c(14, 10)') },
+      { name: 'word left in both', expect: 'notRemoved', code: SOLUTION.replace('c(1, 3)', 'c(2, 3)').replace('c(13, 10)', 'c(14, 10)') },
+      { name: 'word not taken out of the table', expect: 'notRemoved', code: `${COUNTED.replace('zdania[-2, ]', 'zdania')}\np[1]` },
+      { name: 'pair swapped', expect: 'swapped', code: SOLUTION.replace('c(1, 3)', 'c(3, 1)') },
       { name: 'weight, not probability', expect: 'notNormalized', code: SOLUTION.replace(/p\[1\]$/, 'waga[1]') },
       { name: 'topic 2', expect: 'otherTopic', code: SOLUTION.replace(/p\[1\]$/, 'p[2]') },
-      { name: 'the scene for sędzia', expect: 'stillJudge', code: `${JUDGE}\np[1]` },
-      { name: 'row 1 taken out', expect: 'row1', code: SOLUTION.replace('reszta <- zdania[-2, ]', 'reszta <- zdania[-1, ]') },
       { name: 'V counts rows', expect: 'wrongV', code: SOLUTION.replace('V <- length(unique(zdania$lemat))', 'V <- 24') },
       { name: 'the whole vector', expect: 'wholeP', code: SOLUTION.replace(/p\[1\]$/, 'p') },
       { name: 'still the scene word', expect: 'stillRada', code: `${upTo(1)}\np[1]` },
@@ -197,14 +189,14 @@ export const topicGibbs = {
       if (result?.reason === 'typed') return 'typed';
       if (value && isAtomic(value) && rLength(value) === 2) return 'wholeP';
       if (/V\s*<-\s*(24|nrow)/.test(code)) return 'wrongV';
-      if (/mandat/.test(code) && /zdanie\s*==\s*3/.test(code)) return 'sentence3';
       const x = number(value);
-      const near = (y) => Math.abs(x - y) < 0.001;
-      if (near(0.0316) || Math.abs(x - 0.0316) < 0.0005) return 'stillJudge';
-      if (Math.abs(x - 0.883) < 0.001 && /-\s*1\b/.test(code)) return 'row1';
-      if (near(0.2102473) && (!/mandat/.test(code) || /-\s*12\b/.test(code))) return 'stillRada';
-      if (near(0.2102473)) return 'noAlpha';
-      if (near(0.860618)) return 'notRemoved';
+      const near = (y) => Math.abs(x - y) < 0.0005;
+      // Without alpha "mandat" gives the same 0.2102 as "rada" with it: the pair tells them apart.
+      if (near(0.2102473)) return /w_zdaniu\s*<-\s*c\(\s*0\s*,\s*2\s*\)/.test(code) ? 'stillRada' : 'noAlpha';
+      if (near(0.3746262)) return 'ownSentence';
+      if (near(0.2723005)) return 'ownTopic';
+      if (near(0.3595277) || near(0.8606177)) return 'notRemoved';
+      if (near(0.6150342)) return 'swapped';
       if (near(0.01342282)) return 'notNormalized';
       if (near(1 - GOAL)) return 'otherTopic';
       return 'general';

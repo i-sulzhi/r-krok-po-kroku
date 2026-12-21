@@ -2038,3 +2038,37 @@ button.gl-anat:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--
 .tp-seg { display: flex; align-items: center; justify-content: center; font: 600 11px var(--mono); color: var(--accent-ink); white-space: nowrap; overflow: hidden; }
 .tp-seg.tp-t1 { background: var(--tp1); }
 .tp-seg.tp-t2 { background: var(--tp2); }
+
+/* How a topic model finds its topics (D209): the same words, one of them being drawn again. */
+.gb-tok { transition: background .3s ease, border-color .3s ease, opacity .3s ease; }
+.gb-mark { font-size: 10px; font-weight: 700; color: var(--ink-soft); }
+.gb-now { outline: 3px solid var(--ink); outline-offset: 1px; }
+.gb-lit { outline: 2px solid var(--tp2); outline-offset: 1px; }
+.gb-lit.tp-t1 { outline-color: var(--tp1); }
+.gb-out { border-style: dashed; background: var(--bg-sunken); }
+.gb-doc { transition: opacity .3s ease; }
+.gb-dim { opacity: .35; }
+.gb-extra:empty { display: none; }
+.gb-extra { display: grid; gap: 6px; margin-top: 14px; }
+.gb-row { display: grid; grid-template-columns: minmax(0, 1.6fr) 1fr 1fr; gap: 8px; align-items: center; }
+.gb-q { font-size: 13px; color: var(--ink-soft); }
+.gb-a { padding: 4px 6px; border-radius: 6px; text-align: center; font: 600 14px var(--mono); color: var(--ink); }
+.gb-a.tp-t1 { background: color-mix(in srgb, var(--tp1) 14%, var(--bg-panel)); }
+.gb-a.tp-t2 { background: color-mix(in srgb, var(--tp2) 14%, var(--bg-panel)); }
+.gb-head .gb-a { font: 700 13px var(--sans); }
+.gb-strip { position: relative; margin-top: 4px; padding-top: 32px; }
+.gb-bar { height: 28px; }
+.gb-pin {
+  position: absolute; top: 0; transform: translateX(-50%); display: grid; justify-items: center;
+  font-size: 11px; line-height: 1.2; color: var(--ink); animation: gb-drop .6s ease-out;
+}
+.gb-pin-text { font: 700 13px var(--mono); }
+@keyframes gb-drop { from { transform: translate(-50%, -14px); opacity: 0; } }
+.gb-scale { position: relative; display: flex; justify-content: space-between; margin-top: 2px; font: 500 12px var(--mono); color: var(--ink-soft); }
+.gb-cut { position: absolute; transform: translateX(-50%); }
+/* On a phone the board is taller than the screen: the sentence that explains it goes first. */
+@media (max-width: 980px) {
+  .gb-stage { display: flex; flex-direction: column; }
+  .gb-stage .st-caption { order: -1; margin: 0 0 10px; }
+  .gb-stage .tp-doc { grid-template-columns: 4.4em 1fr; }
+}
