@@ -472,7 +472,7 @@ of exercise 21 in D70 by D74).
 | D209 | Exercise 71: an animation of Gibbs sampling and one step in five clicks before any code, half the code, a task that changes one pair | b97542e (2026-12-21) |
 | D210 | Exercise 71 after a Haiku student (6/10): the sentence to count is drawn above the task, why the model draws, captions for `runif()` and `ifelse()` | f803fe5 (2026-12-21) |
 | D211 | Lecture 9 after audit rounds 5-6 (Opus 88, Sonnet 94.5, Haiku 73; goal 90 each, round 7 paused): terms under the sentences, a reading scene in 72, the choice of k and a new task in 73, checks in 68, engine messages | 9938c3b (2026-12-22) |
-| D212 | Lecture 9 after audit rounds 7-15 (Opus 90, Sonnet 94.5, Haiku 80; the author accepted 80 for the weak student): exercise 71 one question per scene, a new task in 73, pictures of tables over 40 rows no longer show rows of NA, `count(wt = )` | committed, not deployed |
+| D212 | Lecture 9 after audit rounds 7-15 (Opus 90, Sonnet 94.5, Haiku 80; the author accepted 80 for the weak student): exercise 71 one question per scene, a new task in 73, pictures of tables over 40 rows no longer show rows of NA, `count(wt = )` | 6cbee44 (2026-12-22) |
 
 ## 5. State on 2026-10-26
 
