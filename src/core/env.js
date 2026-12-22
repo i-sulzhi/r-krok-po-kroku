@@ -14,6 +14,10 @@ import { t } from '../i18n/index.js';
 
 let envCounter = 0;
 
+/** Real R functions the trainer does not have: told apart from a misspelt name (D211). */
+const REAL_FUNCTIONS = new Set(['colSums', 'rowSums', 'colMeans', 'rowMeans', 'with', 'apply', 'lapply', 'tapply', 'aggregate',
+  'merge', 'as.matrix', 'matrix', 'unite', 'separate', 'cast_dtm', 'tidy', 'LDA', 'perplexity', 'slice_sample', 'kable']);
+
 export class Env {
   /**
    * @param {Env|null} parent
@@ -54,6 +58,7 @@ export class Env {
       env = env.parent;
     }
     trace?.emit(EV.LOOKUP, { name, node, chain, foundIn: null });
+    if (mustBeFunction && REAL_FUNCTIONS.has(name)) throw new RError('err.fnElsewhere', node, { name });
     throw new RError(mustBeFunction ? 'err.fnNotFound' : 'err.objNotFound', node, { name });
   }
 

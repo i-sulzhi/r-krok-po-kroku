@@ -67,9 +67,29 @@ export const topicIntro = {
   title: 'Czym jest model tematów?',
   setup: SETUP,
 
+  terms: {
+    krs: {
+      name: 'KRS',
+      say: 'Krajowa Rada Sądownictwa, organ, który wskazuje kandydatów na sędziów. Tego dnia Sejm spierał się o nią.',
+    },
+    k: {
+      name: 'k',
+      say: 'liczba tematów. Podaje ją badacz przed uruchomieniem modelu, a model jej nie poprawia.',
+    },
+    temat: {
+      name: 'temat',
+      say: 'lista słów, które model często stawia razem. Model zna tylko numer tematu.',
+    },
+    alfa: {
+      name: 'alfa',
+      say: 'mały dodatek dla każdego tematu, tu 1. Dzięki niemu żaden temat nie ma udziału 0. Temat 1 ma 2 słowa + 1. Całe zdanie ma 5 słów + 1 + 1. Udział to 3 / 7 = 43%.',
+    },
+  },
+
   scenes: [
     {
       say: 'O czym mówił Sejm 20 grudnia 2023? **Model tematów** szuka słów, które padają razem.',
+      terms: ['krs'],
       code: WORDS,
       pick: WORDS,
     },
@@ -79,14 +99,17 @@ export const topicIntro = {
     },
     {
       say: 'Każde słowo dostaje **temat**. Ile ma być tematów, mówimy modelowi sami: tu **k = 2**.',
+      terms: ['k'],
       picture: { ...PICTURE, step: 'words' },
     },
     {
       say: 'Temat to lista słów, które są w nim częste. Nazwę, na przykład „sądy”, daje badacz.',
+      terms: ['temat'],
       picture: { ...PICTURE, step: 'topics' },
     },
     {
-      say: 'Zdanie to **mieszanka**: 2 z 5 słów zdania 1 to temat 1. Alfa daje +1: (2+1)/(5+2) = 43%.',
+      say: 'Zdanie to **mieszanka**: 2 z 5 słów zdania 1 to temat 1. Z dodatkiem **alfa** to 43%.',
+      terms: ['alfa'],
       picture: { ...PICTURE, step: 'mix' },
     },
     {
@@ -95,14 +118,15 @@ export const topicIntro = {
       pick: COUNT,
     },
     {
-      say: 'Pięć pojęć, które wrócą w ćwiczeniach i w laboratorium 4.',
+      say: 'Sześć pojęć, które wrócą w ćwiczeniach i w laboratorium 4.',
       picture: {
         ...PICTURE,
         step: 'terms',
         terms: [
-          { name: '**Dokument** (document)', say: 'Jednostka, którą model dostaje: tu zdanie, w laboratorium cała mowa.' },
+          { name: '**Dokument** (document)', say: 'Jednostka, którą model dostaje: tu zdanie, w laboratorium cała mowa (wypowiedź).' },
           { name: '**Temat** (topic)', say: 'Lista słów z ich prawdopodobieństwem w temacie, w R kolumna beta. Nazwy nie ma.' },
           { name: '**Mieszanka** (gamma)', say: 'Jaką część dokumentu zajmuje każdy temat. Części sumują się do 1.' },
+          { name: '**alfa**', say: 'Dodatek dla każdego tematu w każdym dokumencie. Im większy, tym bardziej mieszane dokumenty.' },
           { name: '**k**', say: 'Liczba tematów. Podaje ją badacz, model jej nie szuka.' },
           { name: '**LDA** (latent Dirichlet allocation)', say: 'Najczęstszy model tematów. W R pakiet topicmodels, w laboratorium 4.' },
         ],
@@ -111,7 +135,7 @@ export const topicIntro = {
   ],
 
   play: {
-    say: 'Twoja kolej. Porównaj tematy z debatami albo policz słowa w zdaniach.',
+    say: 'Twoja kolej. Kliknij wariant i sprawdź: czy każda debata ma swój temat?',
     code: 'count(zdania, debata, temat)',
     chips: [
       'count(zdania, zdanie, temat)',
@@ -138,7 +162,7 @@ export const topicIntro = {
       general: 'Jeszcze nie to. Policz wiersze, w których `temat` jest równy 1.',
     },
     success: 'Dobrze. Do tematu 1 trafiło 14 słów z 24.',
-    note: 'Na sześciu zdaniach to jeden udany przebieg: przy innym ziarnie tematy wyjdą inne. Czyta je badacz.',
+    note: 'Na sześciu zdaniach to jeden udany przebieg: przy innym losowym starcie tematy wyjdą inne. Czyta je badacz.',
 
     nearMisses: [
       { name: 'topic 2', expect: 'other', code: 'sum(zdania$temat == 2)' },

@@ -40,6 +40,9 @@ import { getProgress, getTaskProgress, markSeen, markDone, noteAttempt, noteHint
 
 export { markup };
 
+const termList = (terms) => el('div.ls-terms', terms.map((term) => el('p.ls-term',
+  el('strong', { html: markup(term.name) }), ': ', el('span', { html: markup(term.say) }))));
+
 export class LessonView {
   /**
    * @param {HTMLElement} host
@@ -189,6 +192,7 @@ export class LessonView {
     if (scene.picture) return this.renderPicture(scene);
     const node = el('div.ls-step',
       el('p.ls-say', { html: markup(scene.say) }),
+      this.renderTerms(scene),
       liveHost);
     this.live = new LiveCode(liveHost, {
       code: scene.code,
@@ -232,7 +236,7 @@ export class LessonView {
       this.opts.memory?.show(data.env, new Set());
       this.gloss.update(null, '');
       view.play();
-      return el('div.ls-step', el('p.ls-say', { html: markup(scene.say) }), view.left);
+      return el('div.ls-step', el('p.ls-say', { html: markup(scene.say) }), this.renderTerms(scene), view.left);
     }
     if (scene.picture.kind === 'ml') {
       // What machine learning is (D115): an interactive picture, no code yet.
@@ -251,6 +255,20 @@ export class LessonView {
     return el('div.ls-step', el('p.ls-say', { html: markup(scene.say) }), survey.left);
   }
 
+  /** What a scene's new words, columns and figures mean (D211): one line each, under the sentence. */
+  renderTerms(scene) {
+    const terms = (scene.terms || []).map((key) => this.lesson.terms[key]);
+    return terms.length ? termList(terms) : null;
+  }
+
+  /** The same lines, all of them, folded: at hand in the practice step and the task. */
+  renderAllTerms() {
+    const terms = Object.values(this.lesson.terms || {});
+    return terms.length
+      ? el('details.ls-all-terms', el('summary', t('ls.allTerms', { n: terms.length })), termList(terms))
+      : null;
+  }
+
   renderPlay(liveHost) {
     const play = this.lesson.play;
     const chips = el('div.ls-chips', play.chips.map((code) => el('button.ls-chip', {
@@ -267,7 +285,8 @@ export class LessonView {
       el('p.ls-say', { html: markup(play.say || t('ls.playSay')) }),
       chips,
       liveHost,
-      python);
+      python,
+      this.renderAllTerms());
     this.live = new LiveCode(liveHost, {
       code: withKeep(play, play.code),
       setup: this.lesson.setup,
@@ -312,7 +331,8 @@ export class LessonView {
       task.picture ? renderGibbsSentence(task.picture, this.lesson.setup) : null,
       this.compareHost,
       offer,
-      liveHost);
+      liveHost,
+      this.renderAllTerms());
 
     // Buttons, verdict and hints sit right under the code, before the stage: the
     // student types, checks, and reads the answer without scrolling past pictures.

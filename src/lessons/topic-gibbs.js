@@ -45,9 +45,10 @@ zdania$temat <- c(2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1,
 const BOARD = {
   kind: 'gibbs', words: 'zdania', doc: 'zdanie', word: 'lemat', topic: 'temat', alpha: 1, delta: 0.1,
 };
-const pairs = (sentence) => `# każda para: temat 1, temat 2
+const pairs = (sentence) => `# trzy pary liczb z obrazka: temat 1, temat 2
 w_zdaniu <- c(${sentence})
 slowo <- c(0, 0)
+# ile słów ma cały temat, bez wyjętego
 w_temacie <- c(13, 10)`;
 const params = (alfa) => `# dodatki, żeby nie było szansy 0:
 # alfa w pytaniu 1, delta w 2
@@ -55,11 +56,12 @@ alfa <- ${alfa}
 delta <- 0.1
 # V: ile jest różnych słów
 V <- length(unique(zdania$lemat))`;
-const WEIGHTS = `# pytanie 1: zdanie
+const ANSWERS = `# pytanie 1: zdanie
 ze_zdania <- w_zdaniu + alfa
 # pytanie 2: słowo
 beta <- (slowo + delta) /
-  (w_temacie + V * delta)
+  (w_temacie + V * delta)`;
+const WEIGHTS = `${ANSWERS}
 # razem: mnożymy i dzielimy przez sumę
 waga <- ze_zdania * beta
 p <- waga / sum(waga)`;
@@ -103,6 +105,29 @@ export const topicGibbs = {
   title: 'Jeden krok w środku modelu',
   setup: SETUP,
 
+  terms: {
+    p: {
+      name: 'waga i p',
+      say: '`waga` to iloczyn obu odpowiedzi, a `p` to jej część w sumie, więc oba p dają razem 1. Pierwsza liczba jest dla tematu 1, druga dla tematu 2.',
+    },
+    zero: {
+      name: 'co tu zmieniamy',
+      say: 'tylko jedną liczbę: `alfa <- 0` zamiast 1. Reszta kodu jest ta sama co w scenie 5.',
+    },
+    alfa: {
+      name: 'alfa',
+      say: 'dodatek do liczby słów zdania w każdym temacie, tu 1. Zdanie może dostać temat, którego jeszcze nie ma.',
+    },
+    delta: {
+      name: 'delta',
+      say: 'taki sam dodatek dla słowa, tu 0,1. Temat może dostać słowo, którego jeszcze nie ma. Bez niej „rada” miałaby 0 w obu tematach.',
+    },
+    los: {
+      name: 'runif(1)',
+      say: 'losuje liczbę od 0 do 1. `set.seed(2026)` ustawia **ziarno**, czyli start losowania (ang. seed), więc u każdego wychodzi ta sama liczba.',
+    },
+  },
+
   scenes: [
     {
       say: 'Na początku tematy są **losowe**. Model poprawia je słowo po słowie, wiele razy.',
@@ -117,33 +142,41 @@ export const topicGibbs = {
       picture: { ...BOARD, mode: 'step', row: 1, seed: 2026 },
     },
     {
-      say: 'Teraz w R. `zdania[-12, ]` wyjmuje „rada”. Zostaje 13 słów tematu 1 i 10 słów tematu 2.',
-      code: 'reszta <- zdania[-12, ]\ncount(reszta, temat)',
-      pick: 'count(reszta, temat)',
+      say: 'Teraz w R, znowu „rada”. Pytanie 1 to `ze_zdania`, pytanie 2 to `beta`.',
+      terms: ['alfa', 'delta'],
+      code: `${pairs('0, 2')}\n${params(1)}\n${ANSWERS}\nround(beta, 3)`,
+      pick: 'round(beta, 3)',
     },
     {
-      say: 'Pytanie 1 to `ze_zdania`, pytanie 2 to `beta`. Po mnożeniu wychodzą szanse 0,21 i 0,79.',
+      say: 'Mnożymy obie odpowiedzi i dzielimy przez ich sumę. To szanse 0,21 i 0,79, razem 1.',
+      terms: ['p'],
       code: `${upTo(1)}\nround(p, 2)`,
       pick: 'round(p, 2)',
     },
     {
-      say: 'Model losuje, żeby nie utknąć przy złym starcie. Wyszło 0,699, a to nad 0,21: temat 2.',
+      say: 'Model losuje, żeby rzadziej utknąć. Wyszło 0,699, to więcej niż 0,21, więc temat 2.',
+      terms: ['los'],
       code: `${upTo(1)}\n${DRAW}`,
       pick: 'ifelse(los < p[1], 1, 2)',
     },
     {
-      say: 'Po co alfa? Bez niej temat, którego nie ma żadne inne słowo zdania 3, ma szansę 0.',
+      say: 'Po co alfa? Bez niej temat 1 ma szansę 0, bo nie ma go żadne inne słowo zdania 3.',
+      terms: ['zero'],
       code: `${upTo(0)}\nround(p, 2)`,
       pick: 'round(p, 2)',
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Przy 2 tematach topicmodels daje alfa 25. Co zrobi to z szansami?',
+    say: 'Twoja kolej. topicmodels daje alfa 50 / k, przy 2 tematach 25. Co zrobi to z szansami?',
     code: `${upTo(1)}\nround(p, 2)`,
     chips: [
-      `${upTo(25)}\nround(p, 2)`,
+      `# duża alfa waży więcej niż słowa zdania,
+# więc szanse się wyrównują
+${upTo(25)}\nround(p, 2)`,
       `${upTo(0.1)}\nround(p, 2)`,
+      `# bez delty oba tematy mają 0, a 0 / 0 to NaN
+${upTo(1).replace('delta <- 0.1', 'delta <- 0')}\np`,
       `${upTo(1)}\nset.seed(7)\nrunif(1) < p[1]`,
     ],
   },
@@ -156,13 +189,15 @@ export const topicGibbs = {
     solution: SOLUTION,
     hints: [
       'Zdanie 1 stoi nad kodem. Pomiń „mandat”. Ile z pozostałych czterech słów ma temat 1, a ile temat 2?',
-      '„mandat” miało temat 1 i nie pada nigdzie indziej, tak jak „rada”. Zmienia się tylko para `w_zdaniu`.',
+      '„mandat”, jak „rada”, miało temat 1 i nie pada nigdzie indziej. Pary `slowo` i `w_temacie` zostają bez zmian.',
     ],
     messages: {
       typed: 'Liczba ma wyjść z kodu. Popraw pary liczb i zostaw obliczenia.',
       noAlpha: 'Brakuje alfa w odpowiedzi zdania. Ma być `w_zdaniu + alfa`, a alfa to 1.',
       ownSentence: '„mandat” liczy się tu samo ze sobą. Wyjmij je ze zdania 1: zostają cztery słowa, a nie pięć.',
       ownTopic: '„mandat” wciąż jest w temacie 1. Po wyjęciu zostaje w nim 13 słów, a nie 14.',
+      otherPair: 'Para `w_zdaniu` jest dobra. Zmieniło się coś innego: `slowo` ma być `c(0, 0)`, a `w_temacie` `c(13, 10)`.',
+      ownWord: '„mandat” liczy się tu samo ze sobą w parze `slowo`. Poza zdaniem 1 nie pada nigdzie, więc zostaje `c(0, 0)`.',
       notRemoved: '„mandat” liczy się tu samo ze sobą. Najpierw je wyjmij, potem licz wszystkie trzy pary.',
       swapped: 'Liczby w parze są zamienione. Pierwsza jest dla tematu 1, a druga dla tematu 2.',
       notNormalized: 'To jeszcze waga. Podziel ją przez sumę wag: `waga / sum(waga)`.',
@@ -181,6 +216,8 @@ export const topicGibbs = {
       { name: 'word left in its topic', expect: 'ownTopic', code: SOLUTION.replace('c(13, 10)', 'c(14, 10)') },
       { name: 'word left in both', expect: 'notRemoved', code: SOLUTION.replace('c(1, 3)', 'c(2, 3)').replace('c(13, 10)', 'c(14, 10)') },
       { name: 'word not taken out of the table', expect: 'notRemoved', code: `${COUNTED.replace('zdania[-2, ]', 'zdania')}\np[1]` },
+      { name: 'word counts itself elsewhere', expect: 'ownWord', code: SOLUTION.replace('slowo <- c(0, 0)', 'slowo <- c(1, 0)') },
+      { name: 'another pair changed', expect: 'otherPair', code: SOLUTION.replace('c(13, 10)', 'c(14, 9)') },
       { name: 'pair swapped', expect: 'swapped', code: SOLUTION.replace('c(1, 3)', 'c(3, 1)') },
       { name: 'weight, not probability', expect: 'notNormalized', code: SOLUTION.replace(/p\[1\]$/, 'waga[1]') },
       { name: 'topic 2', expect: 'otherTopic', code: SOLUTION.replace(/p\[1\]$/, 'p[2]') },
@@ -201,9 +238,11 @@ export const topicGibbs = {
       if (near(0.3746262)) return 'ownSentence';
       if (near(0.2723005)) return 'ownTopic';
       if (near(0.3595277) || near(0.8606177)) return 'notRemoved';
+      if (near(0.8145634)) return 'ownWord';
       if (near(0.6150342)) return 'swapped';
       if (near(0.01342282)) return 'notNormalized';
       if (near(1 - GOAL)) return 'otherTopic';
+      if (/w_zdaniu\s*<-\s*c\(\s*1\s*,\s*3\s*\)/.test(code) && !(/slowo\s*<-\s*c\(\s*0\s*,\s*0\s*\)/.test(code) && /w_temacie\s*<-\s*c\(\s*13\s*,\s*10\s*\)/.test(code))) return 'otherPair';
       return 'general';
     },
   },

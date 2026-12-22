@@ -54,6 +54,12 @@ export class App {
     // Every opening asks who is working (D17): on a lab computer the last person to
     // use this browser is usually someone else.
     this.showWho();
+    // A link to an exercise, followed while the page is already open.
+    if (typeof window !== 'undefined') {
+      window.addEventListener?.('hashchange', () => {
+        if (this.overlay.hidden && /^#\d+$/.test(window.location.hash)) this.openPlace();
+      });
+    }
   }
 
   /** Continue where the chosen person left off, unless the address names an exercise. */

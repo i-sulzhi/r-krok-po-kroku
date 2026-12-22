@@ -5787,3 +5787,39 @@ Confirmed and changed:
   which way the condition went. The caption of `set.seed()` no longer promises `sample()`.
 - Scene 7: "a topic no other word of sentence 3 has" (the student read the old sentence as
   "a topic without this word"). The sandbox asks a question instead of quoting 50 / k.
+
+## D211: Lecture 9 after audit rounds 5 and 6 (goal: every reader at 90 or more)
+
+Fresh agents without context went through all of 66-73 and scored them with a fixed
+100-point rubric: Opus as the expert, Sonnet as a strong student, Haiku as a weak
+humanities student. Scores: round 5 86 / 91 / 62, round 6 88 / 94.5 / 73. The goal is 90
+for each and is **not reached yet**: round 7, on the state of this commit, was started and
+paused by the author. In round 6 the readers also got the list of functions taught in
+exercises 1-65, so part of the rise may come from the brief.
+
+- **Terms under the sentence.** The budget of 90 characters left new words unexplained. A
+  lesson now has `terms` (new words, columns, where stored figures come from, up to 190
+  characters each), a scene names up to two of them, and the practice step and the task fold
+  them all. A test checks that every term is shown in a scene.
+- **66:** alpha is explained where it appears; a colour key; a word may be in several topics.
+- **67, 70:** stored figures have names in the code. 67 accepts a rounded answer.
+- **68:** `count(zdania, zdanie, lemat) |> count(lemat)` is accepted (it was refused with a
+  false message); a typed "polski" is not. "Would cut the KRS topic" is gone: refitted, the
+  model still finds that topic. Topic B shows its real top eight.
+- **69:** the speaking topic goes because the filter removes verbs; 17 of its 27 KRS
+  speeches stay together (recomputed in WSL R).
+- **70:** "pani marszałek" (134) is the second most frequent pair of the day, so the scene
+  no longer says that the top two are "to być" and "nie być".
+- **71:** the formula takes two scenes instead of one; removing row 12 is only in the
+  picture; delta = 0 is a chip; the played run says that its start was chosen.
+- **72:** a scene that reads the speeches: the three with the largest gamma in topic 4 are
+  KRS-debate speeches about the media and the government. The gamma ceiling left (lab 4 has it).
+- **73:** how to choose k: for k = 3, 4, 6, how many of the ten top words of each topic come
+  back under seed 7 (8 6 10 / 8 8 9 4 / 8 6 8 7 7 7; WSL R, topicmodels 0.2.17). The task
+  asks for the share of stable topics at k = 6 (5 of 6); the old one tested only filtering.
+- **Engine:** a link `#72` works on an open page; a real R function the trainer lacks is no
+  longer called a spelling mistake; `sum(x$y = 1)` is told about `==`; `lead()` moves up and
+  `lag()` down in the glossary too.
+- **Lab 4:** says that its "wypowiedź" is the "mowa" of the exercises.
+
+Rejected: `%in%`, `set.seed()` and the negative index are taught earlier (52, 43, 5).

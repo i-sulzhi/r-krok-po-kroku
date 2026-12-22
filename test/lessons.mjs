@@ -68,7 +68,7 @@ const visible = (s) => String(s).replace(/\*\*|`/g, '').length;
  * "Less text" as a rule rather than a wish. A scene says where to look, in one
  * sentence; the picture explains. Budgets are characters of visible text.
  */
-const BUDGET = { title: 32, say: 90, prompt: 130, hint: 110, message: 130, success: 60, note: 120 };
+const BUDGET = { title: 32, say: 90, prompt: 130, hint: 110, message: 130, success: 60, note: 120, term: 190 };
 
 // Numbers the texts state, each with the code that proves it on the lesson's data.
 // A success message once said "Cztery osoby" where the data gives five: text and
@@ -207,7 +207,7 @@ const FACTS = {
     ['„wyrok” 12 razy', 'slowa7$ile[slowa7$lemat == "wyrok"]', 12],
     ['na 100 słów', '100', 100]],
   'topic-intro': [['tu **k = 2**', 'max(zdania$temat)', 2],
-    ['= 43%', 'round(100 * (sum(zdania$zdanie == 1 & zdania$temat == 1) + 1) / (sum(zdania$zdanie == 1) + 2))', 43],
+    ['to 43%', 'round(100 * (sum(zdania$zdanie == 1 & zdania$temat == 1) + 1) / (sum(zdania$zdanie == 1) + 2))', 43],
     ['2 z 5 słów zdania 1', 'sum(zdania$zdanie == 1 & zdania$temat == 1)', 2],
     ['z 5 słów zdania 1', 'sum(zdania$zdanie == 1)', 5],
     ['14 słów z 24', 'sum(zdania$temat == 1)', 14],
@@ -251,14 +251,13 @@ const FACTS = {
     ['Przy 80% wypada Polska', 'sum(LR$LIT > 75) - sum(LR$LIT > 80)', 1],
     ['Polska (76,9%)', 'LR$LIT[LR$kraj == "PL"]', 76.9],
     ['krajów jest 13', 'sum(LR$LIT > 75)', 13]],
-  'topic-dtm': [['114 komórek', 'length(unique(zdania$zdanie)) * length(unique(zdania$lemat))', 114],
+  'topic-dtm': [['to 114 komórek', 'length(unique(zdania$zdanie)) * length(unique(zdania$lemat))', 114],
     ['tylko 23 wiersze', 'nrow(count(zdania, zdanie, lemat))', 23],
     ['Zera to 80%', 'round(100 * (1 - nrow(count(zdania, zdanie, lemat)) / 114))', 80],
     ['Aż 16 z 19 słów', 'sum(count(count(zdania, zdanie, lemat), lemat)$n == 1)', 16],
     ['z 19', 'length(unique(zdania$lemat))', 19],
-    ['zer jest 97,5%', 'round(100 * (1 - 10430 / (133 * 3091)), 1)', 97.5],
+    ['aż 97,5%', 'round(100 * (1 - 10430 / (133 * 3091)), 1)', 97.5],
     ['w 133 mowach', '133', 133],
-    ['1753 z 3091', '3091', 3091],
     ['91 komórek ze 114', 'sum(unlist(pivot_wider(count(zdania, zdanie, lemat), names_from = lemat, values_from = n, values_fill = 0)[, -1]) == 0)', 91]],
   'topic-stop': [['21 z 31', '31', 31],
     ['mają po 3', 'max(count(zdania, lemat)$n)', 3],
@@ -270,17 +269,15 @@ const FACTS = {
     ['6 z 13 wierszy', 'nrow(udpipe(tekst2, "polish-pdb"))', 13],
     ['6 z 13', 'sum(udpipe(tekst2, "polish-pdb")$upos %in% c("NOUN", "ADJ"))', 6],
     ['Z 21856 słów', 'sum(czesci$n)', 21856],
-    ['zostawiają 15971', 'sum(czesci$n[czesci$upos %in% c("NOUN", "ADJ", "PROPN")])', 15971],
+    ['zostaje 15971', 'sum(czesci$n[czesci$upos %in% c("NOUN", "ADJ", "PROPN")])', 15971],
     ['Zostaje 7 słów', 'sum(udpipe(tekst2, "polish-pdb")$upos %in% c("NOUN", "ADJ", "PROPN"))', 7]],
-  'topic-ngrams': [['sądownictwo”, 2 razy', 'sum(paste(zdania$lemat[-(14:15)], zdania$lemat[-c(1, 15)], zdania$lemat[-(1:2)]) == "krajowy rada sądownictwo")', 2],
+  'topic-ngrams': [['padają po 2 razy', 'sum(paste(zdania$lemat[-(14:15)], zdania$lemat[-c(1, 15)], zdania$lemat[-(1:2)]) == "krajowy rada sądownictwo")', 2],
     ['„to być” 4,2', 'round(dzien$O[1] / (dzien$n1[1] * dzien$n2[1] / N), 1)', 4.2],
-    ['„krajowy rada” 260', 'round(dzien$O[3] / (dzien$n1[3] * dzien$n2[3] / N))', 260],
+    ['„krajowy rada” 260', 'round(dzien$O[4] / (dzien$n1[4] * dzien$n2[4] / N))', 260],
     ['w 41%', 'round(100 * 8603 / 20802)', 41],
     ['O/E = 1076', 'floor(wegiel$O / (wegiel$n1 * wegiel$n2 / N))', 1076]],
-  'topic-gibbs': [['Zostaje 13 słów tematu 1', 'sum(zdania$temat[-12] == 1)', 13],
-    ['i 10 słów tematu 2', 'sum(zdania$temat[-12] == 2)', 10],
-    ['szanse 0,21 i 0,79', 'round(0.3 / 11.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.79],
-    ['a to nad 0,21', 'round(0.1 / 14.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.21],
+  'topic-gibbs': [['szanse 0,21 i 0,79', 'round(0.3 / 11.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.79],
+    ['więcej niż 0,21', 'round(0.1 / 14.9 / (0.1 / 14.9 + 0.3 / 11.9), 2)', 0.21],
     ['Wyszło 0,699', '{ set.seed(2026); round(runif(1), 3) }', 0.699],
     ['p[1] = 0,29', 'round(0.2 / 14.9 / (0.2 / 14.9 + 0.4 / 11.9), 2)', 0.29]],
   'topic-choices': [['52 z 61 mów', 'wyniki$n[wyniki$k == 3 & wyniki$ziarno == 2026 & wyniki$debata == "KRS" & wyniki$temat == 3]', 52],
@@ -293,15 +290,15 @@ const FACTS = {
     ['26 i 32', 'wyniki$n[wyniki$k == 4 & wyniki$ziarno == 7 & wyniki$debata == "KRS" & wyniki$temat == 4]', 32],
     ['nie 37 i 22', 'wyniki$n[wyniki$k == 4 & wyniki$ziarno == 2026 & wyniki$debata == "KRS" & wyniki$temat == 2]', 37],
     ['nie 37 i 22', 'wyniki$n[wyniki$k == 4 & wyniki$ziarno == 2026 & wyniki$debata == "KRS" & wyniki$temat == 4]', 22],
-    ['dzieli się: 17 i 13', 'wyniki$n[wyniki$k == 3 & wyniki$ziarno == 7 & wyniki$debata == "Węgiel" & wyniki$temat == 1]', 17],
-    ['dzieli się: 17 i 13', 'wyniki$n[wyniki$k == 3 & wyniki$ziarno == 7 & wyniki$debata == "Węgiel" & wyniki$temat == 2]', 13],
+    ['dzieli węgiel: 17 i 13', 'wyniki$n[wyniki$k == 3 & wyniki$ziarno == 7 & wyniki$debata == "Węgiel" & wyniki$temat == 1]', 17],
+    ['dzieli węgiel: 17 i 13', 'wyniki$n[wyniki$k == 3 & wyniki$ziarno == 7 & wyniki$debata == "Węgiel" & wyniki$temat == 2]', 13],
     ['sześciu modeli', 'nrow(count(wyniki, k, ziarno))', 6],
-    ['w trzech tematach', 'sum(wyniki$debata == "KRS" & wyniki$k == 6 & wyniki$ziarno == 2026 & wyniki$n >= 5)', 3]],
+    ['5 z 6 tematów', 'sum(powrot$wspolne[powrot$k == 6] >= 7)', 5],
+    ['tylko 3 z 4', 'sum(powrot$wspolne[powrot$k == 4] >= 7)', 3]],
   'topic-result': [['dopiero dziewiąty', 'which(tematy$slowo[tematy$temat == 3] == "węgiel")', 9],
     ['to 0,46 tematu 4', 'round(mowa42$gamma[4], 2)', 0.46],
     ['0,26 tematu 2', 'round(mowa42$gamma[2], 2)', 0.26],
     ['W 88 ze 133 mów', 'sum(mowy$gamma < 0.5)', 88],
-    ['gamma < 0,71', 'ceiling(100 * (77 + 12.5) / (77 + 50)) / 100', 0.71],
     ['ze 133 mów', 'nrow(mowy)', 133],
     ['26 z 27 mów', 'sum(mowy$debata %in% c("Budżet23", "Budżet24") & mowy$temat == 1)', 26],
     ['z 27 mów', 'sum(mowy$debata %in% c("Budżet23", "Budżet24"))', 27]],
@@ -485,6 +482,7 @@ for (const lesson of LESSONS) {
     const test = (kind, s) => { if (s != null && visible(s) > BUDGET[kind]) over.push(`${kind} (${visible(s)}>${BUDGET[kind]}): "${String(s).slice(0, 50)}…"`); };
     test('title', lesson.title);
     lesson.scenes.forEach((s) => test('say', s.say));
+    Object.values(lesson.terms || {}).forEach((x) => test('term', x.say));
     for (const [, tk] of tasksOf(lesson)) {
       test('prompt', tk.prompt);
       tk.hints.forEach((h) => test('hint', h));
@@ -496,6 +494,18 @@ for (const lesson of LESSONS) {
     }
     return over.length ? over.join('; ') : null;
   });
+
+  // The new words of a lesson (D211): every one is shown in a scene, and every key exists.
+  if (lesson.terms) {
+    check(`${id}: every term is shown in a scene, at most two at once`, () => {
+      const used = lesson.scenes.flatMap((s) => s.terms || []);
+      const missing = used.find((k) => !lesson.terms[k]);
+      if (missing) return `unknown term ${missing}`;
+      const idle = Object.keys(lesson.terms).find((k) => !used.includes(k));
+      if (idle) return `term ${idle} is in no scene`;
+      return lesson.scenes.some((s) => (s.terms || []).length > 2) ? 'more than two terms in a scene' : null;
+    });
+  }
 
   check(`${id}: every scene runs, and what it points at exists`, () => {
     for (const [i, scene] of lesson.scenes.entries()) {
@@ -712,6 +722,7 @@ for (const lesson of LESSONS) {
   check(`${id}: markup is balanced`, () => {
     const strings = [
       lesson.title, ...lesson.scenes.map((s) => s.say), lesson.play.say || '',
+      ...Object.values(lesson.terms || {}).flatMap((x) => [x.name, x.say]),
       ...tasksOf(lesson).flatMap(([, tk]) => [tk.prompt, ...tk.hints, ...Object.values(tk.messages), tk.success, tk.note || '']),
     ];
     const broken = strings.find((s) => (String(s).match(/\*\*/g) || []).length % 2 || (String(s).match(/`/g) || []).length % 2);
@@ -723,6 +734,7 @@ for (const lesson of LESSONS) {
   check(`${id}: no em dashes in student-facing text`, () => {
     const strings = [
       lesson.title, ...lesson.scenes.map((s) => s.say), lesson.play.say || '',
+      ...Object.values(lesson.terms || {}).flatMap((x) => [x.name, x.say]),
       ...tasksOf(lesson).flatMap(([, tk]) => [tk.prompt, ...tk.hints, ...Object.values(tk.messages), tk.success, tk.note || '']),
     ];
     const dashed = strings.find((s) => String(s).includes('—'));
@@ -1051,6 +1063,14 @@ if (factorsLesson) {
 // Correct answers written the way students write them, not the way the lesson does
 // (D156: a walk through exercises 50-53 found two of them rejected).
 const ACCEPTED = {
+  'topic-stop': [
+    'count(zdania, zdanie, lemat) |> count(lemat) |> filter(n >= 3)',
+    'zdania |> group_by(lemat, zdanie) |> summarise(n = n()) |> count(lemat) |> filter(n >= 3)',
+    'zdania |> group_by(lemat) |> summarise(ile = n_distinct(zdanie)) |> filter(ile >= 3)',
+  ],
+  'topic-dtm': [
+    'slowa <- count(zdania, zdanie, lemat)\ndtm <- pivot_wider(slowa, names_from = lemat, values_from = n, values_fill = 0)\nround(mean(unlist(dtm[, -1]) == 0), 1)',
+  ],
   'str-table': [
     String.raw`mowy |>
   mutate(hit = str_count(tekst, regex("\\bpolsk", ignore_case = TRUE)),

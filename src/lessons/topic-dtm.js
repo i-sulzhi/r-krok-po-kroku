@@ -48,8 +48,10 @@ mean(unlist(puste[, -1]) == 0)`;
 const ONCE = `w_zdaniach <- count(slowa, lemat)
 sum(w_zdaniach$n == 1)`;
 const DAY = `# Cały dzień: 133 mowy, 3091 lematów
-# i 10430 par mowa–lemat, czyli komórek bez zera
-1 - 10430 / (133 * 3091)`;
+# i 10430 komórek bez zera
+komorki <- 133 * 3091
+bez_zera <- 10430
+1 - bez_zera / komorki`;
 
 const PREP = `${LONG}\n${WIDE}`;
 const SOLUTION = `${PREP}\n${ZEROS}`;
@@ -63,7 +65,7 @@ const near = (x, y) => Math.abs(x - y) < 1e-6;
 /** The share of zeros among the 6 x 19 word cells: 91 / 114 = 0.798. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
-  return near(number(value), 91 / 114) ? { ok: true } : { ok: false, reason: 'wrong-value' };
+  return Math.abs(number(value) - 91 / 114) < 0.005 ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
 
@@ -75,6 +77,17 @@ export const topicDtm = {
   title: 'Tabela dokument × słowo',
   setup: SETUP,
 
+  terms: {
+    dtm: {
+      name: 'dtm',
+      say: 'nazwa tabeli, skrót od document-term matrix, czyli tabela dokument × słowo.',
+    },
+    dzien: {
+      name: 'cały dzień',
+      say: 'wszystkie 133 mowy z Sejmu z 20 grudnia 2023. Liczby policzyliśmy wcześniej w RStudio, bo ta tabela nie zmieści się na ekranie.',
+    },
+  },
+
   scenes: [
     {
       say: 'Model nie czyta zdań. Dostaje liczby: ile razy każde słowo jest w każdym zdaniu.',
@@ -83,11 +96,12 @@ export const topicDtm = {
     },
     {
       say: '`pivot_wider()` robi z tego **tabelę dokument × słowo**: wiersz to zdanie, kolumna to słowo.',
+      terms: ['dtm'],
       code: PREP,
       pick: WIDE.slice(7),
     },
     {
-      say: 'Ta tabela ma 114 komórek ze słowami, a `slowa` tylko 23 wiersze. Reszta to zera.',
+      say: '6 zdań × 19 słów to 114 komórek. `slowa` ma tylko 23 wiersze, więc reszta to zera.',
       code: `${PREP}\n${CELLS}`,
       pick: CELLS,
     },
@@ -107,9 +121,10 @@ export const topicDtm = {
       pick: 'sum(w_zdaniach$n == 1)',
     },
     {
-      say: 'W całym dniu, w 133 mowach, zer jest 97,5%. 1753 z 3091 słów pada w jednej mowie.',
+      say: 'W całym dniu, w 133 mowach, zer jest aż 97,5%: każda mowa używa małej części słów.',
+      terms: ['dzien'],
       code: DAY,
-      pick: '1 - 10430 / (133 * 3091)',
+      pick: '1 - bez_zera / komorki',
     },
   ],
 

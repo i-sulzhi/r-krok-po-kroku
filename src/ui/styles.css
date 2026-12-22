@@ -1187,6 +1187,12 @@ code { font-family: var(--mono); }
 .ls-step { display: grid; gap: 12px; animation: rise .3s ease both; }
 .ls-say { margin: 0; font: 600 19px/1.4 var(--sans); letter-spacing: -.005em; }
 .ls-say strong { color: var(--accent); }
+/* New words of a scene (D211): quieter than the sentence, readable without a click. */
+.ls-terms { display: grid; gap: 5px; padding-left: 11px; border-left: 3px solid var(--line-strong); }
+.ls-term { margin: 0; font: 400 14px/1.45 var(--sans); color: var(--ink-soft); }
+.ls-term strong { color: var(--ink); }
+.ls-all-terms > summary { cursor: pointer; font: 600 13px var(--sans); color: var(--ink-soft); }
+.ls-all-terms > .ls-terms { margin-top: 8px; }
 .ls-inline { font: 600 .92em var(--mono); padding: 0 5px; border-radius: 5px; background: var(--bg-sunken); border: 1px solid var(--line); }
 .ls-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ls-chip {
@@ -2018,6 +2024,9 @@ button.gl-anat:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--
 
 /* The topics picture (D179): words coloured by topic, topic word lists, sentence mixtures. */
 .tp-stage { --tp1: var(--tk-fn); --tp2: var(--accent); }
+.tp-key { padding: 2px 9px; border-radius: 6px; font: 700 12px var(--sans); color: var(--accent-ink); }
+.tp-key.tp-t1 { background: var(--tp1); }
+.tp-key.tp-t2 { background: var(--tp2); }
 .tp-docs, .tp-mix { display: grid; gap: 8px; }
 .tp-doc, .tp-mix-row { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; align-items: center; }
 .tp-doc-name { font-size: 12px; color: var(--ink-soft); }

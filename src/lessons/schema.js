@@ -14,6 +14,9 @@
  * @property {string[]} [requires]  ids that should come first
  * @property {string} title
  * @property {string} setup         R code run silently before everything: the data
+ * @property {Object<string, {name: string, say: string}>} [terms]  the lesson's new words,
+ *                                  columns and stored figures (D211); a scene names the keys
+ *                                  it shows, the practice step and the task fold them all
  * @property {Scene[]} scenes       2-7 short scenes; the first one carries the idea
  * @property {Object} play          {say?, code, chips: string[], keep?} -- the sandbox;
  *                                  `keep` is code that stays above every chip (a table
@@ -25,6 +28,7 @@
  * @typedef {Object} Scene
  * @property {string} say    ONE sentence (**bold** and `code` allowed) -- where to look
  * @property {string} code   runs live; the student may edit it
+ * @property {string[]} [terms]  keys of the lesson's `terms` explained under the sentence
  * @property {Object} [picture]  instead of `code` (D27): a survey question and what a
  *                           factor makes of its answers, drawn by viz/survey.js:
  *   kind: 'verb'      a table before and after dplyr verbs (D29, viz/before-after.js):

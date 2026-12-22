@@ -471,6 +471,7 @@ of exercise 21 in D70 by D74).
 | D208 | Lab 4 after a Haiku student run: O/E column named, progress line in the data script | a513d2d (2026-12-18) |
 | D209 | Exercise 71: an animation of Gibbs sampling and one step in five clicks before any code, half the code, a task that changes one pair | b97542e (2026-12-21) |
 | D210 | Exercise 71 after a Haiku student (6/10): the sentence to count is drawn above the task, why the model draws, captions for `runif()` and `ifelse()` | f803fe5 (2026-12-21) |
+| D211 | Lecture 9 after audit rounds 5-6 (Opus 88, Sonnet 94.5, Haiku 73; goal 90 each, round 7 paused): terms under the sentences, a reading scene in 72, the choice of k and a new task in 73, checks in 68, engine messages | HASH |
 
 ## 5. State on 2026-10-26
 

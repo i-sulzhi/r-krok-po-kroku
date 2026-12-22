@@ -87,6 +87,15 @@ mowy <- data.frame(
             0.72, 0.5, 0.47, 0.29, 0.33, 0.44, 0.45,
             0.44, 0.42, 0.77, 0.48, 0.37, 0.52, 0.5,
             0.45, 0.47, 0.35, 0.57, 0.33, 0.43, 0.29))
+# Po zdaniu z trzech mów z największą gamma tematu 4;
+# wszystkie trzy padły w debacie o KRS
+cytaty <- data.frame(
+  mowa = c(78, 66, 90),
+  gamma = c(0.55, 0.53, 0.52),
+  zdanie = c(
+    "Dokładnie demontujecie konstytucyjne państwo prawa.",
+    "Nie chodzi o to, czy ktoś lubi TVP, czy nie lubi.",
+    "Dzisiaj mamy zamach na media."))
 # Wszystkie cztery gamma mowy 42 z debaty o KRS
 mowa42 <- data.frame(temat = 1:4,
                      gamma = c(0.137, 0.264, 0.137, 0.462))`;
@@ -125,9 +134,41 @@ export const topicResult = {
   title: 'Co model oddaje: beta i gamma',
   setup: SETUP,
 
+  terms: {
+    mowy: {
+      name: 'mowy',
+      say: 'jeden wiersz to jedna mowa: jej debata, jej główny temat, czyli ten z największą gamma, i ta jedna gamma.',
+    },
+    skad: {
+      name: 'tematy',
+      say: 'słowa i ich beta z gotowego modelu. W laboratorium tę tabelę da `tidy(model, matrix = "beta")`.',
+    },
+    prog: {
+      name: 'próg połowy',
+      say: 'zasada z ćwiczenia {ćw:topic-stop}: usuń słowa z ponad połowy mów. Usunęłaby „polski” i „państwo”, ale też „ustawa” i „prawo”, pierwsze słowa tematów 1 i 4.',
+    },
+    gamma: {
+      name: 'gamma',
+      say: 'w laboratorium da ją `tidy(model, matrix = "gamma")`. W każdej mowie cztery gamma sumują się do 1.',
+    },
+    alfa: {
+      name: 'dlaczego tak dużo',
+      say: 'topicmodels daje alfa = 50 / k, tu 12,5. Każdy temat dostaje w każdej mowie 12,5 dodatkowego słowa, a w krótkiej mowie to dużo. Model z alfa 0,1 policzyliśmy osobno.',
+    },
+    debaty: {
+      name: 'debaty',
+      say: '„Oświadcz” to oświadczenia posłów na koniec dnia, a „Inne” to 4 mowy spoza debat. Liczba w komórce to mowy, w których ten temat ma największą gamma.',
+    },
+    lektura: {
+      name: 'cytaty',
+      say: 'zdania z trzech mów, w których temat 4 ma największą gamma. Zdania wybraliśmy my. W laboratorium czytasz początki takich mów.',
+    },
+  },
+
   scenes: [
     {
       say: '**beta** to szansa słowa w temacie. Osiem słów z największą beta opisuje temat.',
+      terms: ['skad'],
       code: `${TOP8}\ntop8`,
       pick: 'top8',
     },
@@ -138,28 +179,33 @@ export const topicResult = {
     },
     {
       say: '„polski” i „państwo” są w ósemce dwóch tematów. Ten model nie miał progu połowy mów.',
+      terms: ['prog'],
       code: SHARED,
       pick: 'count(top8, slowo) |> filter(n > 1)',
     },
     {
-      say: '**gamma** to udział tematów w mowie. Mowa 42 o KRS to 0,46 tematu 4 i 0,26 tematu 2.',
+      say: '**gamma** to udział tematu w mowie. Mowa 42 o KRS to 0,46 tematu 4 i 0,26 tematu 2.',
+      terms: ['gamma'],
       code: 'mowa42',
       pick: 'mowa42',
     },
     {
-      say: '`mowy`: główny temat i gamma. W 88 ze 133 mów gamma < 0,5. Przy alfa 0,1 takich mów są 4.',
+      say: 'W 88 ze 133 mów żaden temat nie ma połowy. Przy alfa 0,1 są tylko 4 takie mowy.',
+      terms: ['mowy', 'alfa'],
       code: 'sum(mowy$gamma < 0.5)',
       pick: 'sum(mowy$gamma < 0.5)',
     },
     {
-      say: 'Alfa 12,5 × 4 tematy to 50 udawanych słów. Mowa o medianie, 77 słów, ma gamma < 0,71.',
-      code: '(77 + 12.5) / (77 + 50)',
-      pick: '(77 + 12.5) / (77 + 50)',
-    },
-    {
-      say: 'Debata × temat: budżety w temacie 1, górnictwo w 3, a KRS dzieli się na tematy 2 i 4.',
+      say: 'Debata × temat: oba budżety w temacie 1, węgiel w 3, a KRS dzieli się na 2 i 4.',
+      terms: ['debaty'],
       code: CROSS,
       pick: CROSS,
+    },
+    {
+      say: 'Temat 4 ma słowa „uchwała”, „telewizja”. O czym jest? **Lektura** mów: spór o media i rząd.',
+      terms: ['lektura'],
+      code: 'cytaty',
+      pick: 'cytaty',
     },
   ],
 
@@ -176,7 +222,7 @@ export const topicResult = {
   },
 
   task: {
-    prompt: 'Jaka część mów z obu debat budżetowych ma temat 1 na pierwszym miejscu?',
+    prompt: 'Weź mowy z debat „Budżet23” i „Budżet24” razem. Jaka część z nich ma temat 1 jako główny?',
     starter: '',
     check,
     solution: SOLUTION,
@@ -195,7 +241,7 @@ export const topicResult = {
       general: 'Jeszcze nie to. Zapisz mowy obu budżetów jako `budzet`, potem policz `mean(budzet$temat == 1)`.',
     },
     success: 'Dobrze. 26 z 27 mów budżetowych ma na górze temat 1.',
-    note: 'Temat 4 to „uchwała”, „telewizja”, „wyrok”: może osobny spór, nie KRS. Rozstrzyga lektura jego mów.',
+    note: 'Temat to słowa, a nie punkt obrad: jedna debata, o KRS, ma dwa tematy, a dwie budżetowe mają jeden.',
 
     nearMisses: [
       { name: 'one budget', expect: 'oneBudget', code: 'b <- mowy[mowy$debata == "Budżet24", ]\nmean(b$temat == 1)' },

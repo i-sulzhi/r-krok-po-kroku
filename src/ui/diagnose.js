@@ -62,6 +62,9 @@ const RULES = [
     }
     return null;
   },
+  // --- `sum(ankieta$wiek = 1)`: one = where a comparison was meant (D211). ---
+  (key, params, code) => (key === 'err.expected' && /\b(sum|mean|which)\s*\([^()]*\$[\p{L}\p{N}._]+\s*=(?!=)/u.test(code)
+    ? hint('diag.oneEquals') : null),
   // --- the table handed to ggplot() with + instead of |> (D67). ggplot() then gets no
   // data, and its own message ("data first, then aes()") hides the real slip. ---
   (key, params, code) => {

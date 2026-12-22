@@ -26,6 +26,7 @@ import { isAtomic, rLength } from '../core/rvalue.js';
 const SETUP = `# Modele podobne do laboratorium (bez progu połowy
 # mów i bez par), policzone w RStudio:
 # 133 mowy, LDA dla k = 3, 4, 6 i ziaren 2026 i 7.
+# alfa = 50 / k, więc zmienia się razem z k.
 # n: ile mów danej debaty ma ten temat na górze
 wyniki <- data.frame(
   k = rep(c(3, 4, 6), c(23, 30, 36)),
@@ -72,7 +73,14 @@ wyniki <- data.frame(
 # perplexity modelu VEM dla k od 2 do 8
 perpl <- data.frame(
   k = 2:8,
-  perplexity = c(703, 627, 541, 484, 464, 443, 407))`;
+  perplexity = c(703, 627, 541, 484, 464, 443, 407))
+# Każdy temat z ziarna 2026 i najbardziej podobny
+# temat z ziarna 7. wspolne: ile wspólnych słów
+# mają ich dziesiątki słów o największej beta
+powrot <- data.frame(
+  k = rep(c(3, 4, 6), c(3, 4, 6)),
+  temat = c(1:3, 1:4, 1:6),
+  wspolne = c(8, 6, 10, 8, 8, 9, 4, 8, 6, 8, 7, 7, 7))`;
 
 const cross = (k, z) => `wyniki |>
   filter(k == ${k}, ziarno == ${z}) |>
@@ -90,29 +98,32 @@ const BUDGETS = `budzety <- wyniki[wyniki$debata %in%
   c("Budżet23", "Budżet24") & wyniki$n >= 10, ]
 budzety`;
 const PERPLEXITY = `# W laboratorium (tu nie uruchamiamy):
+# 200 przebiegów na rozgrzewkę i 1000 dalszych
 # m <- LDA(dtm, k = 4, method = "Gibbs",
 #          control = list(seed = 2026, alpha = 12.5,
 #                         iter = 1000, burnin = 200))
 # perplexity: jak bardzo model jest zaskoczony
-# tekstem; tu policzona metodą VEM, na tych mowach
+# tekstem; tu z modeli liczonych inną metodą (VEM)
 ggplot(perpl, aes(x = k, y = perplexity)) +
   geom_line() + geom_point()`;
-const KRS = `krs <- wyniki[wyniki$debata == "KRS" &
-  wyniki$k == 6 & wyniki$ziarno == 2026, ]`;
-const SOLUTION = `${KRS}
-sum(krs$n >= 5)`;
+const STABLE = `powrot |>
+  group_by(k) |>
+  summarise(najslabszy = min(wspolne),
+            srednio = round(mean(wspolne), 1))`;
+const SOLUTION = `szesc <- powrot[powrot$k == 6, ]
+mean(szesc$wspolne >= 7)`;
 
 const number = (raw) => {
   const value = oneCell(raw);
   return value && isAtomic(value) && rLength(value) === 1 ? Number(value.values[0]) : NaN;
 };
 
-/** Topics of k = 6, seed 2026, with at least 5 KRS speeches: 3. */
+const near = (x, y) => Math.abs(x - y) < 0.005;
+
+/** The share of the topics of k = 6 that keep at least 7 of their 10 words: 5 of 6. */
 function check({ value, code }) {
   if (typedIn(code)) return { ok: false, reason: 'typed' };
-  if (number(value) !== 3) return { ok: false, reason: 'wrong-value' };
-  // Seed 7 at k = 6 also gives 3 topics (17, 18, 22): the code must pick seed 2026.
-  return /2026|!=\s*7\b/.test(code) ? { ok: true } : { ok: false, reason: 'seed' };
+  return near(number(value), 5 / 6) ? { ok: true } : { ok: false, reason: 'wrong-value' };
 }
 check.compare = {};
 
@@ -124,36 +135,73 @@ export const topicChoices = {
   title: 'Wybory badacza: k i ziarno',
   setup: SETUP,
 
+  terms: {
+    wyniki: {
+      name: 'wyniki',
+      say: 'sześć gotowych modeli tych samych 133 mów. Trenażer nie liczy LDA, więc zrobiliśmy je w RStudio. Kolumna `n`: ile mów debaty ma ten temat na pierwszym miejscu.',
+    },
+    numer: {
+      name: 'numer tematu',
+      say: 'działa tylko w jednym modelu. W innym ten sam temat może mieć inny numer, więc porównuj słowa i mowy, a nie numery.',
+    },
+    male: {
+      name: 'małe liczby',
+      say: 'w tabeli są też tematy z 1–4 mowami o KRS, które tu pomijamy. Trzy duże tematy to razem 57 mów, a 51 z nich to przy obu ziarnach te same mowy w tych samych grupach.',
+    },
+    perplexity: {
+      name: 'perplexity',
+      say: 'jak bardzo tekst zaskakuje model; niżej znaczy lepsze dopasowanie. Na mowach odłożonych na bok, jak w wykładzie 6, mogłaby wskazać k, ale nie powie, czy tematy da się zrozumieć.',
+    },
+    wspolne: {
+      name: 'wspolne',
+      say: 'ile z 10 najważniejszych słów tematu (ziarno 2026) ma też najbardziej podobny temat przy ziarnie 7. Przy k = 4 najsłabszy jest temat 4 z ćwiczenia {ćw:topic-result}.',
+    },
+    dalej: {
+      name: 'co czytać dalej',
+      say: 'LDA opisali Blei, Ng i Jordan (2003). Pakiet stm sprawdza też, jak tematy zależą od mówcy albo partii.',
+    },
+  },
+
   scenes: [
     {
-      say: 'Ziarno to start losowania (`set.seed()`). Model k = 4, ziarno 2026: KRS w tematach 2 i 4.',
+      say: '**Ziarno** to start losowania. Model k = 4, ziarno 2026: KRS jest w tematach 2 i 4.',
+      terms: ['wyniki'],
       code: cross(4, 2026),
       pick: cross(4, 2026),
     },
     {
-      say: 'Ziarno 7: budżety w temacie 2, KRS 26 i 32, nie 37 i 22. Zmienił się numer i podział.',
+      say: 'Ziarno 7: budżety w temacie 2, a KRS dzieli się na 26 i 32 mowy, a nie 37 i 22.',
+      terms: ['numer'],
       code: cross(4, 7),
       pick: cross(4, 7),
     },
     {
-      say: 'Przy k = 3 i ziarnie 2026 KRS ma 52 z 61 mów. Przy ziarnie 7 węgiel dzieli się: 17 i 13.',
+      say: 'k = 3, ziarno 2026: 52 z 61 mów o KRS w jednym temacie. Ziarno 7 dzieli węgiel: 17 i 13.',
       code: K3,
       pick: K3,
     },
     {
-      say: 'Przy k = 6 KRS rozpada się na trzy tematy: 17, 18 i 22 mowy. Przy ziarnie 7 tak samo.',
+      say: 'Przy k = 6 KRS ma trzy duże tematy: 17, 18 i 22 mowy. Przy ziarnie 7 są tak samo duże.',
+      terms: ['male'],
       code: K6,
       pick: K6,
     },
     {
-      say: 'Oba budżety w każdym z sześciu modeli trafiają do jednego tematu.',
+      say: 'W każdym z sześciu modeli większość mów z obu budżetów ma ten sam temat.',
       code: BUDGETS,
       pick: 'budzety',
     },
     {
-      say: 'Perplexity na tych samych mowach (niżej = lepiej) spada z każdym k. Nie wskaże k.',
+      say: '**Perplexity** na tych samych mowach spada tu z każdym k, więc nie powie, które k wybrać.',
+      terms: ['perplexity'],
       code: PERPLEXITY,
-      pick: PERPLEXITY.split('\n').slice(6).join('\n'),
+      pick: PERPLEXITY.split('\n').slice(7).join('\n'),
+    },
+    {
+      say: 'Jak wybrać k? Dobre tematy **wracają** przy innym ziarnie. Przy k = 4 jeden wraca słabo.',
+      terms: ['wspolne', 'dalej'],
+      code: STABLE,
+      pick: STABLE,
     },
   ],
 
@@ -168,40 +216,47 @@ export const topicChoices = {
   },
 
   task: {
-    prompt: 'W ilu tematach modelu k = 6, ziarno 2026, jest co najmniej 5 mów o KRS?',
+    prompt: 'Temat jest stabilny, gdy wraca co najmniej 7 z 10 jego słów. Jaka część tematów modelu k = 6 jest stabilna? Użyj `powrot`.',
     starter: '',
     check,
     solution: SOLUTION,
     hints: [
-      'Wiersze KRS tego modelu: `wyniki$debata == "KRS" & wyniki$k == 6 & wyniki$ziarno == 2026`.',
-      'Potem policz tematy z co najmniej 5 mowami: `sum(krs$n >= 5)`.',
+      'Najpierw tylko model k = 6: `szesc <- powrot[powrot$k == 6, ]`.',
+      'Część to średnia z porównania: `mean(szesc$wspolne >= 7)`.',
     ],
     messages: {
-      typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `wyniki`.',
-      noFilter: 'To wszystkie tematy z mowami o KRS, także ten z czterema. Zostaw te z co najmniej 5.',
-      bothSeeds: 'To dwa modele naraz. Weź tylko ziarno 2026.',
-      seed: 'Przy ziarnie 7 też wychodzi 3, ale pytanie jest o ziarno 2026. Dodaj ten warunek do kodu.',
-      wrongK: 'To model z innym k. Pytanie jest o k = 6, ziarno 2026.',
-      general: 'Jeszcze nie to. Zapisz wiersze KRS modelu k = 6, ziarno 2026, jako `krs` i policz `sum(krs$n >= 5)`.',
+      typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `powrot`.',
+      allModels: 'To tematy wszystkich trzech modeli razem. Weź tylko k = 6.',
+      wrongK: 'To model z innym k. Pytanie jest o k = 6.',
+      count: 'To liczba stabilnych tematów. Część to ta liczba podzielona przez 6, czyli `mean()`.',
+      strict: 'Tu wypadły tematy z równo 7 słowami. „Co najmniej 7” to `>= 7`, a nie `> 7`.',
+      unstable: 'To część tematów niestabilnych. Pytanie jest o te, które mają co najmniej 7 słów.',
+      average: 'To średnia liczba słów. Najpierw porównaj: `szesc$wspolne >= 7`, potem weź `mean()`.',
+      general: 'Jeszcze nie to. Weź wiersze z k = 6 i policz `mean()` z porównania `wspolne >= 7`.',
     },
-    success: 'Dobrze. Przy k = 6 KRS jest w trzech tematach.',
-    note: 'Temat nazywa badacz po lekturze. W laboratorium 4 zbudujesz taki model sam, na tych samych wypowiedziach.',
+    success: 'Dobrze. 5 z 6 tematów wraca, a przy k = 4 tylko 3 z 4.',
+    note: 'Stabilność to jedno kryterium. Drugie: czy po lekturze mów umiesz nazwać każdy temat. O k decyduje badacz.',
 
     nearMisses: [
-      { name: 'no threshold', expect: 'noFilter', code: `${KRS}\nnrow(krs)` },
-      { name: 'both seeds', expect: 'bothSeeds', code: 'krs <- wyniki[wyniki$debata == "KRS" & wyniki$k == 6, ]\nsum(krs$n >= 5)' },
-      { name: 'k = 4', expect: 'wrongK', code: 'krs <- wyniki[wyniki$debata == "KRS" & wyniki$k == 4 & wyniki$ziarno == 2026, ]\nsum(krs$n >= 5)' },
-      { name: 'seed 7', expect: 'seed', code: 'krs <- wyniki[wyniki$debata == "KRS" & wyniki$k == 6 & wyniki$ziarno == 7, ]\nsum(krs$n >= 5)' },
-      { name: 'a number typed in', expect: 'typed', code: '3' },
+      { name: 'all models', expect: 'allModels', code: 'mean(powrot$wspolne >= 7)' },
+      { name: 'k = 4', expect: 'wrongK', code: 'mean(powrot$wspolne[powrot$k == 4] >= 7)' },
+      { name: 'k = 3', expect: 'wrongK', code: 'mean(powrot$wspolne[powrot$k == 3] >= 7)' },
+      { name: 'count', expect: 'count', code: 'sum(powrot$wspolne[powrot$k == 6] >= 7)' },
+      { name: 'strict threshold', expect: 'strict', code: 'mean(powrot$wspolne[powrot$k == 6] > 7)' },
+      { name: 'unstable share', expect: 'unstable', code: 'mean(powrot$wspolne[powrot$k == 6] < 7)' },
+      { name: 'mean of the words', expect: 'average', code: 'mean(powrot$wspolne[powrot$k == 6])' },
+      { name: 'a number typed in', expect: 'typed', code: '5 / 6' },
     ],
 
     diagnose({ value, code, result }) {
       if (result?.reason === 'typed') return 'typed';
-      if (result?.reason === 'seed') return 'seed';
       const x = number(value);
-      if (x === 4) return 'noFilter';
-      if (x === 6) return 'bothSeeds';
-      if (x === 2) return 'wrongK';
+      if (near(x, 10 / 13)) return 'allModels';
+      if (near(x, 3 / 4) || near(x, 2 / 3)) return 'wrongK';
+      if (x === 5) return 'count';
+      if (near(x, 2 / 6)) return 'strict';
+      if (near(x, 1 / 6)) return 'unstable';
+      if (near(x, 43 / 6)) return 'average';
       return 'general';
     },
   },

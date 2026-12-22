@@ -75,14 +75,35 @@ export const topicPos = {
   title: 'Części mowy',
   setup: SETUP,
 
+  terms: {
+    model: {
+      name: 'skąd 27 z 61',
+      say: 'ten sam dzień i model z 4 tematami co w poprzednich ćwiczeniach, ale na lematach. Policzyliśmy go wcześniej w RStudio.',
+    },
+    udpipe: {
+      name: 'udpipe()',
+      say: 'dzieli tekst na słowa, podaje lemat i część mowy (ćwiczenie {ćw:sent-udpipe}). "polish-pdb" to nazwa modelu polszczyzny.',
+    },
+    propn: {
+      name: 'PROPN',
+      say: 'skrót od proper noun: nazwa własna, czyli imiona, nazwiska, partie, instytucje.',
+    },
+    sprawdz: {
+      name: 'co to daje',
+      say: 'z 27 mów z tematu mówienia 17 dalej jest razem. Teraz ich temat opisują słowa o sprawach, a nie o mówieniu. Zobaczysz go w ćwiczeniu {ćw:topic-result} jako temat 4.',
+    },
+  },
+
   scenes: [
     {
       say: 'Po stopwords-iso model znalazł temat mówienia: „chcieć”, „mówić”. Wziął 27 z 61 mów o KRS.',
+      terms: ['model'],
       code: TOPIC_C,
       pick: 'temat',
     },
     {
       say: 'Kolumna `upos` z udpipe to część mowy: NOUN rzeczownik, ADJ przymiotnik, VERB czasownik.',
+      terms: ['udpipe'],
       code: `${TEXT2}\n${ANN}\nann`,
       pick: 'ann',
     },
@@ -93,16 +114,18 @@ export const topicPos = {
     },
     {
       say: 'Wypadł też „Bodnar”, nazwa własna (PROPN). A zdanie jest właśnie o nim.',
+      terms: ['propn'],
       code: `${ANN}\n${KEEP3}`,
       pick: 'c("NOUN", "ADJ", "PROPN")',
     },
     {
-      say: 'W całym dniu nazwy własne to „polska”, „krs”, „pis”. Bez PROPN wypadłyby z tematów.',
+      say: 'W całym dniu nazwy własne to m.in. „polska”, „krs”, „pis”. Bez PROPN by wypadły.',
       code: 'wlasne',
       pick: 'wlasne',
     },
     {
-      say: 'Z 21856 słów dnia trzy części mowy zostawiają 15971. Tematu mówienia w modelu już nie ma.',
+      say: 'Z 21856 słów dnia zostaje 15971. Czasowniki, jak „mówić”, znikają z tematów.',
+      terms: ['sprawdz'],
       code: DAY,
       pick: 'sum(czesci$n[trzy])',
     },
@@ -119,7 +142,7 @@ export const topicPos = {
   },
 
   task: {
-    prompt: 'Ile słów zdania `tekst2` zostaje, gdy zatrzymasz rzeczowniki, przymiotniki i nazwy własne?',
+    prompt: 'Rozłóż `tekst2` przez `udpipe()`. Ile słów zostaje, gdy zatrzymasz rzeczowniki, przymiotniki i nazwy własne?',
     starter: '',
     check,
     solution: SOLUTION,
@@ -137,7 +160,7 @@ export const topicPos = {
       general: 'Jeszcze nie to. Filtruj `ann$upos %in% c("NOUN", "ADJ", "PROPN")` i policz wiersze.',
     },
     success: 'Dobrze. Zostaje 7 słów, a wśród nich „Bodnar”.',
-    note: 'W laboratorium: lematy, pary słów treściowych, stop lista, ten filtr, tabela, LDA.',
+    note: 'Kolejność w laboratorium: lematy, pary słów (następne ćwiczenie), stop lista, ten filtr, tabela, model.',
 
     nearMisses: [
       { name: 'no proper nouns', expect: 'noPropn', code: `${ANN}\nnrow(${KEEP2})` },

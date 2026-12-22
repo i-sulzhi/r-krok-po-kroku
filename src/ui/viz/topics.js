@@ -75,7 +75,9 @@ export function renderTopics(picture, setup) {
   let pic;
   let caption;
   if (picture.step === 'docs' || picture.step === 'words') {
-    pic = el('div.tp-docs', d.sentences.map((s) => el('div.tp-doc',
+    // Which colour is which topic: the words carry no number here.
+    const legend = coloured ? el('div.tp-doc-words.tp-legend', d.lists.map((_, j) => el('span', { class: `tp-key tp-t${j + 1}` }, t('tp.topic', { j: j + 1 })))) : null;
+    pic = el('div.tp-docs', legend, d.sentences.map((s) => el('div.tp-doc',
       el('span.tp-doc-name', t('tp.doc', { d: s.doc })),
       el('span.tp-doc-words', s.items.map(chip)))));
     caption = picture.step === 'docs'

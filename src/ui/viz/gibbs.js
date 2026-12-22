@@ -184,7 +184,7 @@ export function renderGibbs(picture, setup) {
     caption.textContent = [
       () => t('gb.cap.out', { w }),
       () => (s1 === s2 ? t('gb.cap.sentenceEven', { x: s1 }) : t('gb.cap.sentence', { s1, s2, d: doc })),
-      () => (w1 + w2 === 0 ? t('gb.cap.wordEven', { w }) : t('gb.cap.word', { w, w1, w2 })),
+      () => (w1 + w2 === 0 ? t('gb.cap.wordEven', { w, n1: d.topic[0], n2: d.topic[1] }) : t('gb.cap.word', { w, w1, w2, n1: d.topic[0], n2: d.topic[1] })),
       () => t('gb.cap.chance', { p1: comma(d.p[0]), p2: comma(d.p[1]) }),
       () => t('gb.cap.draw', { u: comma(d.u, 3), k: d.next, w }),
     ][at]();
