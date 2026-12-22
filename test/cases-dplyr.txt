@@ -210,3 +210,7 @@ lead(c(1, 2, 3)) ||| c(2, 3, NA)
 lag(c(1, 2, 3), default = 0) ||| c(0, 1, 2)
 d <- data.frame(w = c("nie", "lubi", "tvp")); d |> mutate(p = lag(w)) ||| d <- data.frame(w = c("nie", "lubi", "tvp")); d$p <- c(NA, d$w[-3]); d
 d <- data.frame(g = c("a", "a", "b", "b"), x = c(1, 2, 3, 4)); d |> group_by(g) |> mutate(p = lag(x)) |> pull(p) ||| c(NA, 1, NA, 3)
+d |> count(miasto, wt = staz) ||| data.frame(miasto = c("KR", "WA"), n = c(31, 8), stringsAsFactors = FALSE)
+d |> count(miasto, wt = wiek, sort = TRUE, name = "lata") ||| data.frame(miasto = c("KR", "WA"), lata = c(119, 101), stringsAsFactors = FALSE)
+d["wiek"] ||| data.frame(wiek = c(23,34,45,29,51,38))
+d[c("imie", "wiek")] ||| d[, c("imie", "wiek")]

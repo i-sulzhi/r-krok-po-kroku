@@ -5823,3 +5823,60 @@ exercises 1-65, so part of the rise may come from the brief.
 - **Lab 4:** says that its "wypowiedź" is the "mowa" of the exercises.
 
 Rejected: `%in%`, `set.seed()` and the negative index are taught earlier (52, 43, 5).
+
+## D212: Lecture 9 after audit rounds 7 to 15 (goal: every reader at 90 or more)
+
+Same readers and rubric as D211, fresh agents every round, the page itself as the only
+source for the students. A dash means that the reader did not take part.
+
+| Round | Opus, expert | Sonnet, strong student | Haiku, weak student |
+|---|---|---|---|
+| 7 | 89 | 93 | 74 |
+| 8 | 91 | 94.5 | 76 |
+| 9 | - | - | 69 |
+| 10 | - | - | 64 |
+| 11 | - | - | 78 |
+| 12 | - | - | 78 |
+| 13 | - | - | 80 |
+| 14 | 88 | 94.5 | - |
+| 15 | 90 | - | - |
+
+The goal is reached by the expert and the strong student. The weak student stopped at 80
+("understood most, some places need the teacher"): the last three rounds gave 78, 78, 80,
+with losses of a quarter to two points each. **The author accepted 80** (2026-12-22)
+instead of shortening the lecture.
+
+How far to trust the numbers: Haiku's score moved by up to 14 points between agents. The
+brief was corrected on the way (operators taught before lecture 9 after round 8, how the
+chips and the editor work after round 10), so part of the rise may come from it. In round 8
+Opus saw older scores in these documents, and the students were interrupted and resumed.
+After round 15 a few minor findings were fixed without another round.
+
+- **Engine, all exercises:** the picture of `count()`, `group_by()` and `arrange()` on a
+  table of more than 40 rows showed rows of NA, because the row numbers pointed past the 40
+  rows the picture holds. Results were right. A big table now shows the first rows of every
+  group, or the first 40 sorted rows (test in `behaviour.mjs`). Found by Haiku in round 10.
+- **Engine:** `count(wt = )`; a missing column is named; `d["b"]` stays a table; a sum's
+  caption says "Suma tych komórek"; comparing a whole table says that RStudio can do it.
+- **66:** beta has a number; "the model is wrong" became "a topic is not a debate".
+- **68:** frequent words "usually" separate topics poorly; "ustawa" and "prawo" are the
+  exceptions. The task refuses code that only picks some of the sentences.
+- **69:** scene 2 opens the three-column table, not the full one where `upos` is off screen.
+- **70:** the reason for pairs comes first; where E comes from; the pairs are a selection.
+- **71:** one question per scene instead of 25 lines at once; the whole step is the practice.
+- **72:** the two alphas in a table; words that are frequent in one topic only; no pairs
+  were joined in this model; one name, "główny temat".
+- **73:** each topic is compared with seven other seeds (`powrot`, 91 rows). The task: in
+  what share of comparisons at k = 6 do at least 7 of 10 words come back (64%; 75% at k = 4,
+  95% at k = 3). A small k returns the words, not the split of the speeches. The perplexity
+  models are VEM, which also starts at random (seed 2026).
+- **Lab 4:** why "mieć" and "rok" are not among the frequent lemmas; about two hours of
+  exercises; the stop list is only prepared before the pairs.
+
+Two false statements were written while simplifying for the weak student ("VEM has no
+seed", "frequent words do not separate topics") and caught by the expert in round 14: a
+simplified text needs the expert again.
+
+Not changed: no task asks for a topic's name, which cannot be checked automatically (lab 4,
+questions 7 and 8); a number typed into a variable passes in 71 and 72 (self-study, not an
+exam); the step control opens on its last step, as in every exercise.

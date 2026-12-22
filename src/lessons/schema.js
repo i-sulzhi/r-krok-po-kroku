@@ -231,3 +231,9 @@ export function textColumn(value) {
   const text = value.values.filter((col) => isAtomic(col) && col.type === 'character');
   return text.length === 1 ? text[0] : value;
 }
+
+/** Is the right number inside a bigger table? `count(...) |> mutate(udzial = n / sum(n))` has it in a row. */
+export function hasCell(value, goal, tolerance = 0.005) {
+  return isDataFrame(value) && value.values.some((col) => isAtomic(col) && ['double', 'integer'].includes(col.type)
+    && col.values.some((x) => typeof x === 'number' && Math.abs(x - goal) < tolerance));
+}

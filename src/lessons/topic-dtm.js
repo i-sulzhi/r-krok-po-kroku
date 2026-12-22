@@ -45,7 +45,8 @@ const ZEROS = 'mean(unlist(dtm[, -1]) == 0)';
 const EMPTY = `puste <- pivot_wider(slowa, names_from = lemat,
                      values_from = n)
 mean(unlist(puste[, -1]) == 0)`;
-const ONCE = `w_zdaniach <- count(slowa, lemat)
+const ONCE = `# w ilu zdaniach pada każde słowo
+w_zdaniach <- count(slowa, lemat)
 sum(w_zdaniach$n == 1)`;
 const DAY = `# Cały dzień: 133 mowy, 3091 lematów
 # i 10430 komórek bez zera
@@ -102,12 +103,12 @@ export const topicDtm = {
     },
     {
       say: '6 zdań × 19 słów to 114 komórek. `slowa` ma tylko 23 wiersze, więc reszta to zera.',
-      code: `${PREP}\n${CELLS}`,
+      code: `${PREP}\n# ncol: ile kolumn; - 1 za kolumnę zdanie\n${CELLS}`,
       pick: CELLS,
     },
     {
       say: '`unlist()` zbiera komórki w jeden wektor. Zera to 80% tabeli: słowo nie pada w zdaniu.',
-      code: `${PREP}\n${ZEROS}`,
+      code: `${PREP}\n# [, -1]: bez pierwszej kolumny, czyli bez zdanie\n${ZEROS}`,
       pick: ZEROS,
     },
     {
@@ -116,7 +117,7 @@ export const topicDtm = {
       pick: 'mean(unlist(puste[, -1]) == 0)',
     },
     {
-      say: 'Aż 16 z 19 słów pada tylko w jednym zdaniu. Takie słowo nie łączy zdań w temat.',
+      say: 'Aż 16 z 19 słów pada tylko w jednym zdaniu. Takie słowo nie łączy dwóch zdań w temat.',
       code: `${LONG}\n${ONCE}`,
       pick: 'sum(w_zdaniach$n == 1)',
     },
@@ -133,13 +134,13 @@ export const topicDtm = {
     code: `${PREP}\ndtm`,
     chips: [
       `${PREP}\nmean(dtm$sędzia == 0)`,
-      `${PREP}\ndim(dtm)`,
+      `${PREP}\n# rozmiar: ile wierszy, ile kolumn\ndim(dtm)`,
       `${LONG}\ncount(slowa, lemat, sort = TRUE)`,
     ],
   },
 
   task: {
-    prompt: 'Zbuduj tabelę `dtm` i policz, jaka część komórek w kolumnach słów (bez kolumny `zdanie`) to zera.',
+    prompt: 'Kod tworzy już `slowa`. Dopisz tabelę `dtm` i policz, jaka część jej komórek bez kolumny `zdanie` to zera.',
     starter: `${LONG}\n`,
     check,
     solution: SOLUTION,
@@ -149,6 +150,7 @@ export const topicDtm = {
     ],
     messages: {
       typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `dtm`.',
+      percent: 'To procent. Podaj część od 0 do 1, bez mnożenia przez 100.',
       nofill: 'Wyszło NA: puste komórki są NA. Dopisz w `pivot_wider()` `values_fill = 0`.',
       withDoc: 'Policzona jest też kolumna `zdanie`, a w niej nie ma zer. Pomiń ją: `dtm[, -1]`.',
       nonzero: 'To udział komórek bez zera. Pytanie jest o zera: `== 0`.',
@@ -156,13 +158,14 @@ export const topicDtm = {
       general: 'Jeszcze nie to. Zbierz komórki słów `unlist(dtm[, -1])` i policz średnią z `== 0`.',
     },
     success: 'Dobrze. Zera to 80% tabeli: 91 komórek ze 114.',
-    note: 'W laboratorium tabelę robi `cast_dtm()` z tidytext. Zapisuje tylko komórki bez zera, jak `slowa`.',
+    note: 'W laboratorium taką tabelę zrobi funkcja `cast_dtm()`. Zapamięta tylko komórki bez zera, więc zajmie mniej pamięci.',
 
     nearMisses: [
       { name: 'no values_fill', expect: 'nofill', code: `${LONG}\ndtm <- pivot_wider(slowa, names_from = lemat, values_from = n)\nmean(unlist(dtm[, -1]) == 0)` },
       { name: 'doc column counted', expect: 'withDoc', code: `${PREP}\nmean(unlist(dtm) == 0)` },
       { name: 'non-zero share', expect: 'nonzero', code: `${PREP}\nmean(unlist(dtm[, -1]) > 0)` },
       { name: 'count of zeros', expect: 'count', code: `${PREP}\nsum(unlist(dtm[, -1]) == 0)` },
+      { name: 'percent', expect: 'percent', code: `${PREP}\n100 * mean(unlist(dtm[, -1]) == 0)` },
       { name: 'a number typed in', expect: 'typed', code: '0.798' },
     ],
 
@@ -171,6 +174,7 @@ export const topicDtm = {
       const v = oneCell(value);
       if (v && isAtomic(v) && rLength(v) === 1 && isNA(v.values[0])) return 'nofill';
       const x = number(value);
+      if (Math.abs(x - 9100 / 114) < 0.5) return 'percent';
       if (near(x, 91 / 120)) return 'withDoc';
       if (near(x, 23 / 114)) return 'nonzero';
       if (x === 91) return 'count';

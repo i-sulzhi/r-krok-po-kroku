@@ -184,6 +184,22 @@ check('filter separates "false" from "missing"', () => {
   return null;
 });
 
+// Found by a reader of exercise 72 (D212): count() on a table of more than 40 rows drew
+// rows of NA, because the row numbers pointed past the 40 rows the picture had.
+const LONG_TABLE = 'l <- data.frame(id = 1:100, g = rep(c("x", "y"), each = 50))\n';
+check('pictures of a long table show its real rows', () => {
+  for (const [code, kind, key] of [['count(l, g)', EV.DPLYR_GROUP, 'grouped'], ['l |> group_by(g)', EV.DPLYR_GROUP, 'grouped'],
+    ['arrange(l, desc(id))', EV.DPLYR_ARRANGE, 'sorted']]) {
+    const picture = firstEvent(run(LONG_TABLE + code), kind)?.data[key];
+    if (!picture) return `${code}: no ${key} rows`;
+    const [id, g] = picture.columns.map((c) => c.values);
+    if (id.length !== 40 || id.some((v) => v == null)) return `${code}: ${id.length} rows, ${id.filter((v) => v == null).length} empty`;
+    if (key === 'grouped' && (id[20] !== 51 || new Set(g).size !== 2)) return `${code}: a group is missing`;
+    if (key === 'sorted' && (id[0] !== 100 || id[39] !== 61)) return `${code}: starts with ${id[0]}`;
+  }
+  return null;
+});
+
 check('group_by reports every group and its rows', () => {
   const r = run(`${TABLE}d |> group_by(g) |> summarise(m = mean(a))`);
   const ev = firstEvent(r, EV.DPLYR_GROUP);

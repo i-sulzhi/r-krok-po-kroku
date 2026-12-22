@@ -34,14 +34,15 @@ czesci <- data.frame(
   upos = c("NOUN", "ADJ", "VERB", "PROPN", "ADV",
            "inne"),
   n = c(10862, 4097, 4089, 1012, 798, 998))
-# Najczęstsze nazwy własne (PROPN) tego dnia
+# Najczęstsze nazwy własne (PROPN) tego dnia,
+# zapisane małymi literami
 wlasne <- data.frame(
   lemat = c("polska", "krs", "polak", "pis",
             "neo-krs", "tvp"),
   n = c(124, 87, 62, 54, 27, 25))`;
 
 const TOPIC_C = `# Słowa jednego z czterech tematów: lematy
-# po stop liście, wszystkie części mowy
+# po stopwords-iso i bez zwrotów do sali
 temat <- c("chcieć", "mówić", "powiedzieć",
            "prawo", "czas", "mieć", "dziękować")
 temat`;
@@ -49,7 +50,8 @@ const ANN = `ann <- udpipe(tekst2, "polish-pdb")
 ann <- ann[, c("token", "lemma", "upos")]`;
 const KEEP2 = 'ann[ann$upos %in% c("NOUN", "ADJ"), ]';
 const KEEP3 = 'ann[ann$upos %in% c("NOUN", "ADJ", "PROPN"), ]';
-const DAY = `trzy <- czesci$upos %in% c("NOUN", "ADJ", "PROPN")
+const DAY = `# TRUE przy trzech częściach mowy, które zostają
+trzy <- czesci$upos %in% c("NOUN", "ADJ", "PROPN")
 sum(czesci$n[trzy])`;
 
 const SOLUTION = `${ANN}
@@ -78,11 +80,11 @@ export const topicPos = {
   terms: {
     model: {
       name: 'skąd 27 z 61',
-      say: 'ten sam dzień i model z 4 tematami co w poprzednich ćwiczeniach, ale na lematach. Policzyliśmy go wcześniej w RStudio.',
+      say: 'ten sam dzień i model z 4 tematami co w poprzednich ćwiczeniach, ale na lematach. Policzyliśmy go wcześniej w RStudio. Wszystkich mów jest 133, a 61 z nich to debata o KRS.',
     },
     udpipe: {
       name: 'udpipe()',
-      say: 'dzieli tekst na słowa, podaje lemat i część mowy (ćwiczenie {ćw:sent-udpipe}). "polish-pdb" to nazwa modelu polszczyzny.',
+      say: 'dzieli tekst na słowa, podaje lemat i część mowy (ćwiczenie {ćw:sent-udpipe}). Inne skróty: ADP przyimek, CCONJ spójnik, PART partykuła, PUNCT interpunkcja.',
     },
     propn: {
       name: 'PROPN',
@@ -90,7 +92,7 @@ export const topicPos = {
     },
     sprawdz: {
       name: 'co to daje',
-      say: 'z 27 mów z tematu mówienia 17 dalej jest razem. Teraz ich temat opisują słowa o sprawach, a nie o mówieniu. Zobaczysz go w ćwiczeniu {ćw:topic-result} jako temat 4.',
+      say: 'temat mówienia znika. Z 27 mów o KRS, które go miały, 17 ma teraz temat o sprawach, np. ze słowem „uchwała”. Obejrzymy go w ćwiczeniu {ćw:topic-result} (temat 4).',
     },
   },
 
@@ -105,7 +107,8 @@ export const topicPos = {
       say: 'Kolumna `upos` z udpipe to część mowy: NOUN rzeczownik, ADJ przymiotnik, VERB czasownik.',
       terms: ['udpipe'],
       code: `${TEXT2}\n${ANN}\nann`,
-      pick: 'ann',
+      // No pick: 'ann' would open its first match, the full table, where upos is off the
+      // screen. Without one the last line opens, the table of three columns.
     },
     {
       say: '`%in%` zostawia rzeczowniki i przymiotniki: 6 z 13 wierszy. „chce” wypada, „Pan” zostaje.',
@@ -113,20 +116,20 @@ export const topicPos = {
       pick: 'ann$upos %in% c("NOUN", "ADJ")',
     },
     {
-      say: 'Wypadł też „Bodnar”, nazwa własna (PROPN). A zdanie jest właśnie o nim.',
+      say: '„Bodnar” to nazwa własna i wypadł, a zdanie jest o nim. Dopisujemy PROPN, więc wraca.',
       terms: ['propn'],
       code: `${ANN}\n${KEEP3}`,
       pick: 'c("NOUN", "ADJ", "PROPN")',
     },
     {
-      say: 'W całym dniu nazwy własne to m.in. „polska”, „krs”, „pis”. Bez PROPN by wypadły.',
-      code: 'wlasne',
+      say: 'W całym dniu nazwy własne to m.in. „polska” (kraj), „krs”, „pis”. Bez PROPN by wypadły.',
+      code: '# gotowa tabela z RStudio\nwlasne',
       pick: 'wlasne',
     },
     {
-      say: 'Z 21856 słów dnia zostaje 15971. Czasowniki, jak „mówić”, znikają z tematów.',
+      say: 'Z 21856 słów po stop liście ten filtr zostawia 15971, bez czasowników, jak „mówić”.',
       terms: ['sprawdz'],
-      code: DAY,
+      code: `# słowa całego dnia według części mowy,\n# gotowa tabela z RStudio\nczesci\n${DAY}`,
       pick: 'sum(czesci$n[trzy])',
     },
   ],
@@ -142,7 +145,7 @@ export const topicPos = {
   },
 
   task: {
-    prompt: 'Rozłóż `tekst2` przez `udpipe()`. Ile słów zostaje, gdy zatrzymasz rzeczowniki, przymiotniki i nazwy własne?',
+    prompt: 'Rozłóż `tekst2` przez `udpipe()`. Ile słów zostaje, gdy zostawisz tylko rzeczowniki, przymiotniki i nazwy własne?',
     starter: '',
     check,
     solution: SOLUTION,
@@ -152,6 +155,7 @@ export const topicPos = {
     ],
     messages: {
       typed: 'Liczba ma wyjść z kodu. Zacznij od `udpipe(tekst2, "polish-pdb")`.',
+      negated: 'Wykrzyknik `!` odwraca warunek: zostało to, co chcesz usunąć. Usuń `!`.',
       noAdj: 'Brakuje przymiotnika „polskich”. Lista ma mieć "NOUN", "ADJ" i "PROPN".',
       noPropn: 'Brakuje „Bodnar”. Nazwy własne to "PROPN": dopisz je do listy.',
       noFilter: 'To wszystkie wiersze zdania. Zostaw tylko "NOUN", "ADJ" i "PROPN" przez `%in%`.',
@@ -167,6 +171,7 @@ export const topicPos = {
       { name: 'no filter', expect: 'noFilter', code: `${ANN}\nnrow(ann)` },
       { name: 'only punctuation dropped', expect: 'noPunct', code: `${ANN}\nnrow(ann[ann$upos != "PUNCT", ])` },
       { name: 'no adjectives', expect: 'noAdj', code: 'ann <- udpipe(tekst2, "polish-pdb")\nsum(ann$upos %in% c("NOUN", "PROPN"))' },
+      { name: 'negated filter', expect: 'negated', code: `${ANN}\nnrow(ann[!ann$upos %in% c("NOUN", "ADJ", "PROPN"), ])` },
       { name: 'a number typed in', expect: 'typed', code: '7' },
     ],
 
@@ -174,6 +179,7 @@ export const topicPos = {
       if (result?.reason === 'typed') return 'typed';
       if (/upos\s*==\s*c\s*\(/.test(code)) return 'recycle';
       const x = number(value);
+      if (/!\s*\(?\s*[\w$.]*upos\s*%in%/.test(code)) return 'negated';
       if (x === 6 && /PROPN/.test(code)) return 'noAdj';
       if (x === 6) return 'noPropn';
       if (x === 13) return 'noFilter';

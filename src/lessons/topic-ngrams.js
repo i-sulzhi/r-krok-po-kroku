@@ -51,7 +51,7 @@ pary <- zdania |>
 # Cały dzień: 40899 słów. O to liczba par, n1 i n2
 # to liczby pierwszego i drugiego słowa
 N <- 40899
-dzien <- data.frame(
+pary_dnia <- data.frame(
   para = c("to być", "pani marszałek", "nie być",
            "krajowy rada", "rada sądownictwo",
            "trybunał konstytucyjny"),
@@ -65,6 +65,7 @@ const NEXT = 'mutate(zdania, nastepne = lead(lemat))';
 const GROUPED = `pary <- zdania |>
   group_by(zdanie) |>
   mutate(nastepne = lead(lemat)) |>
+  # koniec grupowania
   ungroup()
 pary`;
 const PAIRS = `pary |>
@@ -72,11 +73,15 @@ const PAIRS = `pary |>
   mutate(para = paste(lemat, nastepne)) |>
   count(para, sort = TRUE)`;
 const RATIO = `N <- 40899
-# E: ile razy para padłaby, gdyby słowa stały losowo
-E <- dzien$n1 * dzien$n2 / N
-round(dzien$O / E, 1)`;
-const STOP = `# Cały dzień: pary zrobione po usunięciu stop słów
-# i te z nich, które w tekście nie stały obok siebie
+# E: ile razy para padłaby przez przypadek. Drugie
+# słowo to n2 / N wszystkich słów, więc tak często
+# stałoby też po pierwszym, które pada n1 razy
+E <- pary_dnia$n1 * pary_dnia$n2 / N
+data.frame(para = pary_dnia$para,
+           OE = round(pary_dnia$O / E, 1))`;
+const STOP = `# Tak nie rób: pary zrobione po usunięciu stop słów
+# i te z nich, które w tekście nie stały obok siebie.
+# Obie liczby policzyliśmy wcześniej w RStudio
 wszystkie <- 20802
 obce <- 8603
 round(100 * obce / wszystkie)`;
@@ -108,31 +113,31 @@ export const topicNgrams = {
   terms: {
     zdania: {
       name: 'zdania',
-      say: 'trzy nowe zdania z debaty o KRS, ze wszystkimi słowami, także „to” i „być”. Tak wygląda tekst przed stop listą.',
+      say: 'od teraz to trzy inne zdania z debaty o KRS. Zostały w nich wszystkie słowa, także „to” i „być”: to tekst przed stop listą.',
     },
     marszalek: {
       name: '„pani marszałek”',
-      say: 'też stała fraza, ale to zwrot do prowadzącej obrady. Takie pary odrzuci stop lista.',
+      say: 'też stała fraza, ale to zwrot do prowadzącej obrady. W laboratorium taka para odpada, bo do gotowej stop listy dopisujemy zwroty do sali, także słowo „marszałek”.',
     },
     ngram: {
       name: 'n-gram',
-      say: 'n słów stojących obok siebie. Para to 2-gram (bigram), trójka to 3-gram.',
+      say: 'n słów stojących obok siebie: para to 2-gram (bigram), trójka to 3-gram. Po co? Bez nich „węgiel kamienny” to dla modelu dwa osobne słowa.',
     },
     kolumny: {
-      name: 'kolumny',
-      say: '`O` to liczba wystąpień pary, `n1` to liczba wystąpień jej pierwszego słowa, a `n2` drugiego.',
+      name: 'pary_dnia',
+      say: 'sześć wybranych par dnia, policzonych w RStudio. `O` mówi, ile razy para naprawdę padła, `n1` to liczba wystąpień jej pierwszego słowa, a `n2` drugiego.',
     },
     e: {
       name: 'E',
-      say: 'ile razy para padłaby przez przypadek: n1 · n2 / N, gdzie N = 40899 to wszystkie słowa dnia przed stop listą. Duże O/E to fraza, czyli kolokacja z ćwiczenia {ćw:txt-pairs}.',
+      say: 'ile razy para padłaby przez przypadek: n1 · n2 / N. N to wszystkie słowa dnia, także stop słowa. Duże O/E przy parze, która pada często, to znak frazy (ćwiczenie {ćw:txt-pairs}).',
     },
     po: {
       name: 'dlaczego',
-      say: 'gdy z „Prawo i Sprawiedliwość” wypadnie „i”, powstaje para „prawo sprawiedliwość”, której w tekście nie ma. Takich par jest 8603.',
+      say: 'gdy z „Prawo i Sprawiedliwość” wypadnie „i”, powstaje para „prawo sprawiedliwość”, której w tekście nie ma. Po usunięciu stop słów dzień ma 20802 pary, a 8603 z nich są właśnie takie.',
     },
     sklejanie: {
       name: 'po co pary',
-      say: 'frazę skleja się w jedno słowo, np. `krajowy_rada`. W tabeli dokument × słowo ma wtedy jedną kolumnę.',
+      say: 'frazę skleja się w jedno słowo, np. `krajowy_rada`: `paste(lemat, nastepne, sep = "_")`. W tabeli dokument × słowo ma wtedy jedną kolumnę.',
     },
   },
 
@@ -144,34 +149,34 @@ export const topicNgrams = {
       pick: 'lead(zdania$lemat)',
     },
     {
-      say: 'W `mutate()` staje obok. Ale „sprawiedliwość” dostaje „to” z innego zdania.',
+      say: '`mutate()` stawia obok następne słowo. Ale „sprawiedliwość” dostaje „to” z innego zdania.',
       code: NEXT,
       pick: 'lead(lemat)',
     },
     {
-      say: '`group_by(zdanie)` zamyka każde zdanie. Ostatnie słowo dostaje NA, a nie obce słowo.',
+      say: 'Z `group_by(zdanie)` zdania liczą się osobno. Po ostatnim słowie jest NA, nie obce słowo.',
       code: GROUPED,
       pick: 'zdania |>\n  group_by(zdanie) |>\n  mutate(nastepne = lead(lemat))',
     },
     {
-      say: '„krajowy rada” i „rada sądownictwo” padają po 2 razy: to kawałki jednej nazwy z 3 słów.',
+      say: 'Dwie pary padają po 2 razy. To kawałki jednej nazwy: Krajowa Rada Sądownictwa.',
       code: PAIRS,
       pick: PAIRS,
     },
     {
       say: 'Wśród najczęstszych par dnia są „to być” i „nie być”. Częsta para to jeszcze nie fraza.',
       terms: ['kolumny', 'marszalek'],
-      code: 'dzien',
-      pick: 'dzien',
+      code: 'pary_dnia',
+      pick: 'pary_dnia',
     },
     {
-      say: 'O/E z wykładu 7 mówi, ile razy częściej niż przypadkiem: „to być” 4,2, „krajowy rada” 260.',
+      say: '**O/E**: ile razy częściej niż przez przypadek pada para. „to być” 4,2, „krajowy rada” 260.',
       terms: ['e'],
       code: RATIO,
-      pick: 'round(dzien$O / E, 1)',
+      pick: 'data.frame(para = pary_dnia$para,\n           OE = round(pary_dnia$O / E, 1))',
     },
     {
-      say: 'Pary rób przed stop listą: zrobione po niej w 41% łączą słowa, które nie stały obok.',
+      say: 'Pary rób przed stop listą. Po niej 41% par łączy słowa, które w tekście nie stały obok.',
       terms: ['po', 'sklejanie'],
       code: STOP,
       pick: 'round(100 * obce / wszystkie)',
@@ -190,7 +195,9 @@ export const topicNgrams = {
   filter(!is.na(trzecie)) |>
   mutate(trojka = paste(lemat, nastepne, trzecie)) |>
   count(trojka, sort = TRUE)`,
-      `zdania |>
+      `# błąd: pary przechodzą przez granicę zdania,
+# np. „sprawiedliwość to” i „dramat krajowy”
+zdania |>
   mutate(nastepne = lead(lemat)) |>
   filter(!is.na(nastepne)) |>
   mutate(para = paste(lemat, nastepne)) |>
@@ -198,13 +205,13 @@ export const topicNgrams = {
       `pary |>
   filter(!is.na(nastepne)) |>
   mutate(para = paste(lemat, nastepne, sep = "_"))`,
-      'dzien[dzien$O / (dzien$n1 * dzien$n2 / N) > 100, ]',
+      'pary_dnia[pary_dnia$O / (pary_dnia$n1 * pary_dnia$n2 / N) > 100, ]',
     ],
   },
 
   task: {
-    prompt: 'Policz O/E dla pary „węgiel kamienny” z tabeli `wegiel`. Czy to fraza, jak „krajowy rada” (260), czy częsta para jak „to być” (4,2)?',
-    starter: '',
+    prompt: 'Tabela `wegiel` ma O, n1 i n2 pary „węgiel kamienny”, a `N` jest w pamięci. Policz O/E. Czy to fraza, jak „krajowy rada” (260)?',
+    starter: 'wegiel\n',
     check,
     solution: SOLUTION,
     hints: [
@@ -221,7 +228,7 @@ export const topicNgrams = {
       general: 'Jeszcze nie to. O/E to O podzielone przez E, a E = n1 · n2 / N.',
     },
     success: 'To fraza. O/E = 1076: „kamienny” pada tylko po „węgiel”.',
-    note: 'O/E bywa ogromne już dla pary, która padła raz. Dlatego w laboratorium fraza musi paść co najmniej 8 razy.',
+    note: 'Przy rzadkich słowach O/E jest ogromne nawet wtedy, gdy para padła raz. Dlatego w laboratorium liczą się pary od 8 razy.',
 
     nearMisses: [
       { name: 'E only', expect: 'expected', code: 'wegiel$n1 * wegiel$n2 / N' },

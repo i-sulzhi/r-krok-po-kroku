@@ -120,7 +120,7 @@ export function verbStages(setup, picture) {
       next = { ...cur, kind: 'arrange', verb: 'arrange', rows: d.order.map((i) => cur.rows[i]), into: null, fresh: [],
         facts: { by: d.by.map((b) => b.name).join(', ') } };
     } else if (ev.type === EV.DPLYR_GROUP && d.counting) {
-      next = collapse(d, ['n'], (g) => String(g.size), 'count', 'count');
+      next = collapse(d, ['n'], (g) => cellText(g.n, 'double'), 'count', 'count');
       cols.set('n', { name: 'n', type: 'integer' });
     } else if (ev.type === EV.DPLYR_GROUP) {
       const groupOf = new Map();

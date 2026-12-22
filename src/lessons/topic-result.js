@@ -18,7 +18,7 @@
  * note; exercise 73 shows it with another seed.
  */
 
-import { typedIn, oneCell } from './schema.js';
+import { typedIn, oneCell, hasCell } from './schema.js';
 import { isAtomic, rLength } from '../core/rvalue.js';
 
 const SETUP = `# Model podobny do laboratorium (bez progu połowy
@@ -96,6 +96,10 @@ cytaty <- data.frame(
     "Dokładnie demontujecie konstytucyjne państwo prawa.",
     "Nie chodzi o to, czy ktoś lubi TVP, czy nie lubi.",
     "Dzisiaj mamy zamach na media."))
+# Ile mów ma główny temat poniżej połowy, gdy zmienia
+# się tylko alfa. Policzone w RStudio
+alfy <- data.frame(alfa = c(12.5, 0.1),
+                   ponizej_polowy = c(88, 4))
 # Wszystkie cztery gamma mowy 42 z debaty o KRS
 mowa42 <- data.frame(temat = 1:4,
                      gamma = c(0.137, 0.264, 0.137, 0.462))`;
@@ -139,9 +143,17 @@ export const topicResult = {
       name: 'mowy',
       say: 'jeden wiersz to jedna mowa: jej debata, jej główny temat, czyli ten z największą gamma, i ta jedna gamma.',
     },
+    ogolne: {
+      name: 'słowa ogólne',
+      say: 'stoją wysoko, bo są częste w całym dniu. Patrz też na słowa, które są częste w tym temacie, a w innych rzadkie, np. „węgiel” i „górnictwo”.',
+    },
+    slice: {
+      name: 'slice_max()',
+      say: 'w każdej grupie zostawia wiersze z największą wartością: tu 8 z największą beta. W laboratorium całą tabelę wyciągnie z modelu `tidy()` z pakietu tidytext.',
+    },
     skad: {
       name: 'tematy',
-      say: 'słowa i ich beta z gotowego modelu. W laboratorium tę tabelę da `tidy(model, matrix = "beta")`.',
+      say: '12 słów o największej beta z każdego tematu. Każdy temat ma też wszystkie inne słowa, z mniejszą beta, a wszystkie beta tematu sumują się do 1.',
     },
     prog: {
       name: 'próg połowy',
@@ -149,36 +161,40 @@ export const topicResult = {
     },
     gamma: {
       name: 'gamma',
-      say: 'w laboratorium da ją `tidy(model, matrix = "gamma")`. W każdej mowie cztery gamma sumują się do 1.',
+      say: 'w laboratorium wyciągnie ją z modelu `tidy()` z pakietu tidytext. W każdej mowie cztery gamma sumują się do 1.',
     },
     alfa: {
       name: 'dlaczego tak dużo',
-      say: 'topicmodels daje alfa = 50 / k, tu 12,5. Każdy temat dostaje w każdej mowie 12,5 dodatkowego słowa, a w krótkiej mowie to dużo. Model z alfa 0,1 policzyliśmy osobno.',
+      say: 'jeśli nie podasz alfy, topicmodels bierze 50 / k, tu 50 / 4 = 12,5. To tak, jakby każdy temat miał w każdej mowie 12,5 słowa więcej, a w krótkiej mowie to dużo. `alfy`: dwa modele.',
     },
     debaty: {
       name: 'debaty',
-      say: '„Oświadcz” to oświadczenia posłów na koniec dnia, a „Inne” to 4 mowy spoza debat. Liczba w komórce to mowy, w których ten temat ma największą gamma.',
+      say: '„Oświadcz” to oświadczenia posłów na koniec dnia, a „Inne” to 4 mowy spoza debat. Liczba w komórce to mowy, w których ten temat jest główny.',
     },
     lektura: {
       name: 'cytaty',
-      say: 'zdania z trzech mów, w których temat 4 ma największą gamma. Zdania wybraliśmy my. W laboratorium czytasz początki takich mów.',
+      say: 'zdania z trzech mów o największej gamma, wszystkich z debaty o KRS. Wybraliśmy je my. Ale 16 z 38 mów tematu 4 to inne debaty, więc sprawdź też, które do nazwy nie pasują.',
     },
   },
 
   scenes: [
     {
       say: '**beta** to szansa słowa w temacie. Osiem słów z największą beta opisuje temat.',
-      terms: ['skad'],
-      code: `${TOP8}\ntop8`,
+      terms: ['skad', 'slice'],
+      code: `# tematy: wynik modelu k = 4 na 133 mowach,
+# policzonego wcześniej w RStudio. Par nie sklejono,
+# więc „krajowy” i „rada” są osobno
+${TOP8}\ntop8`,
       pick: 'top8',
     },
     {
-      say: 'W temacie 3 są „rząd”, „spółka”, „górnictwo”, ale „węgiel” jest dopiero dziewiąty.',
+      say: 'W temacie 3 pierwsze są „rząd” i „polski”, a „węgiel” jest dopiero dziewiąty.',
+      terms: ['ogolne'],
       code: 'tematy[tematy$temat == 3, ]',
       pick: 'tematy[tematy$temat == 3, ]',
     },
     {
-      say: '„polski” i „państwo” są w ósemce dwóch tematów. Ten model nie miał progu połowy mów.',
+      say: '„polski” i „państwo” są na liście dwóch tematów. Ten model nie miał progu połowy mów.',
       terms: ['prog'],
       code: SHARED,
       pick: 'count(top8, slowo) |> filter(n > 1)',
@@ -190,19 +206,19 @@ export const topicResult = {
       pick: 'mowa42',
     },
     {
-      say: 'W 88 ze 133 mów żaden temat nie ma połowy. Przy alfa 0,1 są tylko 4 takie mowy.',
+      say: 'W 88 ze 133 mów nawet główny temat ma mniej niż połowę. Przy alfa 0,1 są takie 4.',
       terms: ['mowy', 'alfa'],
-      code: 'sum(mowy$gamma < 0.5)',
+      code: 'sum(mowy$gamma < 0.5)\n# to samo dla dwóch modeli, policzone w RStudio\nalfy',
       pick: 'sum(mowy$gamma < 0.5)',
     },
     {
-      say: 'Debata × temat: oba budżety w temacie 1, węgiel w 3, a KRS dzieli się na 2 i 4.',
+      say: 'Budżet23 i Budżet24 są w temacie 1, węgiel głównie w 3, a KRS w 2 i 4.',
       terms: ['debaty'],
       code: CROSS,
       pick: CROSS,
     },
     {
-      say: 'Temat 4 ma słowa „uchwała”, „telewizja”. O czym jest? **Lektura** mów: spór o media i rząd.',
+      say: 'O czym jest temat 4 („uchwała”, „telewizja”)? Czytamy mowy: o mediach i praworządności.',
       terms: ['lektura'],
       code: 'cytaty',
       pick: 'cytaty',
@@ -215,6 +231,7 @@ export const topicResult = {
     chips: [
       'mowy[mowy$debata == "Oświadcz", ]',
       'count(mowy, temat)',
+      '# mowy tematu 4 spoza debaty o KRS\nmowy[mowy$temat == 4 & mowy$debata != "KRS", ]',
       'tematy[tematy$temat == 4, ]',
       'ggplot(mowa42, aes(x = temat, y = gamma)) +\n  geom_col()',
       `${TOP8}\ntop8[top8$temat == 4, ]`,
@@ -232,23 +249,31 @@ export const topicResult = {
     ],
     messages: {
       typed: 'Liczba ma wyjść z kodu. Policz ją z tabeli `mowy`.',
+      percent: 'To procent. Podaj część od 0 do 1, bez mnożenia przez 100.',
+      inTable: 'Wynik jest w tabeli. Weź z niej jedną liczbę albo policz `mean(budzet$temat == 1)`.',
       oneBudget: 'To jedna debata budżetowa. Weź obie: "Budżet23" i "Budżet24".',
+      rounded: 'Zaokrąglenie jest za mocne: wyszło 1, a nie wszystkie mowy mają temat 1. Podaj wynik bez `round()`.',
       count: 'To liczba mów. Część to ta liczba podzielona przez wszystkie mowy budżetowe, czyli `mean()`.',
       reversed: 'To część tematu 1, która jest z budżetów. Pytanie idzie odwrotnie: z mów budżetowych.',
-      gamma: 'To średnia gamma. Pytanie jest o temat na górze: `budzet$temat == 1`.',
+      gamma: 'To średnia gamma. Pytanie jest o główny temat: `budzet$temat == 1`.',
       recycle: '`==` porównuje na zmianę z "Budżet23" i "Budżet24". Do „czy jest na liście” służy `%in%`.',
+      both: 'Żadna mowa nie jest z dwóch debat naraz. Zamiast `&` użyj `|` albo `%in%`.',
       empty: 'Nic nie wybrano. Sprawdź pisownię debat: „Budżet23” i „Budżet24”, z „ż”.',
       general: 'Jeszcze nie to. Zapisz mowy obu budżetów jako `budzet`, potem policz `mean(budzet$temat == 1)`.',
     },
-    success: 'Dobrze. 26 z 27 mów budżetowych ma na górze temat 1.',
-    note: 'Temat to słowa, a nie punkt obrad: jedna debata, o KRS, ma dwa tematy, a dwie budżetowe mają jeden.',
+    success: 'Dobrze. 26 z 27 mów budżetowych ma główny temat 1.',
+    note: 'Temat to słowa, a nie punkt obrad: debata o KRS ma dwa główne tematy, a dwie budżetowe mają wspólny jeden.',
 
     nearMisses: [
       { name: 'one budget', expect: 'oneBudget', code: 'b <- mowy[mowy$debata == "Budżet24", ]\nmean(b$temat == 1)' },
+      { name: 'both debates at once', expect: 'both', code: 'b <- mowy[mowy$debata == "Budżet23" & mowy$debata == "Budżet24", ]\nmean(b$temat == 1)' },
+      { name: 'rounded to 1', expect: 'rounded', code: `${BUDGET}\nround(mean(budzet$temat == 1), 1)` },
       { name: 'count', expect: 'count', code: `${BUDGET}\nsum(budzet$temat == 1)` },
       { name: 'reversed', expect: 'reversed', code: 't1 <- mowy[mowy$temat == 1, ]\nmean(t1$debata %in% c("Budżet23", "Budżet24"))' },
       { name: '== with two values', expect: 'recycle', code: 'b <- mowy[mowy$debata == c("Budżet23", "Budżet24"), ]\nmean(b$temat == 1)' },
       { name: 'mean of gamma', expect: 'gamma', code: `${BUDGET}\nmean(budzet$gamma)` },
+      { name: 'percent', expect: 'percent', code: `${BUDGET}\n100 * mean(budzet$temat == 1)` },
+      { name: 'the share left in a table', expect: 'inTable', code: `${BUDGET}\ncount(budzet, temat) |> mutate(udzial = n / sum(n))` },
       { name: 'a number typed in', expect: 'typed', code: '26 / 27' },
     ],
 
@@ -257,8 +282,12 @@ export const topicResult = {
       const x = number(value);
       if (/debata\s*==\s*c\s*\(/.test(code)) return 'recycle';
       if (/\$gamma/.test(code) && !/\$temat/.test(code)) return 'gamma';
+      if (hasCell(value, 26 / 27)) return 'inTable';
+      if (Math.abs(x - 2600 / 27) < 0.6) return 'percent';
+      if (near(x, 1) && /round\s*\(/.test(code) && /Budżet23/.test(code) && /Budżet24/.test(code)) return 'rounded';
       if (near(x, 1) || near(x, 11 / 12)) return 'oneBudget';
       if (x === 26) return 'count';
+      if (Number.isNaN(x) && /Budżet23.*&.*Budżet24|Budżet24.*&.*Budżet23/s.test(code)) return 'both';
       if (Number.isNaN(x) && value && isAtomic(value) && rLength(value) === 1) return 'empty';
       if (near(x, 26 / 29)) return 'reversed';
       return 'general';

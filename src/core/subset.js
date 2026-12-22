@@ -107,6 +107,14 @@ export function resolvePositions(x, idx, { trace = null, node = null } = {}) {
   }
 }
 
+/** R stops on a column a table does not have ("undefined columns selected"); so do we (D212). */
+export function checkColumns(positions, idx, names, node) {
+  const at = positions.findIndex((p) => isNA(p));
+  if (at === -1) return;
+  const wanted = idx.type === 'logical' ? names.values.length + 1 : idx.values.filter((v) => v !== 0)[at];
+  throw new RError('err.noSuchColumn', node, { name: isNA(wanted) ? 'NA' : String(wanted), available: names.values.join(', ') });
+}
+
 /** `x[i]` -- keeps the container type: subsetting a list gives a shorter list. */
 export function singleBracket(x, idx, { trace = null, node = null } = {}) {
   if (isNull(x)) return R_NULL;
@@ -114,6 +122,7 @@ export function singleBracket(x, idx, { trace = null, node = null } = {}) {
 
   const { positions, kind, detail } = resolvePositions(x, idx, { trace, node });
   const names = getNames(x);
+  if (isDataFrame(x)) checkColumns(positions, idx, names, node);
 
   const values = positions.map((p) => {
     if (isNA(p)) return isList(x) ? R_NULL : NA;
@@ -132,6 +141,12 @@ export function singleBracket(x, idx, { trace = null, node = null } = {}) {
   if (isFactor(x)) {
     out = setAttr(out, 'levels', getAttr(x, 'levels'));
     out = setAttr(out, 'class', getAttr(x, 'class'));
+  }
+
+  // `d["b"]` is still a table, with the same rows.
+  if (isDataFrame(x)) {
+    out = setAttr(out, 'class', getAttr(x, 'class'));
+    out = setAttr(out, 'row.names', getAttr(x, 'row.names'));
   }
 
   trace?.emit(EV.INDEX, {

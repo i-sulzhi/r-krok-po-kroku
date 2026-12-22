@@ -64,8 +64,10 @@ dzien <- data.frame(
            89, 87, 164, 79, 88, 66, 126, 61, 190, 151,
            75, 84, 60))`;
 
-const TOPIC_B = `# Osiem najważniejszych słów jednego z czterech
+const TOPIC_B = `# Przepisane z wyniku modelu:
+# osiem najważniejszych słów jednego z czterech
 # tematów, gdy usunięto tylko stopwords-iso
+# (z form i z lematów)
 temat <- c("minister", "wysoka", "państwo",
            "izbo", "polskiej", "szanowni",
            "pytanie", "dziękuję")
@@ -95,7 +97,9 @@ function check({ value, code }) {
   // "polski" also tops a plain count of occurrences (it ties with "sędzia" at 3):
   // the code has to count sentences, not occurrences.
   // `count(zdania, zdanie, lemat) |> count(lemat)` does it too: it names the sentence.
-  return /\b(n_)?distinct\s*\(|\bunique\s*\(|\bzdanie\b/.test(code) ? { ok: true } : { ok: false, reason: 'occurrences' };
+  // Choosing some sentences by number is not counting them: those comparisons do not count.
+  const counted = code.replace(/\bzdanie\s*(?:[<>=!]=?|%in%)\s*(?:c\([^)]*\)|[\d:]+)/g, '');
+  return /\b(n_)?distinct\s*\(|\bunique\s*\(|\bzdanie\b/.test(counted) ? { ok: true } : { ok: false, reason: 'occurrences' };
 }
 check.compare = {};
 
@@ -110,37 +114,37 @@ export const topicStop = {
   terms: {
     iso: {
       name: 'stopwords-iso',
-      say: 'gotowa lista polskich słów bez treści, np. „i”, „się”, „jest” (ćwiczenie {ćw:txt-stop}). Zwrotów do sali na niej nie ma, więc zostają w tekście.',
+      say: 'gotowa lista polskich słów bez treści, np. „i”, „się”, „jest” (ćwiczenie {ćw:txt-stop}). Są na niej „pan” i „pani”, ale nie „panie” ani „marszałku”.',
     },
     poiso: {
       name: 'mowy',
-      say: 'w ilu ze 133 mów z całego dnia pada słowo.',
+      say: 'w ilu ze 133 mów z całego dnia pada słowo. `po_iso` to gotowa tabela z RStudio: formy słów (nie lematy), które po stopwords-iso zostały.',
     },
     model: {
       name: 'skąd 21 z 31',
-      say: 'model z 4 tematami policzyliśmy wcześniej w RStudio na 133 mowach. O węglu jest ich 31, a w 21 z nich ten temat ma największy udział.',
+      say: 'model z 4 tematami (k = 4) policzyliśmy wcześniej w RStudio na 133 mowach. O węglu jest ich 31, a w 21 z nich ten temat ma największy udział.',
     },
     dzien: {
       name: 'dzien',
-      say: '30 lematów, które padają w największej liczbie mów. Kolumna `mowy` mówi, w ilu mowach, a `razy`, ile razy łącznie. Zwroty do sali ze sceny 1 usunęliśmy stąd osobną listą.',
+      say: 'gotowa tabela z RStudio: 30 lematów, które padają w największej liczbie mów. Kolumna `mowy` mówi, w ilu mowach, a `razy`, ile razy łącznie. Zwroty, np. „panie”, usunęliśmy tu osobno.',
     },
   },
 
   scenes: [
     {
-      say: '**Stop lista** to słowa usuwane przed modelem. Gotowa lista przepuszcza „panie”, „marszałku”.',
+      say: '**Stop lista** to słowa usuwane przed modelem. Gotowa lista nie usuwa „panie” ani „marszałku”.',
       terms: ['iso', 'poiso'],
       code: 'po_iso',
       pick: 'po_iso',
     },
     {
-      say: 'Model robi z takich słów osobny temat. Trafiło do niego 21 z 31 mów o węglu.',
+      say: 'Ze zwrotów, jak „wysoka izbo”, model robi osobny temat. Ma on 21 z 31 mów o węglu.',
       terms: ['model'],
       code: TOPIC_B,
       pick: 'temat',
     },
     {
-      say: '`count()` liczy wystąpienia: „sędzia” i „polski” mają po 3, a „sędzia” dwa razy w zdaniu 1.',
+      say: '`count()` liczy wystąpienia: „sędzia” ma 3, ale 2 z nich są w jednym zdaniu, pierwszym.',
       code: BY_COUNT,
       pick: BY_COUNT,
     },
@@ -150,25 +154,27 @@ export const topicStop = {
       pick: 'distinct(zdania, zdanie, lemat)',
     },
     {
-      say: 'W całym dniu w ponad połowie ze 133 mów jest 6 lematów. To kandydaci na stop listę.',
+      say: 'W całym dniu 6 lematów pada w ponad połowie mów. Takie słowa zwykle słabo dzielą tematy.',
       terms: ['dzien'],
-      code: HALF,
+      code: `# zwykle, ale nie zawsze: „ustawa” i „prawo”
+# będą w naszym modelu ważnymi słowami tematów
+${HALF}`,
       pick: HALF,
     },
     {
-      say: 'Po liczbie wystąpień w szóstce są też „sędzia” i „sąd”, najważniejsze słowa debaty o KRS.',
+      say: 'A gdyby liczyć wystąpienia, nie mowy? Wypadłyby też „sędzia” i „sąd”, ważne o KRS.',
       code: BY_TIMES,
       pick: BY_TIMES,
     },
     {
-      say: 'Próg to decyzja. Przy 30% lista ma 27 słów, w tym „sędzia” i „sąd”: KRS traci ważne słowa.',
+      say: 'Próg to decyzja. Przy 30% lista ma 27 słów i usuwa z tekstu także „sędzia” i „sąd”.',
       code: THIRTY,
       pick: THIRTY,
     },
   ],
 
   play: {
-    say: 'Twoja kolej. Zmień próg albo usuń słowa z listy ze zdań.',
+    say: 'Twoja kolej. Zmień próg albo kliknij wariant, który usuwa słowa z listy.',
     code: HALF,
     chips: [
       'filter(dzien, mowy > 0.4 * 133)',
@@ -182,7 +188,7 @@ zdania[!zdania$lemat %in% lista, ]`,
   },
 
   task: {
-    prompt: 'Które słowa padają w co najmniej połowie zdań, czyli w 3 z 6? Niech poda je kod.',
+    prompt: 'Które słowa padają w co najmniej połowie zdań, czyli w 3 z 6? Napisz kod, który je poda.',
     starter: '',
     check,
     solution: SOLUTION,
@@ -201,7 +207,7 @@ zdania[!zdania$lemat %in% lista, ]`,
       general: 'Jeszcze nie to. Zrób `distinct()` par zdanie–słowo, potem `count(lemat)` i `filter()`.',
     },
     success: 'Dobrze. „polski” pada w 3 zdaniach, a „sędzia” tylko w 2.',
-    note: 'Każdy próg coś kosztuje: „polski” pada tu tylko w zdaniach o węglu, a taka stop lista by je usunęła.',
+    note: '„polski” pada tu tylko w zdaniach o węglu, a próg by je usunął. Zanim usuniesz słowo, sprawdź, gdzie pada.',
 
     nearMisses: [
       { name: 'counted occurrences', expect: 'noDistinct', code: 'count(zdania, lemat) |> filter(n >= 3)' },
@@ -210,6 +216,7 @@ zdania[!zdania$lemat %in% lista, ]`,
       { name: 'no threshold', expect: 'noFilter', code: 'distinct(zdania, zdanie, lemat) |> count(lemat)' },
       { name: 'threshold of 2', expect: 'lowThreshold', code: 'distinct(zdania, zdanie, lemat) |> count(lemat) |> filter(n >= 2)' },
       { name: 'occurrences, first row', expect: 'occurrences', code: 'count(zdania, lemat, sort = TRUE) |> head(1)' },
+      { name: 'some sentences only', expect: 'occurrences', code: 'zdania |> filter(zdanie >= 3) |> count(lemat) |> filter(n >= 3)' },
       { name: 'the word looked up', expect: 'typed', code: 'filter(zdania, lemat == "polski") |> distinct(lemat)' },
       { name: 'a word typed in', expect: 'typed', code: '"polski"' },
       { name: 'a word typed in a vector', expect: 'typed', code: 'c("polski")' },

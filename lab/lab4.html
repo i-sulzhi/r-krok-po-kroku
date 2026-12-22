@@ -66,7 +66,7 @@
     Model nie wie, o czym są debaty. Daje tylko słowa, które padają razem, i to Ty sprawdzasz,
     czy coś z nich wynika.</p>
   <p>Zaplanuj dwie do trzech godzin, a z zadaniami dla chętnych więcej, a wcześniej około
-    godziny na ćwiczenia w trenażerze.
+    dwóch godzin na ćwiczenia w trenażerze.
     Pobranie wypowiedzi z Sejmu trwa około 4 minut. Pierwsze uruchomienie raportu pobiera
     model języka polskiego (około 25 MB) i dzieli tekst na słowa przez około minutę.</p>
 
@@ -122,7 +122,8 @@
   <ol>
     <li><b>Lematy.</b> udpipe dzieli tekst na słowa i daje każdemu formę podstawową
       i część mowy.</li>
-    <li><b>Stop lista.</b> Słowa, które nic nie mówią o temacie.</li>
+    <li><b>Stop lista.</b> Słowa, które mało mówią o temacie. Tu ją tylko przygotowujesz,
+      a słowa usuwasz po sklejeniu par.</li>
     <li><b>Pary.</b> Częste pary słów, np. „węgiel kamienny”, sklejasz w jedno słowo.
       Robisz to na całym tekście, zanim cokolwiek usuniesz, bo inaczej skleisz słowa, które
       nie stały obok siebie. Sklejasz tylko pary dwóch słów spoza stop listy, bo inaczej
@@ -174,7 +175,8 @@ slowa &lt;- ann |&gt;
 
   <div class="q">
     <h3>2. Stop lista</h3>
-    <p>W chunku <code>stop</code> zrób stop listę z trzech części: listy stopwords-iso
+    <p>Tu stop listę tylko przygotowujesz. Słowa usuniesz dopiero po sklejeniu par, w następnych krokach.
+      W chunku <code>stop</code> zrób ją z trzech części: listy stopwords-iso
       (gotowa lista 356 polskich słów bez treści, np. „i”, „się”, „jest”, z pakietu
       stopwords),
       zwrotów grzecznościowych z tytułami i lematów, które padają w ponad połowie wypowiedzi. Ile jest
@@ -192,8 +194,8 @@ stop_lista &lt;- c(stop_pl, zwroty, czeste$lemat)</code></pre>
       w każdej wypowiedzi, więc <code>count()</code> liczy wypowiedzi, a nie wystąpienia.
       Większość częstych lematów i tak jest na liście stopwords-iso. Nowe pokaże
       <code>setdiff(czeste$lemat, c(stop_pl, zwroty))</code>: siedem lematów. W ćwiczeniu 68
-      było ich sześć, bo tam „dziękować” nie był jeszcze zwrotem, a „mieć” i „rok” wypadły
-      razem ze stopwords-iso. „izbo” jest w zwrotach, bo
+      było ich sześć, bo tam „dziękować” nie był jeszcze zwrotem, a „mieć” i „rok” spadły
+      poniżej progu, bo stopwords-iso usunęła część ich form, np. „ma” i „roku”. „izbo” jest w zwrotach, bo
       udpipe daje „Wysoka Izbo” lemat „izbo”, a nie „izba”. Próg „ponad połowa” to Twoja
       decyzja badawcza, więc opisz go w części <b>Metoda</b>.</p>
   </div>

@@ -17,7 +17,7 @@ import {
 import { coerceVector, RError, commonType, convertCell } from '../coerce.js';
 import { factorToCharacter } from '../arith.js';
 import { formatCells } from '../format.js';
-import { singleBracket } from '../subset.js';
+import { singleBracket, checkColumns, resolvePositions } from '../subset.js';
 import { arg, namedArg, asFlag, asNum, asStr } from './base.js';
 import { EV } from '../../trace/events.js';
 import { t } from '../../i18n/index.js';
@@ -136,6 +136,7 @@ export function dataFrameIndex2d(obj, rowIdx, colIdx, { trace = null, node = nul
   let colNames = names ? names.values.slice() : cols.map((_, i) => `V${i + 1}`);
   if (colIdx) {
     const asList = mkList(cols, { names: mkCharacter(colNames) });
+    checkColumns(resolvePositions(asList, colIdx).positions, colIdx, getNames(asList), node);
     const picked = singleBracket(asList, colIdx, { trace, node });
     cols = picked.values;
     colNames = getNames(picked) ? getNames(picked).values.slice() : [];

@@ -250,13 +250,8 @@ export function renderArrange(ev) {
   const order = d.order || [];
   const before = previewTable(d.preview, { rowLabel: (i) => String(i + 1), caption: t('tv.before') });
 
-  // Reorder the preview to show the result.
-  const after = d.preview ? {
-    ...d.preview,
-    columns: d.preview.columns.map((c) => ({ ...c, values: order.map((r) => c.values[r]) })),
-  } : null;
   const sortedBy = new Set((d.by || []).map((k) => k.name));
-  const afterTable = previewTable(after, {
+  const afterTable = previewTable(d.sorted, {
     rowLabel: (i) => String(order[i] + 1),   // where this row came from
     caption: t('tv.after'),
     // The column the rows were put in order by: the one the eye should run down.
@@ -274,17 +269,13 @@ export function renderGroup(ev) {
   groups.forEach((g, gi) => g.rows.forEach((r) => rowToGroup.set(r, gi)));
 
   // Rows are shown grouped together, which is the whole point of the picture.
-  const ordered = groups.flatMap((g) => g.rows);
-  const reordered = d.preview ? {
-    ...d.preview,
-    columns: d.preview.columns.map((c) => ({ ...c, values: ordered.map((r) => c.values[r]) })),
-  } : null;
+  const ordered = d.groupedRows || [];
 
   return el('div.tv-panel',
     el('div.tv-group-legend', groups.map((g, gi) => el('div', { class: `tv-chip tv-g${gi % GROUP_COLOURS}` },
       el('span.tv-chip-label', g.labels.join(' · ')),
       el('span.tv-chip-size', String(g.size))))),
-    previewTable(reordered, {
+    previewTable(d.grouped, {
       rowGroup: (i) => rowToGroup.get(ordered[i]),
       rowLabel: (i) => String(ordered[i] + 1),
     }));

@@ -480,6 +480,7 @@ function verbArrange({ args, env, node, interp }) {
     node, order: order.slice(), rows: n,
     by: keys.map((k) => ({ name: k.label, desc: k.desc })),
     preview: tablePreview(df),
+    sorted: tablePreview(df, PREVIEW_ROWS, order),
   });
 
   return rebuild(df, df.values.map((c) => takeRows(c, order)), colNames(df));
@@ -554,6 +555,7 @@ function verbGroupBy({ args, env, node, interp }) {
     node, by: by.slice(), count: groups.length,
     groups: groups.map((g) => ({ labels: g.labels.map(labelText), rows: g.rows.slice(), size: g.rows.length })),
     preview: tablePreview(df),
+    ...groupedPreview(df, groups),
   });
 
   return setAttr(df, 'groups', mkCharacter(by));
@@ -633,23 +635,27 @@ function verbSummarise({ args, env, node, interp }) {
 }
 
 function verbCount({ args, env, node, interp }) {
-  // `sort` and `name` are count()'s own settings; every other argument is a key.
+  // `sort`, `name` and `wt` are count()'s own settings; every other argument is a key.
   const setting = (name) => args.slice(1).find((a) => a.name === name);
   const sorted = setting('sort') ? coerceVector(interp.eval(setting('sort').value, env), 'logical').values[0] === true : false;
   const nName = setting('name') ? String(interp.eval(setting('name').value, env).values[0]) : 'n';
-  const keyArgs = args.slice(1).filter((a) => a.name !== 'sort' && a.name !== 'name');
+  const keyArgs = args.slice(1).filter((a) => !['sort', 'name', 'wt'].includes(a.name));
   const input = tableArg(args, env, interp, 'count', node);
   const keyed = groupingKeys(input, keyArgs, env, interp, 'count', node);
   // A grouped table is counted inside its groups: their keys come first.
   const df = keyed.df;
   const by = [...new Set([...(groupsOf(input)?.by || []), ...keyed.by])];
   const groups = computeGroups(df, by);
+  // wt = n: add up a column instead of counting rows, NA left out, as dplyr does (D212).
+  const weight = setting('wt') ? coerceVector(evalIn(interp, setting('wt').value, dataMask(df, env)), 'double').values : null;
+  const total = (g) => (weight ? g.rows.reduce((sum, i) => (isNA(weight[i]) ? sum : sum + weight[i]), 0) : g.rows.length);
   // sort = TRUE: the largest group first; equal groups keep their key order.
-  if (sorted) groups.sort((a, b) => b.rows.length - a.rows.length);
+  if (sorted) groups.sort((a, b) => total(b) - total(a));
   interp.trace?.emit(EV.DPLYR_GROUP, {
-    node, by: by.slice(), count: groups.length, counting: true,
-    groups: groups.map((g) => ({ labels: g.labels.map(labelText), rows: g.rows.slice(), size: g.rows.length })),
+    node, by: by.slice(), count: groups.length, counting: true, weighted: weight != null,
+    groups: groups.map((g) => ({ labels: g.labels.map(labelText), rows: g.rows.slice(), size: g.rows.length, n: total(g) })),
     preview: tablePreview(df),
+    ...groupedPreview(df, groups),
   });
   const names = colNames(df);
   const keyCols = by.map((nm, k) => {
@@ -658,7 +664,7 @@ function verbCount({ args, env, node, interp }) {
     const out = mkAtomic(src.type, values);
     return isFactor(src) ? setAttr(setAttr(out, 'levels', getAttr(src, 'levels')), 'class', getAttr(src, 'class')) : out;
   });
-  const out = makeDataFrame([...keyCols, mkInteger(groups.map((g) => g.rows.length))], [...by, nName], { trace: null, node });
+  const out = makeDataFrame([...keyCols, weight ? mkDouble(groups.map(total)) : mkInteger(groups.map(total))], [...by, nName], { trace: null, node });
   // The groups the table came with stay (D48): after group_by(miasto), count(opinia)
   // is still grouped by miasto, so a mutate() after it works inside each city.
   const prior = groupsOf(input)?.by || [];
@@ -827,8 +833,11 @@ function verbDistinct({ args, env, node, interp }) {
   return rebuild(df, indices.map((j) => takeRows(df.values[j], rows)), keepCols);
 }
 
-/** A compact copy of a table for the panels; big tables are truncated. */
-function tablePreview(df, limit = 40) {
+/** The panels draw at most this many rows of a table. */
+const PREVIEW_ROWS = 40;
+
+/** A compact copy of a table for the panels, its rows in `order`; big tables are truncated. */
+function tablePreview(df, limit = PREVIEW_ROWS, order = null) {
   const names = colNames(df);
   const n = Math.min(nrowOf(df), limit);
   return {
@@ -837,12 +846,24 @@ function tablePreview(df, limit = 40) {
     rows: nrowOf(df),
     columns: df.values.map((col) => {
       const labels = isFactor(col) ? factorToCharacter(col) : col;
+      const shown = order ? order.slice(0, n).map((i) => labels.values[i]) : labels.values.slice(0, n);
       return {
         type: isFactor(col) ? 'factor' : col.type,
-        values: labels.values.slice(0, n).map((v) => (isNA(v) ? null : v)),
+        values: shown.map((v) => (isNA(v) ? null : v)),
       };
     }),
   };
+}
+
+/**
+ * The table with its groups together (D212). A big table shows the first rows of every
+ * group: the first 40 rows of the table may hold no row at all of some groups.
+ */
+function groupedPreview(df, groups) {
+  const big = nrowOf(df) > PREVIEW_ROWS;
+  const each = big ? Math.max(1, Math.floor(PREVIEW_ROWS / groups.length)) : Infinity;
+  const order = groups.flatMap((g) => g.rows.slice(0, each)).slice(0, PREVIEW_ROWS);
+  return { groupedRows: order, grouped: tablePreview(df, order.length, order) };
 }
 
 // ---------------------------------------------------------------------------

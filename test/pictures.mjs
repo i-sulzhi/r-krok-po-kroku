@@ -857,7 +857,9 @@ for (const [l, task] of LESSONS.flatMap((x) => [[x, x.task], ...(x.extra ? [[x, 
     try {
       const pic = renderCompare(goal, run.ok ? run.value : undefined, { goalLabel: 'Cel', mineLabel: 'Twój wynik' });
       compares++;
-      if (/undefined|NaN|\[object Object\]/.test(pic.textContent)) failures.push(`${l.id} compare ${JSON.stringify(code).slice(0, 50)}: "${pic.textContent.slice(0, 80)}"`);
+      // An answer may really be NaN: the mean of no rows (D212).
+      const isNaNAnswer = run.ok && run.value?.values?.length === 1 && Number.isNaN(run.value.values[0]);
+      if ((isNaNAnswer ? /undefined|\[object Object\]/ : /undefined|NaN|\[object Object\]/).test(pic.textContent)) failures.push(`${l.id} compare ${JSON.stringify(code).slice(0, 50)}: "${pic.textContent.slice(0, 80)}"`);
     } catch (e) {
       failures.push(`${l.id} compare ${JSON.stringify(code).slice(0, 50)}: threw ${e.message}`);
     }

@@ -1259,6 +1259,14 @@ function call(entry, ctx) {
     return { pic: renderMap(input, v, { label: `${fname}()` }), caption: t(fname.startsWith('str_') ? 'fx.map.text' : 'fx.map', { fname }) };
   }
 
+  // dim() and head() (lecture 9): what the numbers mean, and how much was kept.
+  if (fname === 'dim' && isDataFrame(input) && v && rLength(v) === 2) {
+    return { pic: el('div.pic-map', renderValue(input), arrow('dim()'), renderValue(v)), caption: t('fx.dim', { r: v.values[0], c: v.values[1] }) };
+  }
+  if (fname === 'head' && isDataFrame(input) && isDataFrame(v) && rLength(v.values[0])) {
+    return { pic: el('div.pic-map', renderValue(input), arrow('head()'), renderValue(v)), caption: t('fx.head', { n: rLength(v.values[0]), all: rLength(input.values[0]) }) };
+  }
+
   const args = (entry.node.args || []).map((a) => ({ name: a.name, value: childFor(entry, a.value)?.value }));
   const isClosure = eventsWithin(ctx.trace, entry).some((e) => e.type === EV.CALL_ENTER && e.data.fnName === fname && !e.data.builtin);
   return { pic: renderMachine(fname, args, v), caption: t(isClosure ? 'fx.closure' : 'fx.call', { fname }) };
@@ -1287,9 +1295,9 @@ function aggregate(entry, ctx, fname, input, own) {
     case 'mean': {
       const sum = known.reduce((a, b) => a + Number(b), 0);
       // The mean of a comparison is a share (D61): TRUE counts 1, FALSE 0.
-      caption = logical
-        ? t('fx.mean.logical', { k: sum, n: known.length, result: fmt(result) })
-        : t('fx.mean', { sum: fmt(sum), n: known.length, result: fmt(result) });
+      if (input && isAtomic(input) && !input.values.length) caption = t('fx.mean.empty');
+      else if (logical) caption = t('fx.mean.logical', { k: sum, n: known.length, result: fmt(result) });
+      else caption = t('fx.mean', { sum: fmt(sum), n: known.length, result: fmt(result) });
       break;
     }
     case 'sum':
@@ -1455,7 +1463,7 @@ function verb(entry, ctx, fname, own) {
     case 'count': {
       const ev = find(EV.DPLYR_GROUP);
       if (!ev) break;
-      return { pic: el('div.pic-stack', renderGroup(ev), arrow('count()'), renderValue(v)), caption: t('fx.count', { n: ev.data.count }) };
+      return { pic: el('div.pic-stack', renderGroup(ev), arrow('count()'), renderValue(v)), caption: t(ev.data.weighted ? 'fx.count.wt' : 'fx.count', { n: ev.data.count }) };
     }
     case 'summarise': case 'summarize': {
       const ev = find(EV.DPLYR_SUMMARISE);
@@ -1465,6 +1473,16 @@ function verb(entry, ctx, fname, own) {
         caption: ev.data.by?.length
           ? t('fx.summarise.cols', { n: ev.data.groupCount, cols: (getNames(v)?.values || []).map(String).filter((c) => !ev.data.by.includes(c)).join(', ') })
           : t('fx.summarise.whole', { rows: ev.data.rowsBefore }),
+      };
+    }
+    case 'distinct': {
+      const table = positional(entry, 0)?.value;
+      if (!isDataFrame(table) || !isDataFrame(v)) break;
+      const n = rLength(table.values[0]);
+      const k = rLength(v.values[0]);
+      return {
+        pic: el('div.pic-stack', renderValue(table), arrow('distinct()'), renderValue(v)),
+        caption: t(n === k ? 'fx.distinct.same' : 'fx.distinct', { n, k }),
       };
     }
     default:

@@ -78,11 +78,15 @@ export const topicIntro = {
     },
     temat: {
       name: 'temat',
-      say: 'lista słów, które model często stawia razem. Model zna tylko numer tematu.',
+      say: 'lista słów, które model często stawia razem. Model zna tylko jego numer, a nazwę wymyśla badacz po przeczytaniu słów.',
+    },
+    pomylki: {
+      name: 'temat to nie debata',
+      say: '„mandat” i „rada” są ze zdań o KRS, a model dał im temat 1, razem ze słowami o górnictwie. Nie zna debat, a sześć zdań to bardzo mało danych.',
     },
     alfa: {
       name: 'alfa',
-      say: 'mały dodatek dla każdego tematu, tu 1. Dzięki niemu żaden temat nie ma udziału 0. Temat 1 ma 2 słowa + 1. Całe zdanie ma 5 słów + 1 + 1. Udział to 3 / 7 = 43%.',
+      say: 'dodatek, żeby żaden temat nie miał udziału 0. Wybraliśmy 1 dla każdego z 2 tematów, więc 5 słów liczy się jak 7. Temat 1 ma 2 + 1 = 3 z 7, czyli 43%. Ten udział to gamma.',
     },
   },
 
@@ -99,12 +103,12 @@ export const topicIntro = {
     },
     {
       say: 'Każde słowo dostaje **temat**. Ile ma być tematów, mówimy modelowi sami: tu **k = 2**.',
-      terms: ['k'],
+      terms: ['temat', 'k'],
       picture: { ...PICTURE, step: 'words' },
     },
     {
       say: 'Temat to lista słów, które są w nim częste. Nazwę, na przykład „sądy”, daje badacz.',
-      terms: ['temat'],
+      terms: ['pomylki'],
       picture: { ...PICTURE, step: 'topics' },
     },
     {
@@ -114,7 +118,9 @@ export const topicIntro = {
     },
     {
       say: 'To samo w R: `count()` liczy słowa w każdym temacie. Na górze są „polski” i „sędzia”.',
-      code: COUNT,
+      code: `# kolumnę temat dał model, który uruchomiliśmy
+# wcześniej w RStudio
+${COUNT}`,
       pick: COUNT,
     },
     {
@@ -124,7 +130,7 @@ export const topicIntro = {
         step: 'terms',
         terms: [
           { name: '**Dokument** (document)', say: 'Jednostka, którą model dostaje: tu zdanie, w laboratorium cała mowa (wypowiedź).' },
-          { name: '**Temat** (topic)', say: 'Lista słów z ich prawdopodobieństwem w temacie, w R kolumna beta. Nazwy nie ma.' },
+          { name: '**Temat** (topic)', say: 'Lista słów. Każdy temat ma wszystkie słowa, ale z różną szansą. Ta szansa to **beta**: „polski” to 3 z 14 słów tematu 1, więc jego beta to tam około 0,2.' },
           { name: '**Mieszanka** (gamma)', say: 'Jaką część dokumentu zajmuje każdy temat. Części sumują się do 1.' },
           { name: '**alfa**', say: 'Dodatek dla każdego tematu w każdym dokumencie. Im większy, tym bardziej mieszane dokumenty.' },
           { name: '**k**', say: 'Liczba tematów. Podaje ją badacz, model jej nie szuka.' },
@@ -135,7 +141,7 @@ export const topicIntro = {
   ],
 
   play: {
-    say: 'Twoja kolej. Kliknij wariant i sprawdź: czy każda debata ma swój temat?',
+    say: 'Twoja kolej. Czy debata ma jeden temat? Węgiel tak, a KRS ma słowa z obu. Kliknij też warianty.',
     code: 'count(zdania, debata, temat)',
     chips: [
       'count(zdania, zdanie, temat)',
@@ -162,12 +168,13 @@ export const topicIntro = {
       general: 'Jeszcze nie to. Policz wiersze, w których `temat` jest równy 1.',
     },
     success: 'Dobrze. Do tematu 1 trafiło 14 słów z 24.',
-    note: 'Na sześciu zdaniach to jeden udany przebieg: przy innym losowym starcie tematy wyjdą inne. Czyta je badacz.',
+    note: 'Model zaczyna od losowych tematów, więc następnym razem wynik może być inny. Zobaczysz to w ćwiczeniu {ćw:topic-gibbs}.',
 
     nearMisses: [
       { name: 'topic 2', expect: 'other', code: 'sum(zdania$temat == 2)' },
       { name: 'all words', expect: 'all', code: 'nrow(zdania)' },
       { name: 'count table', expect: 'table', code: 'count(zdania, temat)' },
+      { name: 'table()', expect: 'table', code: 'table(zdania$temat == 1)' },
       { name: 'rows only', expect: 'rows', code: 'filter(zdania, temat == 1)' },
       { name: 'a number typed in', expect: 'typed', code: '14' },
     ],
@@ -177,6 +184,7 @@ export const topicIntro = {
       const x = number(value);
       if (x === 10) return 'other';
       if (x === 24) return 'all';
+      if (value && !isDataFrame(value) && /\btable\s*\(/.test(code)) return 'table';
       if (value && isDataFrame(value) && /count\s*\(/.test(code)) return 'table';
       if (value && isDataFrame(value) && /filter\s*\(|\[/.test(code)) return 'rows';
       return 'general';

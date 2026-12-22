@@ -91,7 +91,7 @@ export function renderTopics(picture, setup) {
     const top = d.lists.map((l) => l[0]);
     caption = t('tp.cap.topics', { w1: top[0].w, n1: top[0].n, w2: top[1].w, n2: top[1].n });
   } else if (picture.step === 'mix') {
-    pic = el('div.tp-mix', d.sentences.map((s) => el('div.tp-mix-row',
+    pic = el('div.tp-mix', el('div.tp-doc-words.tp-legend', d.lists.map((_, j) => el('span', { class: `tp-key tp-t${j + 1}` }, t('tp.topic', { j: j + 1 })))), d.sentences.map((s) => el('div.tp-mix-row',
       el('span.tp-doc-name', t('tp.doc', { d: s.doc })),
       el('span.tp-bar', s.gamma.map((g, j) => el('span', { class: `tp-seg tp-t${j + 1}`, style: `width:${100 * g}%` }, pct(g)))))));
     const first = d.sentences[0];
